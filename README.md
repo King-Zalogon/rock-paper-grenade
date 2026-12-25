@@ -1,4 +1,4 @@
-# FreeMon: La leyenda del eclipse
+# FreeMon: La señal del Alba
 
 Un RPG completo de atrapar y entrenar criaturas, al estilo de los juegos de Game Boy Advance. Corre en el navegador del celular o de la computadora, en castellano, sin instalar nada, sin cuentas y sin claves.
 
