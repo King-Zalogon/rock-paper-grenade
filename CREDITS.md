@@ -4,7 +4,7 @@ FreeMon no usa nombres, gráficos ni música de Nintendo, Game Freak ni The Pok�
 
 ## Criaturas, personajes, mapas y objetos
 
-Los sprites de criaturas, entrenadores, personajes, escenarios, objetos y animaciones vienen de [Tuxemon](https://github.com/Tuxemon/Tuxemon) (commit `30b0514c`), un juego libre hecho por su comunidad. Las criaturas conservan su nombre original. Los datos de especies también parten de Tuxemon; las estadísticas, los movimientos, las descripciones, los mapas y la historia son propios.
+Los sprites de criaturas, entrenadores, personajes, escenarios, objetos y animaciones vienen de [Tuxemon](https://github.com/Tuxemon/Tuxemon) (commit `30b0514c`), un juego libre hecho por su comunidad. Las criaturas conservan su nombre original; el juego deforma sus sprites por código para animarlas. Los datos de especies también parten de Tuxemon; las estadísticas, los movimientos, las descripciones, los mapas y la historia son propios.
 
 - Licencias: la mayoría [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es); hay piezas CC BY 3.0, CC BY 4.0 y CC0.
 - Autoría pieza por pieza: [licencias/tuxemon-ATTRIBUTIONS.md](licencias/tuxemon-ATTRIBUTIONS.md). Esa lista cubre todo Tuxemon; las piezas de LimeZu que menciona no se usan acá.

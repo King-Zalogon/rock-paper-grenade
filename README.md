@@ -38,7 +38,8 @@ MAX=45 node tests/partida.mjs kroki 3  # un jugador automático termina el juego
 
 ## Estructura
 
-- `src/`: motor y juego en JavaScript, sin dependencias. `battle.js` son las reglas, `scene.js` la pantalla de combate, `world.js` el mundo y `story.js` la historia.
+- `src/`: motor y juego en JavaScript, sin dependencias. `battle.js` son las reglas, `scene.js` la pantalla de combate, `world.js` el mundo y `story.js` la historia. `rig.js` anima a cada criatura y `fx.js` hace las partículas, los ambientes y la luz.
+- `tools/rigs.txt`: qué partes se mueven en cada criatura (alas, cola, llamas, ojos) y cómo descansa y ataca. Se edita a mano.
 - `data/` y `assets/`: generados por las herramientas; no se editan a mano.
 - `tools/`: scripts en Python. `species.txt` y `moves.txt` son las tablas de balance y `world.py` define todos los mapas.
 
@@ -48,6 +49,7 @@ Para regenerar los datos hace falta una copia de [Tuxemon](https://github.com/Tu
 python3 tools/build_species.py ../tuxemon
 python3 tools/build_assets.py ../tuxemon --sin-musica
 python3 tools/build_maps.py ../tuxemon
+python3 tools/build_rigs.py
 ```
 
 ## Créditos

@@ -1,7 +1,7 @@
 // Pantallas: equipo, mochila, FreeDex, computadora, tienda, mapa, carnet, opciones y guardado.
 import { ABILITIES, D, NATURES, POCKETS, STATS, TYPES, itemInfo, sp } from "./data.js";
 import { G, H, W, btn, ctx, drop, flush, frame, push, tween, wait } from "./core.js";
-import { backdrop, box, char, hpBar, icon, item, mon, partyRow, rect, round, statusTag, text, trainer, typeTag, white, wrap, xpBar } from "./gfx.js";
+import { backdrop, box, char, hpBar, icon, item, mon, partyRow, rect, round, stage, statusTag, text, trainer, typeTag, white, wrap, xpBar } from "./gfx.js";
 import { applyItem, learn } from "./battle.js";
 import { evolution, evolve, gender, levelUp, maxHp, movesAt, name, stats, xpFor } from "./mon.js";
 import { cry, jingle, music, resumeMusic, setVolume, sfx, Audio2 } from "./audio.js";
@@ -38,7 +38,7 @@ export async function partyScreen(o = {}) {
 }
 export async function summary(L, i) {
   let pg = 0; const l = push({ draw() {
-    const m = L[i], s = sp(m.s), st = stats(m); backdrop("#78a8c8", "#6898b8"); head(["DATOS", "CARACTERÍSTICAS", "ATAQUES"][pg], `▶ ${pg + 1}/3`); box(4, 20, 84, 92); mon(m.s, 14, 32, { sh: m.sh }); text(name(m), 12, 23); if (m.sh) text("★", 78, 23, "#e0a020", "#d0d0c8", 2);
+    const m = L[i], s = sp(m.s), st = stats(m); backdrop("#78a8c8", "#6898b8"); head(["DATOS", "CARACTERÍSTICAS", "ATAQUES"][pg], `▶ ${pg + 1}/3`); stage(4, 20, 84, 92, s.t[0]); mon(m.s, 14, 36, { sh: m.sh }); text(name(m), 12, 23); if (m.sh) text("★", 78, 23, "#e0a020", "#d0d0c8", 2);
     box(4, 112, 84, 44); text(`Nv ${m.lv}`, 12, 117); text(gender(m), 48, 117); statusTag(m.hp <= 0 ? null : m.st, 60, 118); item(m.ball || "capsula", 60, 126); text(`N.° ${String(s.no).padStart(3, "0")}`, 12, 131);
     box(90, 20, 146, 136);
     if (pg === 0) { s.t.forEach((t, k) => typeTag(t, 98 + k * 46, 27)); text("Especie: " + s.n, 98, 41); text("Dueño: " + (m.ot || G.S.name), 98, 54); text("Naturaleza: " + NATURES[m.na][0], 98, 67); text("Exp.: " + m.xp, 98, 80); const nx = m.lv >= 100 ? 0 : xpFor(s.g, m.lv + 1) - m.xp; text("Para subir: " + nx, 98, 93); xpBar(98, 106, 130, m); wrap(s.d, 130).slice(0, 4).forEach((t, k) => text(t, 98, 108 + k * 11)); }
@@ -60,7 +60,7 @@ function moveInfo(id, y) { const mv = D.moves[id]; box(0, y, W, H - y); text(`${
 
 // ---------- Uso de objetos ----------
 export async function evolveScene(m, to) {
-  const a = m.s, N = name(m); let k = 0, show = a; const back = Audio2.current(); music("templo"); const l = push({ draw() { backdrop("#304860", "#284058"); const r = 40 + Math.sin(G.t / 10) * 8; ctx.fillStyle = "#90c0e0"; ctx.beginPath(); ctx.ellipse(120, 78, r + 20, r, 0, 0, 7); ctx.fill(); mon(show, 88, 40, { sh: m.sh, flash: k }); } });
+  const a = m.s, N = name(m); let k = 0, show = a; const back = Audio2.current(); music("templo"); const l = push({ draw() { backdrop("#304860", "#284058"); const r = 40 + Math.sin(G.t / 10) * 8; ctx.fillStyle = "#c0e8ff"; for (let i = 0; i < 12; i++) { const q = i * 0.5236 + G.t * 0.012; ctx.globalAlpha = 0.1 + k * 0.25; ctx.beginPath(); ctx.moveTo(120, 78); ctx.lineTo(120 + Math.cos(q) * 170, 78 + Math.sin(q) * 170); ctx.lineTo(120 + Math.cos(q + 0.24) * 170, 78 + Math.sin(q + 0.24) * 170); ctx.fill(); } ctx.globalAlpha = 1; ctx.fillStyle = "#90c0e0"; ctx.beginPath(); ctx.ellipse(120, 78, r + 20, r, 0, 0, 7); ctx.fill(); for (let i = 0; i < 24; i++) { const t = (G.t * 1.2 + i * 37) % 110; ctx.fillStyle = i & 1 ? "#ffffff" : "#fff080"; ctx.fillRect(60 + i * 53 % 120, 130 - t, 2, 2); } mon(show, 88, 40, { sh: m.sh, flash: k }); } });
   await say(`¡Eh! ¡${N} está evolucionando!`, { auto: 40 }); cry(a); await tween(40, (t) => { k = t; }); let stop = false; flush();
   for (let i = 0; i < 24 && !stop; i++) { show = i & 1 ? to : a; if (i % 4 === 0) sfx("evo"); for (let j = 0; j < Math.max(2, 12 - i / 2); j++) { await frame(); if (G.cancelEvo?.()) stop = true; } }
   if (stop) { show = a; k = 0; await say(`¿Eh? ${N} dejó de evolucionar.`); drop(l); music(back); return false; }
@@ -131,7 +131,7 @@ const PLACES = new Map();
 function places(id) { if (!PLACES.size) for (const m of Object.values(D.maps)) for (const L of Object.values(m.en || {})) for (const [s] of L) { if (!PLACES.has(s)) PLACES.set(s, new Set()); PLACES.get(s).add(m.n); } return [...(PLACES.get(id) || [])]; }
 export async function dexEntry(id) {
   const s = sp(id), own = G.S.dex.own[id], w = places(id); cry(id);
-  const l = push({ draw() { backdrop("#c04838", "#b04030"); head(`N.° ${String(s.no).padStart(3, "0")}  ${s.n}`); box(4, 20, 80, 80); mon(id, 12, 28); box(86, 20, 150, 80); if (own) { s.t.forEach((t, k) => typeTag(t, 94 + k * 46, 27)); text(`Altura: ${(s.h / 100).toFixed(1)} m`, 94, 42); text(`Peso: ${s.w} kg`, 94, 54); } else text("Atrapalo para saber más.", 94, 28); text("Dónde vive:", 94, 68, "#707078"); const L = w.length ? w.slice(0, 2).join(", ") + (w.length > 2 ? "..." : "") : "No se sabe"; text(wrap(L, 136)[0], 94, 80); box(4, 102, 232, 54); if (own) wrap(s.d, 214).slice(0, 3).forEach((t, k) => text(t, 13, 110 + k * 14)); } });
+  const l = push({ draw() { backdrop("#c04838", "#b04030"); head(`N.° ${String(s.no).padStart(3, "0")}  ${s.n}`); if (own) stage(4, 20, 80, 80, s.t[0]); else box(4, 20, 80, 80); mon(id, 12, 24); box(86, 20, 150, 80); if (own) { s.t.forEach((t, k) => typeTag(t, 94 + k * 46, 27)); text(`Altura: ${(s.h / 100).toFixed(1)} m`, 94, 42); text(`Peso: ${s.w} kg`, 94, 54); } else text("Atrapalo para saber más.", 94, 28); text("Dónde vive:", 94, 68, "#707078"); const L = w.length ? w.slice(0, 2).join(", ") + (w.length > 2 ? "..." : "") : "No se sabe"; text(wrap(L, 136)[0], 94, 80); box(4, 102, 232, 54); if (own) wrap(s.d, 214).slice(0, 3).forEach((t, k) => text(t, 13, 110 + k * 14)); } });
   flush(); for (;;) { const b = await btn(); if (b === "a" || b === "b") { drop(l); sfx("no"); return; } }
 }
 

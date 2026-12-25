@@ -2,6 +2,7 @@
 import { D, ITEMS, STATUS, TYPES, sp } from "./data.js";
 import { G, H, IMG, W, canvas, ctx } from "./core.js";
 import { gender, maxHp, name, xpFor } from "./mon.js";
+import { PAD, pose } from "./rig.js";
 
 // ---------- Texto ----------
 const tints = {};
@@ -23,9 +24,14 @@ export function wrap(s, w) {
 // ---------- Cajas ----------
 export function rect(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
 export function round(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x + 2, y, w - 4, h); ctx.fillRect(x, y + 2, w, h - 4); ctx.fillRect(x + 1, y + 1, w - 2, h - 2); }
-export function box(x, y, w, h, fill = "#fcfcf4", edge = "#3868a8") { round(x, y, w, h, "#283848"); round(x + 1, y + 1, w - 2, h - 2, edge); round(x + 2, y + 2, w - 4, h - 4, "#c8e0f0"); round(x + 3, y + 3, w - 6, h - 6, fill); }
+export function box(x, y, w, h, fill = "#fcfcf4", edge = "#3868a8") { round(x, y, w, h, "#283848"); round(x + 1, y + 1, w - 2, h - 2, edge); round(x + 2, y + 2, w - 4, h - 4, "#c8e0f0"); if (fill === "#fcfcf4") { const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, "#ffffff"); g.addColorStop(0.6, "#fafaf4"); g.addColorStop(1, "#dfe8ee"); fill = g; } round(x + 3, y + 3, w - 6, h - 6, fill); }
 export function dark(x, y, w, h) { round(x, y, w, h, "#181c28"); round(x + 1, y + 1, w - 2, h - 2, "#606878"); round(x + 2, y + 2, w - 4, h - 4, "#303848"); }
-export function backdrop(a = "#5890c8", b = "#4880b8") { rect(0, 0, W, H, a); ctx.fillStyle = b; const o = Math.floor(G.t / 4) % 16; for (let y = -16; y < H; y += 16) for (let x = -16; x < W; x += 16) if ((x + y) / 16 & 1) ctx.fillRect(x + o, y + o, 16, 16); }
+export function backdrop(a = "#5890c8", b = "#4880b8") { rect(0, 0, W, H, a); ctx.fillStyle = b; const o = Math.floor(G.t / 4) % 16; for (let y = -16; y < H; y += 16) for (let x = -16; x < W; x += 16) if ((x + y) / 16 & 1) ctx.fillRect(x + o, y + o, 16, 16); const g = ctx.createLinearGradient(0, 0, W * 0.4, H); g.addColorStop(0, "rgba(255,255,255,.2)"); g.addColorStop(0.5, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(0,10,40,.28)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+/** Marco con un escenario del color del tipo, para mostrar una criatura. */
+export function stage(x, y, w, h, t) {
+  box(x, y, w, h); const c = TYPES[t][1], X = x + 3, Y = y + 3, a = w - 6, b = h - 6; ctx.save(); ctx.beginPath(); ctx.rect(X, Y, a, b); ctx.clip(); ctx.globalAlpha = 0.45; rect(X, Y, a, b, c); ctx.globalAlpha = 0.35; ctx.fillStyle = "#fff"; const cx = x + w / 2, cy = y + h - 18; for (let i = 0; i < 10; i++) { const r = i * 0.628 + G.t * 0.004; ctx.beginPath(); ctx.moveTo(cx, cy - 24); ctx.lineTo(cx + Math.cos(r) * 90, cy - 24 + Math.sin(r) * 90); ctx.lineTo(cx + Math.cos(r + 0.3) * 90, cy - 24 + Math.sin(r + 0.3) * 90); ctx.fill(); }
+  ctx.globalAlpha = 0.9; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(cx, cy + 4, w * 0.4, 9, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 0.55; ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(cx, cy + 4, w * 0.36, 7, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 0.25; ctx.fillStyle = "#000"; ctx.beginPath(); ctx.ellipse(cx, cy + 4, 18, 4, 0, 0, 7); ctx.fill(); ctx.restore(); ctx.globalAlpha = 1;
+}
 export function shade(a) { ctx.globalAlpha = a; rect(0, 0, W, H, "#000"); ctx.globalAlpha = 1; }
 
 export function typeTag(t, x, y, w = 45) { round(x, y, w, 10, TYPES[t][1]); white(TYPES[t][0], x + w / 2, y - 1, 1); }
@@ -45,12 +51,17 @@ function monSrc(id, sh) {
   }
   return [shiny.get(id), 0, 0];
 }
-let sil = null;
-/** Dibuja el frente (o la espalda) de una criatura. o: {back, flash, alpha, scale, dark, clip} */
+let sil = null; const NN = 64 + PAD * 2;
+/**
+ * Dibuja una criatura animada. o: {back, sh, flash, tint, alpha, scale, dark, clip, rot, a}
+ * a es la pose de la acción en curso (ver rig.js). Devuelve cuántos píxeles está en el aire.
+ */
 export function mon(id, x, y, o = {}) {
-  let [im, sx, sy] = monSrc(id, o.sh); if (o.back) sx += 64;
-  if (o.flash || o.dark) { sil ||= canvas(64, 64); const g = sil[1]; g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, 64, 64); g.drawImage(im, sx, sy, 64, 64, 0, 0, 64, 64); g.globalCompositeOperation = "source-atop"; g.fillStyle = o.dark ? "#182030" : "#fff"; g.globalAlpha = o.dark ? 1 : o.flash; g.fillRect(0, 0, 64, 64); g.globalAlpha = 1; [im, sx, sy] = [sil[0], 0, 0]; }
-  const s = o.scale ?? 1, h = o.clip ?? 64; ctx.globalAlpha = o.alpha ?? 1; ctx.drawImage(im, sx, sy, 64, h, Math.round(x + 32 - 32 * s), Math.round(y + 64 - 64 * s), Math.round(64 * s), Math.round(h * s)); ctx.globalAlpha = 1;
+  const r = pose(id, !!o.back, !!o.sh, () => { const [im, sx, sy] = monSrc(id, o.sh); return [im, sx + (o.back ? 64 : 0), sy]; }, o.a || (o.dark ? { still: 1 } : undefined)), frz = o.a?.st === "frz"; let im = r.cv;
+  if (o.flash || o.dark || o.tint || frz) { sil ||= canvas(NN, NN); const g = sil[1]; g.globalAlpha = 1; g.globalCompositeOperation = "copy"; g.drawImage(im, 0, 0); g.globalCompositeOperation = "source-atop"; const fill = (c, a) => { g.fillStyle = c; g.globalAlpha = a; g.fillRect(0, 0, NN, NN); }; if (frz) fill("#a0e0ff", 0.5); if (o.tint) fill(o.tint, o.tk ?? 0.5); if (o.dark || o.flash) fill(o.dark ? "#182030" : "#fff", o.dark ? 1 : Math.min(1, o.flash)); g.globalAlpha = 1; im = sil[0]; }
+  const s = o.scale ?? 1, w = NN * s, h = Math.min(NN, (o.clip ?? 64 + PAD) + PAD + r.lift), X = Math.round(x + 32 - w / 2), Y = Math.round(y + 64 - (64 + PAD) * s - r.lift); if (h <= 0 || s <= 0) return r.lift; ctx.globalAlpha = o.alpha ?? 1;
+  if (o.rot) { ctx.save(); const py = o.pivot ?? 34; ctx.translate(Math.round(x + 32), Math.round(y + py - r.lift)); ctx.rotate(o.rot); ctx.drawImage(im, 0, 0, NN, h, -w / 2, -(py + PAD) * s, w, h * s); ctx.restore(); } else ctx.drawImage(im, 0, 0, NN, h, X, Y, Math.round(w), Math.round(h * s));
+  ctx.globalAlpha = 1; return r.lift;
 }
 export function icon(m, x, y, still) { const id = m.s || m, [im, sx, sy] = monSrc(id, m.sh); ctx.drawImage(im, sx + (!still && G.t % 32 > 15 ? 24 : 0), sy + 64, 24, 24, x, y, 24, 24); }
 export function char(k, x, y, d = 0, f = 1, o = {}) { const i = Math.max(0, D.meta.chars.indexOf(k)); ctx.drawImage(IMG.chars, i % 16 * 48 + f * 16, Math.floor(i / 16) * 128 + d * 32, 16, o.h ?? 32, Math.round(x), Math.round(y), 16, o.h ?? 32); }

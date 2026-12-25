@@ -5,16 +5,18 @@ import { box, char, icon, mon, rect, shade, text, textW } from "./gfx.js";
 import { chance, makeMon, name, rnd, weighted, xpFor, levelUp } from "./mon.js";
 import { jingle, music, sfx } from "./audio.js";
 import { fight } from "./scene.js";
+import { Parts, air, clouds, darkness, fireflies, phase, shadow } from "./fx.js";
 import { checkEvolutions, mapScreen, nameMon, startMenu } from "./menus.js";
 import { addMon, flag, give, has, healAll, setFlag } from "./state.js";
 import { say, yes } from "./ui.js";
 
+const m0 = { pasto: ["#a8f060", "#58c040"], bosque: ["#80c850", "#388838"], nieve: ["#ffffff", "#c0e0f0"], tierra: ["#e8c878", "#a88848"], menta: ["#b0f8d8", "#48b890"], claro: ["#d0f878", "#78c040"], gris: ["#d0d0d8", "#888898"] };
 export const DIR = { d: [0, 1], l: [-1, 0], r: [1, 0], u: [0, -1] }; const IDX = "dlru", OPP = { d: "u", u: "d", l: "r", r: "l" }, SIDE = { u: "n", d: "s", l: "w", r: "e" }, KEY = { up: "u", down: "d", left: "l", right: "r" };
 const FXG = { pasto: 3, arena: 3, tierra: 3, bosque: 4, gris: 4, menta: 4, claro: 5, nieve: 6 }, MX = 9, MY = 7;
 export class Lost extends Error {}
 
 export class World {
-  constructor(story) { this.story = story; this.cache = new Map(); this.ents = {}; this.p = { px: 0, py: 0, f: 1, alt: 0, h: 0 }; this.fade = 0; this.banner = null; this.bub = null; this.cam = null; this.busy = 0; }
+  constructor(story) { this.story = story; this.cache = new Map(); this.ents = {}; this.p = { px: 0, py: 0, f: 1, alt: 0, h: 0 }; this.fade = 0; this.banner = null; this.bub = null; this.cam = null; this.busy = 0; this.parts = new Parts(); this.stepT = -99; this.stepK = null; }
   get S() { return G.S; }
   get m() { return D.maps[this.S.map]; }
   get dir() { return IDX[this.S.d]; }
@@ -48,21 +50,39 @@ export class World {
     if (!this.S) return; const S = this.S, p = this.p, m = this.m; let cx = S.x * 16 + p.px - 112, cy = S.y * 16 + p.py - 72; if (this.cam) { cx += this.cam[0]; cy += this.cam[1]; } cx = Math.round(cx); cy = Math.round(cy);
     const wf = [0, 1, 2, 1][Math.floor(G.t / 16) % 4], ox = ((cx % 16) + 16) % 16, oy = ((cy % 16) + 16) % 16; for (let y = -oy; y < H; y += 16) for (let x = -ox; x < W; x += 16) ctx.drawImage(IMG.fx, wf * 16, 0, 16, 16, x, y, 16, 16);
     const L = this.near(), blit = (k) => { for (const [i, [id, x, y]] of L.entries()) { const im = this.image(id)[k], b = D.maps[id]; if (!i) { ctx.drawImage(im, cx + MX * 16, cy + MY * 16, W, H, 0, 0, W, H); continue; } const X = x * 16 - cx, Y = y * 16 - cy; if (X > W || Y > H || X + b.w * 16 < 0 || Y + b.h * 16 < 0) continue; if (k === 0) { ctx.save(); ctx.beginPath(); ctx.rect(X, Y, b.w * 16, b.h * 16); ctx.clip(); for (let yy = -oy; yy < H; yy += 16) for (let xx = -ox; xx < W; xx += 16) ctx.drawImage(IMG.fx, wf * 16, 0, 16, 16, xx, yy, 16, 16); ctx.restore(); } ctx.drawImage(im, MX * 16, MY * 16, b.w * 16, b.h * 16, X, Y, b.w * 16, b.h * 16); } };
-    blit(0); const Q = [];
+    blit(0); this.glints(L, cx, cy); const Q = [];
     for (const [id, x, y] of L) for (const e of this.list(id)) if (this.vis(e)) Q.push([(y + e.y) * 16 + e.py, (x + e.x) * 16 + e.px - cx, (y + e.y) * 16 + e.py - cy, e, id]);
     Q.push([S.y * 16 + p.py + 0.5, 112, 72, null, S.map]); Q.sort((a, b) => a[0] - b[0]);
     for (const [, x, y, e, id] of Q) {
       if (x < -48 || x > W + 32 || y < -48 || y > H + 48) continue; const c = this.cell(id, e ? e.x : S.x, e ? e.y : S.y);
-      if (e) this.sprite(e, x, y); else { const X = 112 - (this.cam?.[0] || 0), Y = 72 - (this.cam?.[1] || 0); if (p.hide) continue; if (p.h) { ctx.globalAlpha = 0.35; ctx.fillStyle = "#000"; ctx.beginPath(); ctx.ellipse(X + 8, Y + 14, 6, 3, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; } if (S.surf) { const b = Math.round(Math.sin(G.t / 16)); ctx.fillStyle = "#785030"; ctx.beginPath(); ctx.ellipse(X + 8, Y + 11 + b, 12, 5, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#e8b868"; ctx.beginPath(); ctx.ellipse(X + 8, Y + 9 + b, 12, 5, 0, 0, 7); ctx.fill(); char(S.g, X, Y - 21 + b, S.d, 1); } else char(S.g, X, Y - 18 - p.h, S.d, p.f); }
-      if (c === "g" && !(e ? e.px || e.py : p.px || p.py || p.h) && (!e || e.n.s[0] !== "*")) ctx.drawImage(IMG.fx, FXG[D.maps[id].base] * 16, 0, 16, 16, x, y, 16, 16);
+      if (e) { if (e.n.s[0] !== "*") shadow(x + 8, y + 13, e.n.s[0] === "#" ? 18 : 6); this.sprite(e, x, y); } else { const X = 112 - (this.cam?.[0] || 0), Y = 72 - (this.cam?.[1] || 0); if (p.hide) continue; if (!S.surf) shadow(X + 8, Y + 13, p.h ? 5 : 6, p.h ? 0.35 : 0.24); if (S.surf) { const b = Math.round(Math.sin(G.t / 16)); ctx.fillStyle = "#785030"; ctx.beginPath(); ctx.ellipse(X + 8, Y + 11 + b, 12, 5, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#e8b868"; ctx.beginPath(); ctx.ellipse(X + 8, Y + 9 + b, 12, 5, 0, 0, 7); ctx.fill(); char(S.g, X, Y - 21 + b, S.d, 1); } else char(S.g, X, Y - 18 - p.h, S.d, p.f); }
+      if (c === "g" && !(e ? e.px || e.py : p.px || p.py || p.h) && (!e || e.n.s[0] !== "*")) ctx.drawImage(IMG.fx, FXG[D.maps[id].base] * 16, 0, 16, 16, x + (!e && G.t - this.stepT < 14 ? G.t >> 2 & 1 : 0), y, 16, 16);
     }
-    blit(1); for (const [, x, y, e] of Q) if (e?.n.dy) ctx.drawImage(IMG.objetos, 0, 0, 16, 16, x, y + e.n.dy, 16, 16);
+    this.parts.draw(-cx, -cy); blit(1); for (const [, x, y, e] of Q) if (e?.n.dy) ctx.drawImage(IMG.objetos, 0, 0, 16, 16, x, y + e.n.dy, 16, 16);
     if (this.fly) this.fly(cx, cy); if (this.bub) { const [e, k, t] = this.bub, X = e ? (e.x * 16 + e.px - cx) : 112, Y = (e ? e.y * 16 + e.py - cy : 72) - 30 - Math.min(6, (G.t - t) * 1.5); box(X - 1, Y - 2, 18, 16); text(k, X + 8, Y, "#d03020", null, 1); }
     if (m.nieva) { ctx.fillStyle = "#fff"; for (let i = 0; i < 40; i++) ctx.fillRect(((i * 73 + G.t * 0.5 - cx) % 250 + 250) % 250, ((i * 41 + G.t * 0.9 - cy) % 170 + 170) % 170, 2, 2); }
     if (m.tint) { ctx.globalAlpha = 0.2; rect(0, 0, W, H, "#7080b0"); ctx.globalAlpha = 0.08; ctx.fillStyle = "#fff"; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.ellipse(((i * 97 + G.t * 0.3) % 340) - 50, 20 + i * 26, 70, 16, 0, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }
-    if (m.k === "out" && this.night) { ctx.globalAlpha = 0.26; rect(0, 0, W, H, "#102060"); ctx.globalAlpha = 1; } if (this.eclipse) shade(this.eclipse);
+    this.lights(m, L, cx, cy); if (this.eclipse) shade(this.eclipse);
     if (this.banner) { const t = G.t - this.banner[1], y = t < 12 ? -22 + t * 2 : t > 110 ? 2 - (t - 110) * 2 : 2; if (t > 124) this.banner = null; else { const w = textW(this.banner[0]) + 24; box(4, y, w, 20); text(this.banner[0], 4 + w / 2, y + 5, "#404048", "#d0d0c8", 1); } }
     if (this.fade) shade(this.fade);
+  }
+  /** Destellos del agua. */
+  glints(L, cx, cy) {
+    const x0 = Math.floor(cx / 16), y0 = Math.floor(cy / 16); ctx.fillStyle = "#ffffff";
+    for (let y = y0; y <= y0 + 10; y++) for (let x = x0; x <= x0 + 15; x++) { const h = ((x * 73856093) ^ (y * 19349663)) >>> 0, k = Math.sin(G.t * 0.04 + h % 63); if (h % 3 || k < 0.4) continue; const z = L.find(([id, a, b]) => x >= a && y >= b && x < a + D.maps[id].w && y < b + D.maps[id].h); if (!z || this.cell(z[0], x - z[1], y - z[2]) !== "w") continue; ctx.globalAlpha = (k - 0.4) * 1.1; ctx.fillRect(x * 16 - cx + h % 10, y * 16 - cy + (h >> 5) % 13, 3 + (h >> 9) % 3, 1); }
+    ctx.globalAlpha = 1;
+  }
+  /** Luz de la hora, puertas encendidas de noche, cuevas a oscuras y lo que flota en el aire. */
+  lights(m, L, cx, cy) {
+    if (m.k === "cave") return darkness(m.base === "nieve" ? "#98a8cc" : "#686884", [[120 - (this.cam?.[0] || 0), 76 - (this.cam?.[1] || 0), 92 + Math.sin(G.t * 0.07) * 2, "#a89c88"]]);
+    if (m.k !== "out") return; const h = phase(); if (!m.nieva) { if (h) clouds(cx, cy); if (!m.tint) air(m.base, cx, cy); } if (h === 2) return; if (h !== 0) return darkness(h === 1 ? "#fae0e4" : "#ffd6b0", []);
+    const S = []; for (const [id, x, y] of L) for (const w of D.maps[id].wp || []) if (D.maps[w[2]]?.k === "in") { const X = (x + w[0]) * 16 - cx + 8, Y = (y + w[1]) * 16 - cy; S.push([X, Y + 4, 44, "#a88848"], [X, Y - 12, 26, "#604c20"]); }
+    darkness("#7484c8", [...S, [120, 76, 48, "#383430"]]); if (!m.nieva) fireflies(cx, cy);
+  }
+  /** Hojas al pisar pasto alto y polvo al correr. */
+  steps() {
+    const S = this.S, k = `${S.map},${S.x},${S.y}`; if (k === this.stepK) return; const first = !this.stepK || !this.stepK.startsWith(S.map + ","); this.stepK = k; if (first) { this.parts.L.length = 0; return; }
+    const c = this.cell(S.map, S.x, S.y), x = S.x * 16 + 8, y = S.y * 16 + 12; if (c === "g") { this.stepT = G.t; for (let i = 0; i < 6; i++) this.parts.add({ x: x + rnd(12) - 6, y, vx: (rnd(100) - 50) / 70, vy: -0.6 - rnd(60) / 80, g: 0.07, c: m0[this.m.base] || m0.pasto, s: 2, gr: 1, n: 22 }); } else if (held.b && !S.surf) this.parts.dust(x, y, ["#ffffff", "#e0d8c0"], 3, 0.5);
   }
   sprite(e, x, y) {
     const s = e.n.s;
@@ -70,7 +90,7 @@ export class World {
     if (s[0] === "#") return void mon(s.slice(1), x - 24, y - 48 + Math.round(Math.sin(G.t / 20) * 2)); if (s[0] === "~") return void icon(s.slice(1), x - 4, y - 8); char(s, x, y - 18, IDX.indexOf(e.d), e.f);
   }
   update() {
-    if (!this.S) return; this.S.time += 1 / 60; if (this.busy) return; if (G.t % 600 === 0) { const h = new Date().getHours(); this.night = h >= 20 || h < 6; }
+    if (!this.S) return; this.S.time += 1 / 60; this.parts.update(); this.steps(); if (this.busy) return; if (G.t % 600 === 0) { const h = new Date().getHours(); this.night = h >= 20 || h < 6; }
     for (const e of this.list(this.S.map)) if (e.n.mv && !e.mov && this.vis(e) && rnd(140) === 0) { const d = "udlr"[rnd(4)], [dx, dy] = DIR[d], X = e.x + dx, Y = e.y + dy; e.d = d; if (Math.abs(X - e.n.x) <= 2 && Math.abs(Y - e.n.y) <= 2 && ".g".includes(this.cell(e.map, X, Y) || "#") && this.free(e.map, X, Y, d, true) && !(this.m.wp || []).some((w) => w[0] === X && w[1] === Y)) this.walk(e, d); }
   }
 
