@@ -20,7 +20,7 @@ export class Vida {
   spawn(min = 6) {
     const S = G.S, L = this.w.m.en?.g; if (!L || !S.party.length || G.noEnc) return; const x = S.x + rnd(23) - 11, y = S.y + rnd(19) - 9, far = Math.abs(x - S.x) + Math.abs(y - S.y); if (far < min || !this.ok(x, y)) return;
     const [id, , a, b] = weighted(L), alfa = badgesOk() && chance(3), lv = a + rnd(b - a + 1) + (alfa ? 4 : 0), lead = S.party.find((m) => m.hp > 0); if (S.rep > 0 && lead && lv < lead.lv) return;
-    const m = makeMon(id, lv, alfa ? { iv: 26 + rnd(6) } : {}); if (alfa) m.alfa = 1; const t = sp(id).t[0]; const mood = alfa ? "brava" : BOLD.has(t) && chance(60) ? "brava" : SHY.has(t) && chance(45) ? "huye" : "calma";
+    const m = makeMon(id, lv, alfa ? { iv: 26 + rnd(6), vigor: 1 } : { vigor: 1 }); if (alfa) m.alfa = 1; const t = sp(id).t[0]; const mood = alfa ? "brava" : BOLD.has(t) && chance(60) ? "brava" : SHY.has(t) && chance(45) ? "huye" : "calma";
     this.L.push({ m, x, y, x0: x, y0: y, px: 0, py: 0, d: pick(["d", "u", "l", "r"]), t: 0, n: 0, w: rnd(90), mood, alert: 0, born: G.t });
   }
   update() {

@@ -167,14 +167,14 @@ export class World {
     const t = (m.tg || []).find((t) => S.x >= t.x && S.y >= t.y && S.x < t.x + t.w && S.y < t.y + t.h && !(t.no && flag(t.no)) && !(t.si && !flag(t.si))); if (t && this.story[t.sc]) { await this.script(() => this.story[t.sc](null, t)); return; }
     if (S.party.length && await this.spotted()) return;
     if (S.rep > 0 && --S.rep === 0) { await this.script(() => say("Se terminó el efecto del repelente.")); }
-    const c = this.cell(S.map, S.x, S.y), L = c === "w" ? m.en?.w : "gc".includes(c) ? m.en?.g : null; if (c === "g") sfx("pasto"); if (L && S.party.length && !G.noEnc && chance(c === "w" ? 5 : G.bot ? 7 : 0)) await this.wild(L); // en pasto y cuevas las criaturas están a la vista
+    const c = this.cell(S.map, S.x, S.y), L = c === "w" ? m.en?.w : "gc".includes(c) ? m.en?.g : null; if (c === "g") sfx("pasto"); if (this.calm > 0) this.calm--; else if (L && S.party.length && !G.noEnc && chance(c === "g" ? 11 : c === "c" ? 7 : 5)) await this.wild(L); // tras un combate hay tres pasos de respiro
   }
   async wild(L) {
     const S = this.S, [id, , a, b] = weighted(L), lv = a + rnd(b - a + 1), lead = S.party.find((x) => x.hp > 0); if (!lead || (S.rep > 0 && lv < lead.lv)) return;
-    await this.script(() => this.battle({ foes: [makeMon(id, lv)] }));
+    await this.script(() => this.battle({ foes: [makeMon(id, lv)] })); this.calm = 3;
   }
   /** Choque con una criatura del mapa. `mine`: fue quien juega el que se acercó. */
-  async meet(b, mine) { this.pend = null; const S = this.S; this.vida.drop(b); if (!S.party.some((m) => m.hp > 0) || (S.rep > 0 && !mine)) return; await this.script(() => this.battle({ foes: [b.m], edge: this.vida.edge(b, mine), ai: b.m.alfa ? 2 : 0 })); }
+  async meet(b, mine) { this.pend = null; const S = this.S; this.vida.drop(b); if (!S.party.some((m) => m.hp > 0) || (S.rep > 0 && !mine)) return; await this.script(() => this.battle({ foes: [b.m], edge: this.vida.edge(b, mine), ai: b.m.alfa ? 2 : 0 })); this.calm = 3; }
   /** ¿Algún entrenador vio a quien juega? */
   async spotted() {
     const S = this.S; for (const e of this.list(S.map)) {

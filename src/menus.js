@@ -41,7 +41,7 @@ export async function partyScreen(o = {}) {
 }
 export async function summary(L, i) {
   let pg = 0; const l = push({ draw() {
-    const m = L[i], s = sp(m.s), st = stats(m); backdrop("#78a8c8", "#6898b8"); head(["DATOS", "CARACTERÍSTICAS", "ATAQUES"][pg], `▶ ${pg + 1}/3`); stage(4, 20, 84, 92, s.t[0]); mon(m.s, 14, 36, { sh: m.sh }); text(name(m), 12, 23); if (m.sh) text("★", 78, 23, "#e0a020", "#d0d0c8", 2);
+    const m = L[i], s = sp(m.s), st = stats(m); backdrop("#78a8c8", "#6898b8"); head(["DATOS", "CARACTERÍSTICAS", "ATAQUES"][pg], `▶ ${pg + 1}/3`); stage(4, 20, 84, 92, s.t[0]); mon(m.s, 14, 36, { sh: m.sh }); text(name(m), 12, 23); if (m.sh) text("★", 78, 23, "#e0a020", "#d0d0c8", 2); if (m.vg) text("Vigor +5%", 12, 99, "#207040");
     box(4, 112, 84, 44); text(`Nv ${m.lv}`, 12, 117); text(gender(m), 48, 117); statusTag(m.hp <= 0 ? null : m.st, 60, 118); item(m.ball || "capsula", 60, 126); text(`N.° ${String(s.no).padStart(3, "0")}`, 12, 131);
     box(90, 20, 146, 136);
     if (pg === 0) { s.t.forEach((t, k) => typeTag(t, 98 + k * 46, 27)); text("Especie: " + s.n, 98, 41); text("Dueño: " + (m.ot || G.S.name), 98, 54); text("Naturaleza: " + NATURES[m.na][0], 98, 67); text("Exp.: " + m.xp, 98, 80); const nx = m.lv >= 100 ? 0 : xpFor(s.g, m.lv + 1) - m.xp; text("Para subir: " + nx, 98, 93); xpBar(98, 106, 130, m); wrap(s.d, 130).slice(0, 4).forEach((t, k) => text(t, 98, 108 + k * 11)); }

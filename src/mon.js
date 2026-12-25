@@ -11,9 +11,10 @@ export const xpFor = (g, l) => l <= 1 ? 0 : g === "lento" ? Math.floor(1.25 * l 
 
 export function makeMon(id, lv, o = {}) {
   const m = {
-    s: id, lv, xp: xpFor(sp(id).g, lv), iv: Array.from({ length: 6 }, () => o.iv ?? rnd(32)), ev: [0, 0, 0, 0, 0, 0], na: o.na ?? rnd(NATURES.length),
+    s: id, lv, xp: xpFor(sp(id).g, lv), iv: Array.from({ length: 6 }, () => o.iv ?? (o.vigor ? 12 + rnd(20) : rnd(32))), ev: [0, 0, 0, 0, 0, 0], na: o.na ?? rnd(NATURES.length),
     sh: o.sh ?? (rnd(512) === 0 ? 1 : 0), pid: rnd(65536), st: null, sc: 0, mv: [], nick: o.nick || "", ball: o.ball || "capsula", ot: o.ot || "",
   };
+  if (o.vigor) m.vg = 1;
   const known = sp(id).ls.filter(([l]) => l <= lv).map(([, k]) => k);
   m.mv = (o.mv || [...new Set(known.reverse())].slice(0, 4).reverse()).map(newMove);
   m.hp = stats(m)[0]; return m;
@@ -21,11 +22,14 @@ export function makeMon(id, lv, o = {}) {
 export const newMove = (id) => ({ id, pp: D.moves[id].pp });
 export const name = (m) => m.nick || sp(m.s).n;
 
+/** Las criaturas que andan a la vista tienen vigor: un 5 % más en todo (al menos 1 punto), también después de atraparlas. */
+export const VIGOR = 1.05;
 export function stats(m) {
   const b = sp(m.s).st, [, up, dn] = NATURES[m.na];
+  const vg = (v) => m.vg ? Math.ceil(v * VIGOR) : v;
   return b.map((v, i) => {
     const c = Math.floor((2 * v + m.iv[i] + Math.floor(m.ev[i] / 4)) * m.lv / 100);
-    return i === 0 ? c + m.lv + 10 : Math.floor((c + 5) * (up === i ? 1.1 : dn === i ? 0.9 : 1));
+    return vg(i === 0 ? c + m.lv + 10 : Math.floor((c + 5) * (up === i ? 1.1 : dn === i ? 0.9 : 1)));
   });
 }
 export const maxHp = (m) => stats(m)[0];

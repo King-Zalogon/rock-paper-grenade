@@ -5,7 +5,8 @@ Un RPG completo de atrapar y entrenar criaturas, al estilo de los juegos de Game
 - 151 criaturas con evoluciones, 137 ataques, 13 tipos, naturalezas, habilidades y estados
 - Una historia con decisiones y dos finales: la desaparición de Inés, el barco Alba y el equipo Umbra
 - Combate por turnos con guardia, Impulso, daño previsto y golpes que el rival anuncia
-- Criaturas visibles en el pasto, una compañera que te sigue, 13 encargos y un Diario que recuerda qué hacer
+- Encuentros al azar en el pasto alto y criaturas visibles en el mapa, que tienen un 5 % más en todas sus características
+- Una compañera que te sigue, 13 encargos y un Diario que recuerda qué hacer
 - 80 mapas: 9 pueblos, 10 rutas, cuevas, torres y guaridas
 - 8 gimnasios, un rival, el equipo Umbra, el Alto Mando y la Liga
 - Después de la Liga: revanchas, criaturas legendarias y la FreeDex por completar

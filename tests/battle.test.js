@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { D, ITEMS, TYPE_IDS, ABILITIES, effect, setData } from "../src/data.js";
 import { Battle, nullUI } from "../src/battle.js";
-import { R, evolution, makeMon, maxHp, levelUp, xpFor } from "../src/mon.js";
+import { R, evolution, makeMon, maxHp, levelUp, stats, xpFor } from "../src/mon.js";
 
 const J = (n) => JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)));
 setData({ species: J("species"), moves: J("moves"), tms: J("tms"), maps: J("maps"), meta: J("meta") });
@@ -22,6 +22,9 @@ test("los datos son coherentes", () => {
 });
 test("tabla de tipos", () => { assert.equal(effect("agua", ["fuego"]), 2); assert.equal(effect("electrico", ["tierra"]), 0); assert.equal(effect("planta", ["agua", "tierra"]), 4); });
 test("experiencia y evolución", () => { const m = makeMon("fosquin", 21); m.xp = xpFor(D.byId.fosquin.g, 22); assert.ok(levelUp(m)); assert.equal(evolution(m), "fogarron"); assert.ok(m.hp === maxHp(m)); });
+test("las criaturas visibles son un poco más fuertes", () => {
+  seed(5); for (const s of D.species) for (const lv of [5, 50]) { const o = { iv: 15, na: 0 }, a = stats(makeMon(s.id, lv, o)), v = makeMon(s.id, lv, { ...o, vigor: 1 }), b = stats(v); assert.equal(v.hp, b[0]); a.forEach((n, i) => assert.ok(b[i] > n && b[i] <= n * 1.05 + 1, `${s.id} ${n} ${b[i]}`)); }
+});
 test("400 combates al azar terminan y dejan estados válidos", async () => {
   seed(7); const ids = D.species.map((s) => s.id), res = {};
   for (let i = 0; i < 400; i++) {
