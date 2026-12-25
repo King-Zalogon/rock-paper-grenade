@@ -5,6 +5,9 @@ export const W = 240, H = 160;
 export const IMG = {};
 export const G = { layers: [], t: 0, turbo: 0, S: null };
 export let ctx = null;
+let scale = 2; // puntos reales por píxel del juego: el escenario es de 240x160, pero las criaturas tienen el doble de detalle
+/** Ajusta la nitidez al tamaño real de la pantalla. */
+function fit(cv) { const k = Math.max(2, Math.min(4, Math.round(cv.clientWidth * (globalThis.devicePixelRatio || 1) / W))) || 2; if (cv.width !== W * k) { cv.width = W * k; cv.height = H * k; } scale = k; }
 
 // ---------- Cuadros ----------
 let waiters = [];
@@ -16,15 +19,15 @@ function tick() {
   G.t++; for (const l of [...G.layers]) l.update?.();
   const w = waiters; waiters = []; for (const r of w) r();
 }
-export function draw() { ctx.imageSmoothingEnabled = false; ctx.globalAlpha = 1; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H); for (const l of G.layers) if (!l.hidden) l.draw?.(ctx); }
+export function draw() { ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = 1; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H); for (const l of G.layers) if (!l.hidden) l.draw?.(ctx); }
 
 export function start(canvas) {
-  ctx = canvas.getContext("2d"); let last = performance.now(), acc = 0; const ch = new MessageChannel(); let wake;
+  ctx = canvas.getContext("2d"); fit(canvas); addEventListener("resize", () => fit(canvas)); let last = performance.now(), acc = 0; const ch = new MessageChannel(); let wake;
   ch.port1.onmessage = () => wake?.(); const macro = () => new Promise((r) => { wake = r; ch.port2.postMessage(0); });
   const loop = async (now) => {
     acc = Math.min(acc + (now - last), 100); last = now;
     if (G.turbo) { const end = performance.now() + 40; while (performance.now() < end && G.turbo) { for (let i = 0; i < G.turbo; i++) { tick(); await macro(); } } acc = 0; }
-    else while (acc >= 1000 / 60) { acc -= 1000 / 60; tick(); for (let i = 0; i < 6; i++) await null; }
+    else for (const dt = 1000 / 60 / (G.fast || 1); acc >= dt;) { acc -= dt; tick(); for (let i = 0; i < 6; i++) await null; }
     if (!G.nodraw) draw(); requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
@@ -46,6 +49,8 @@ export async function btn() {
     await frame();
   }
 }
+/** Simula un botón: así responden las pantallas cuando se las toca. */
+export const press = (b) => { queue.push(b); };
 export const pressed = () => queue.shift() || null;
 export const flush = () => { queue.length = 0; rep.b = null; };
 
@@ -67,13 +72,17 @@ export function bindInput(root) {
   const end = () => { if (cur) up(cur); cur = null; pad.dataset.d = ""; };
   pad.addEventListener("pointerdown", (e) => { e.preventDefault(); pad.setPointerCapture(e.pointerId); move(e); }); pad.addEventListener("pointermove", (e) => { if (e.buttons || e.pointerType === "touch") move(e); });
   for (const n of ["pointerup", "pointercancel", "lostpointercapture"]) pad.addEventListener(n, end);
-  root.querySelector("#screen").addEventListener("pointerdown", (e) => { e.preventDefault(); G.onTap ? G.onTap(e) : (down("a"), setTimeout(() => up("a"), 60)); });
+  // Toques en la pantalla: los atiende la capa de más arriba (`tap(x, y)`); si no sabe qué hacer, valen por A.
+  const cv = root.querySelector("#screen"), at = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }, top = () => G.layers.findLast((l) => !l.hidden); let drag = null, hold = false;
+  cv.addEventListener("pointerdown", (e) => { e.preventDefault(); cv.setPointerCapture?.(e.pointerId); G.onInput?.(); const l = top(); if (l?.tap && l.tap(...at(e)) !== false) { drag = l.drag ? l : null; return; } hold = true; down("a"); });
+  cv.addEventListener("pointermove", (e) => { if (drag && drag === top()) drag.drag(...at(e)); });
+  for (const n of ["pointerup", "pointercancel"]) cv.addEventListener(n, () => { drag = null; if (hold) setTimeout(() => up("a"), 40); hold = false; });
   root.addEventListener("contextmenu", (e) => e.preventDefault());
 }
 
 // ---------- Carga ----------
 export async function load(progress = () => {}) {
-  const J = ["rigs", "species", "moves", "tms", "maps", "meta"], P = ["tiles", "fx", "chars", "monsters", "trainers", "backs", "fondos", "islas", "anims", "items", "objetos", "font"]; let n = 0; const total = J.length + P.length, ok = (v) => { progress(++n / total); return v; };
+  const J = ["rigs", "species", "moves", "tms", "maps", "meta"], P = ["tiles", "fx", "chars", "monsters", "minis", "gente", "trainers", "backs", "fondos", "islas", "anims", "items", "objetos", "font"]; let n = 0; const total = J.length + P.length, ok = (v) => { progress(++n / total); return v; };
   const [js] = await Promise.all([
     Promise.all(J.map(async (f) => { const r = await fetch(`data/${f}.json`); if (!r.ok) throw new Error(`data/${f}.json: ${r.status}`); return ok(await r.json()); })),
     Promise.all(P.map((f) => new Promise((res, rej) => { const i = new Image(); i.onload = () => { IMG[f] = i; ok(); res(); }; i.onerror = () => rej(new Error(`assets/${f}.png`)); i.src = `assets/${f}.png`; }))),

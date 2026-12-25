@@ -21,7 +21,7 @@ test("los datos son coherentes", () => {
   for (const i of Object.keys(ITEMS)) assert.ok(D.meta.items.includes(i), i);
 });
 test("tabla de tipos", () => { assert.equal(effect("agua", ["fuego"]), 2); assert.equal(effect("electrico", ["tierra"]), 0); assert.equal(effect("planta", ["agua", "tierra"]), 4); });
-test("experiencia y evolución", () => { const m = makeMon("anoleaf", 15); m.xp = xpFor("medio", 16); assert.ok(levelUp(m)); assert.equal(evolution(m), "gectile"); assert.ok(m.hp === maxHp(m)); });
+test("experiencia y evolución", () => { const m = makeMon("fosquin", 21); m.xp = xpFor(D.byId.fosquin.g, 22); assert.ok(levelUp(m)); assert.equal(evolution(m), "fogarron"); assert.ok(m.hp === maxHp(m)); });
 test("400 combates al azar terminan y dejan estados válidos", async () => {
   seed(7); const ids = D.species.map((s) => s.id), res = {};
   for (let i = 0; i < 400; i++) {

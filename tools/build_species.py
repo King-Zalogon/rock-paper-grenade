@@ -22,7 +22,7 @@ SHAPE = {
     "piscine": (1.0, 1.05, .9, 1.05, .9, 1.1), "polliwog": (1.05, .8, .9, 1.25, 1.1, .9), "serpent": (.9, 1.1, 1.0, 1.0, .95, 1.05),
     "sprite": (.85, .75, .85, 1.35, 1.15, 1.05), "varmint": (1.0, 1.1, .95, .85, .9, 1.2),
 }
-LEGEND = {"altie", "drokoro", "lunight", "mingdyn", "yiinaang", "tornicane"}
+LEGEND = {"drokoro", "solumbre", "lunaria", "albaluna"}
 GRAFT_TYPES = {"velocitile": ["planta", "heroico"], "gectile": ["planta"], "eaglace": ["hielo", "volador"], "vividactil": ["tierra", "volador"],
                "lendos": ["sombra", "cosmico"], "kroki": ["agua"], "drokoro": ["fuego", "sombra"], "manosting": ["agua", "veneno"]}
 
@@ -111,9 +111,11 @@ ABIL = dict(fuego="mar_llamas", agua="torrente", planta="espesura", electrico="e
 
 
 def main():
-    lines, desc = [], {}
+    lines, desc, own = [], {}, {}
     for line in (ROOT / "tools/species.txt").read_text().splitlines():
         if line.startswith("L "): lines.append(line[2:].split())
+        elif line.startswith("N "):
+            i, n, ty, sh, h, w, d = line[2:].split("|"); own[i] = dict(slug=i, name=n, types=ty.split(), shape=sh, height=int(h), weight=int(w)); desc[i] = d
         elif line.startswith("D "):
             k, d = line[2:].split("|", 1); desc[k] = d
     order, evo, stage, of = [], {}, {}, {}
@@ -130,24 +132,26 @@ def main():
                 slots.append(nxt); i += 2
         for d, sl in enumerate(slots):
             for s in sl: order.append(s); stage[s] = (d, len(slots)); of[s] = l[0]
+    def info(s): return own.get(s) or yaml.safe_load((TUX / f"db/monster/{s}.yaml").read_text())
     # Una línea evolutiva comparte estilo (físico o especial): lo define su última forma.
     style = {}
     for s in order:
-        a, b = (SHAPE[yaml.safe_load((TUX / f"db/monster/{s}.yaml").read_text())["shape"]][i] for i in (1, 3))
+        a, b = (SHAPE[info(s)["shape"]][i] for i in (1, 3))
         style[of[s]] = "F" if a >= b else "E"
     out = []
     for n, s in enumerate(order, 1):
-        y = yaml.safe_load((TUX / f"db/monster/{s}.yaml").read_text())
-        ty = GRAFT_TYPES.get(s) or [TYPE[t] for t in y["types"]]
+        y = info(s)
+        ty = y["types"] if s in own else GRAFT_TYPES.get(s) or [TYPE[t] for t in y["types"]]
         d, tot = stage[s]; r = seed(of[s])
         bst = {(0, 1): 455, (0, 2): 305, (1, 2): 480, (0, 3): 300, (1, 3): 400, (2, 3): 525}[(d, tot)]
-        if s in LEGEND: bst = 680 if s == "yiinaang" else 600
+        if s in LEGEND: bst = 680 if s == "albaluna" else 600
+        if n in (2, 4, 6): bst = 520
         w = SHAPE[y["shape"]]; w = [a * r.uniform(.88, 1.12) for a in w]; k = bst / sum(w)
         st = {a: max(20, round(b * k)) for a, b in zip(STATS, w)}
-        name = y["slug"].replace("_", " ").title()
+        name = y.get("name") if s in own else y["slug"].replace("_", " ").title()
         catch = {(0, 1): 75, (0, 2): 190, (1, 2): 75, (0, 3): 200, (1, 3): 100, (2, 3): 45}[(d, tot)]
-        if order.index(s) < 9: catch = 45
-        if s in LEGEND: catch = 3 if s == "yiinaang" else 5
+        if n <= 6: catch = 45
+        if s in LEGEND: catch = 3 if s == "albaluna" else 5
         out.append(dict(id=s, no=n, n=name, t=ty, st=[st[a] for a in STATS], evo=evo.get(s, []), ls=learnset(ty, style[of[s]] if len(evo.get(of[s], [])) < 5 else ("F" if st["atk"] >= st["spa"] else "E"), seed(of[s])),
                         cr=catch, xp=round(bst * (.22 if d == 0 and tot > 1 else .38)), g="lento" if s in LEGEND else "medio",
                         h=y["height"], w=y["weight"], d=desc[s], ab=ABIL[ty[0]], tm=[m for m, c in TMS if c == "*" or set(c.split()) & set(ty)]))

@@ -12,9 +12,9 @@ const parse = (e) => { const [k, a, b] = e.split(":"); return { k, a, b }; };
 export const nullUI = new Proxy({}, { get: (_, k) => k === "then" ? undefined : async () => null });
 
 export class Battle {
-  /** o: {party, foes, trainer?, wild?, ui, cave?, ai?, share?, money?, noRun?, noCatch?, potions?} */
+  /** o: {party, foes, trainer?, legend?, ui, cave?, ai?, share?, noRun?, noCatch?, potions?, edge?}. edge: 1 si quien juega sorprendió al rival, -1 al revés. */
   constructor(o) {
-    Object.assign(this, { ui: nullUI, ai: 0, potions: 0, turn: 0, weather: null, wt: 0, runs: 0, result: null, seen: new Set() }, o);
+    Object.assign(this, { ui: nullUI, ai: 0, potions: 0, turn: 0, weather: null, wt: 0, runs: 0, result: null, seen: new Set(), imp: 0, edge: 0, tele: 2 + rnd(2) }, o); // imp: Impulso acumulado (0 a 3)
     this.p = this.side(0, o.party); this.e = this.side(1, o.foes);
   }
   side(id, party) { return { id, party, m: null, sg: Array(8).fill(0), v: {} }; }
@@ -40,10 +40,11 @@ export class Battle {
     const first = (P) => P.findIndex((m) => m.hp > 0);
     await this.ui.intro(this); await this.enter(this.e, first(this.e.party)); await this.enter(this.p, first(this.p.party));
     for (const s of this.order()) await this.onEnter(s);
+    if (this.edge > 0) { await this.ui.msg(`¡Agarraste desprevenido a ${this.tag(this.e)}!`); await this.gainImp(1); } else if (this.edge < 0) await this.ui.msg(`¡${this.tag(this.e)} te tomó por sorpresa!`);
     while (!this.result) {
       this.turn++;
       const a = this.p.v.charge || this.p.v.recharge ? { t: "move", i: this.p.v.charge ?? 0 } : await this.ui.choose(this);
-      await this.playTurn(a, this.foeAction());
+      if (this.turn === 1 && this.edge) { if (this.edge > 0) await this.playTurn(a, null); else await this.playTurn(a.t === "move" || a.t === "guard" ? null : a, this.foeAction()); } else await this.playTurn(a, this.foeAction());
       if (this.turn > 500) this.result = "lose";
     }
     for (const m of this.p.party) if (m.st === "tox") m.st = "psn";
@@ -52,20 +53,31 @@ export class Battle {
   order() { return this.stat(this.p, 5) >= this.stat(this.e, 5) ? [this.p, this.e] : [this.e, this.p]; }
 
   async playTurn(pa, ea) {
-    const acts = [[this.p, pa], [this.e, ea]]; for (const [s] of acts) s.v.flinch = s.v.protect = false;
+    const acts = [[this.p, pa || { t: "wait" }], [this.e, ea || { t: "wait" }]]; for (const [s, a] of acts) { s.v.flinch = s.v.protect = s.v.guard = false; s.v.boost = a.t === "move" && a.imp && this.imp >= 3; }
     const pr = ([s, a]) => a.t !== "move" ? 10 : +(this.moveOf(s, a.i).e.map(parse).find((e) => e.k === "prio")?.a || 0);
     const sa = this.stat(this.p, 5), sb = this.stat(this.e, 5);
     if (pr(acts[1]) > pr(acts[0]) || (pr(acts[1]) === pr(acts[0]) && (sb > sa || (sb === sa && rnd(2))))) acts.reverse();
     for (const [s, a] of acts) {
       if (this.result || s.m.hp <= 0 || (a.t === "move" && this.other(s).m.hp <= 0)) continue;
       if (a.t === "move") await this.useMove(s, a.i);
+      else if (a.t === "guard") { s.v.guard = true; delete s.v.cnf; await this.ui.guard?.(s); await this.ui.msg(`¡${this.tag(s)} se puso en guardia!`, true); }
       else if (a.t === "switch") { await this.ui.recall(s); await this.enter(s, a.i); await this.onEnter(s); }
       else if (a.t === "item") await this.useItem(s, a);
       else if (a.t === "run") await this.tryRun();
       await this.faints();
     }
+    for (const s of [this.p, this.e]) { if (s.v.guard && this.imp < 3 && s === this.p && !this.result && s.m.hp > 0) await this.gainImp(this.e.v.power ? 2 : 1); s.v.power = false; }
     if (!this.result) await this.endTurn();
+    if (!this.result) await this.announce();
     if (!this.result) await this.replace();
+  }
+  // ---------- Impulso, guardia y golpes anunciados ----------
+  /** El Impulso se junta con golpes supereficaces, críticos, derrotas del rival y guardias. Con tres, un ataque sale potenciado. */
+  async gainImp(n) { if (this.imp >= 3) return; this.imp = Math.min(3, this.imp + n); await this.ui.impulse?.(this.imp); }
+  /** Líderes, legendarios y alfas avisan un turno antes su golpe más fuerte: es momento de ponerse en guardia. */
+  async announce() {
+    const s = this.e; if (!(this.trainer?.boss || this.legend || s.m.alfa) || s.m.hp <= 0 || this.turn < this.tele || s.v.charge !== undefined || s.v.recharge || ["slp", "frz"].includes(s.m.st)) return; if (!s.m.mv.some((v) => v.pp > 0 && D.moves[v.id].p > 0)) return;
+    this.tele = this.turn + 3 + rnd(3); s.v.power = true; await this.ui.warn?.(s); await this.ui.msg(`¡${this.tag(s)} prepara un golpe tremendo!`);
   }
   async tryRun() {
     if (this.trainer || this.noRun) return this.ui.msg("¡No podés huir de este combate!");
@@ -92,6 +104,7 @@ export class Battle {
     const id = slot && slot.pp > 0 ? slot.id : "forcejeo", mv = D.moves[id], fx = mv.e.map(parse), has = (k) => fx.find((e) => e.k === k);
     if (has("charge") && s.v.charge === undefined && !(id === "rayo_solar" && this.weather === "sun")) { s.v.charge = i; await this.ui.msg(`¡${T} usó ${mv.n}!`); return this.ui.msg(id === "excavar" ? `¡${T} se metió bajo tierra!` : `¡${T} junta energía!`); }
     if (s.v.charge !== undefined) delete s.v.charge;
+    if (s.v.boost && s === this.p) { this.imp = 0; this.imps = (this.imps || 0) + 1; await this.ui.impulse?.(0, true); await this.ui.msg(`¡${T} usa todo su Impulso!`, true); }
     if (slot && id !== "forcejeo") slot.pp--;
     await this.ui.msg(`¡${T} usó ${mv.n}!`, true);
     if (!has("protect")) s.v.prot = 0;
@@ -99,7 +112,7 @@ export class Battle {
     if (targetsFoe) {
       if (f.v.protect) return this.ui.msg(`¡${this.tag(f)} se protegió!`);
       if (f.v.charge !== undefined && D.moves[f.m.mv[f.v.charge]?.id]?.t === "tierra" && mv.t !== "tierra") return this.ui.msg(`¡${this.tag(f)} está bajo tierra! No le llega.`);
-      if (mv.a && !chance(mv.a * multA(Math.max(-6, Math.min(6, (this.ab(s) === "vista_lince" ? Math.max(0, s.sg[6]) : s.sg[6]) - f.sg[7]))) * (id === "trueno" && this.weather === "rain" ? 2 : 1))) { await this.ui.msg(`¡El ataque de ${T} falló!`); if (has("boom")) await this.damage(s, s.m.hp); return; }
+      if (mv.a && !s.v.boost && !chance(mv.a * multA(Math.max(-6, Math.min(6, (this.ab(s) === "vista_lince" ? Math.max(0, s.sg[6]) : s.sg[6]) - f.sg[7]))) * (id === "trueno" && this.weather === "rain" ? 2 : 1))) { await this.ui.msg(`¡El ataque de ${T} falló!`); if (has("boom")) await this.damage(s, s.m.hp); return; }
     }
     if (mv.c === "S") return this.statusMove(s, f, mv, fx, id);
     const eff = has("typeless") ? 1 : effect(mv.t, this.types(f));
@@ -113,6 +126,7 @@ export class Battle {
       if (f.v.rob) { f.v.rob = false; await this.ui.msg(`¡${this.tag(f)} aguantó gracias a Robustez!`); }
     }
     if (hits > 1) await this.ui.msg(`¡Golpeó ${n} ${n > 1 ? "veces" : "vez"}!`);
+    if (s === this.p && !s.v.boost && (eff > 1 || crit)) await this.gainImp(1); if (f.v.guard) { if (s.v.power) this.guards = (this.guards || 0) + 1; await this.ui.msg(`¡${this.tag(f)} resistió en guardia!`); if (s.v.power && s.m.hp > 0) { s.v.recharge = true; await this.ui.msg(`¡${T} quedó sin aliento!`); } }
     if (eff > 1) await this.ui.msg("¡Es supereficaz!"); else if (eff < 1) await this.ui.msg("No es muy eficaz...");
     if (f.m.st === "frz" && mv.t === "fuego" && f.m.hp > 0) { f.m.st = null; await this.ui.status(f); await this.ui.msg(`¡${this.tag(f)} se descongeló!`); }
     if (has("drain") && s.m.hp < maxHp(s.m)) { await this.cure(s, Math.max(1, Math.floor(tot / 2))); await this.ui.msg(`¡${T} absorbió energía!`); }
@@ -122,7 +136,7 @@ export class Battle {
     for (const e of fx) if (["foe", "self", "brn", "par", "psn", "tox", "frz", "slp", "cnf", "flinch"].includes(e.k)) {
       if (e.k === "self" && s.m.hp > 0) await this.applyBoost(s, e, true);
       else if (f.m.hp > 0 && e.k === "foe") await this.applyBoost(f, e);
-      else if (f.m.hp > 0 && e.k === "flinch") { if (chance(+e.a)) f.v.flinch = true; } else if (f.m.hp > 0 && e.k === "cnf") { if (chance(+e.a)) await this.confuse(f); } else if (f.m.hp > 0 && STATUS[e.k] && chance(+(e.a || 100))) await this.inflict(f, e.k, s, true);
+      else if (f.m.hp > 0 && e.k === "flinch") { if (chance(+e.a)) f.v.flinch = true; } else if (f.m.hp > 0 && e.k === "cnf") { if (chance(+e.a)) await this.confuse(f); } else if (f.m.hp > 0 && STATUS[e.k] && (s.v.boost || chance(+(e.a || 100)))) await this.inflict(f, e.k, s, true);
     }
     if (mv.c === "F" && s.m.hp > 0 && f.v !== undefined) {
       const A = this.ab(f); if (A === "estatica" && chance(30)) await this.inflict(s, "par", f, true); else if (A === "punto_toxico" && chance(30)) await this.inflict(s, "psn", f, true); else if (A === "cuerpo_gelido" && chance(10)) await this.inflict(s, "frz", f, true);
@@ -136,6 +150,7 @@ export class Battle {
     if (this.weather === "sun") x *= mv.t === "fuego" ? 1.5 : mv.t === "agua" ? 0.5 : 1; if (this.weather === "rain") x *= mv.t === "agua" ? 1.5 : mv.t === "fuego" ? 0.5 : 1;
     if (this.types(s).includes(mv.t)) x *= 1.5;
     if (s.m.hp * 3 <= maxHp(s.m) && { mar_llamas: "fuego", torrente: "agua", espesura: "planta" }[this.ab(s)] === mv.t) x *= 1.5;
+    if (s.v.boost) x *= 1.6; if (s.v.power) x *= 1.5; if (f.v.guard) x *= s.v.power ? 0.25 : 0.4;
     x *= eff * (crit ? 1.5 : 1) * (avg ? 0.92 : (85 + rnd(16)) / 100); return [Math.max(1, Math.floor(x)), crit];
   }
   async statusMove(s, f, mv, fx, id) {
@@ -191,7 +206,7 @@ export class Battle {
   async faints() {
     for (const s of [this.e, this.p]) if (s.m.hp <= 0 && !s.v.out) {
       s.v.out = true; s.m.st = null; await this.ui.faint(s); await this.ui.msg(`¡${this.tag(s)} se debilitó!`);
-      if (s === this.e) await this.gain(s.m);
+      if (s === this.e) { await this.gainImp(1); await this.gain(s.m); }
     }
     if (this.result) return;
     if (!this.p.party.some((m) => m.hp > 0)) this.result = "lose"; else if (!this.e.party.some((m) => m.hp > 0)) this.result = "win";
@@ -226,6 +241,13 @@ export class Battle {
     const m = s.party[a.target]; await this.ui.msg(`¡Usaste ${it.n}!`); const h = m.hp, r = applyItem(a.id, m); if (m === s.m) { await this.ui.status(s); await this.ui.hp(s, h, m.hp); }
     await this.ui.msg(r || "No tuvo ningún efecto.");
   }
+  /** Probabilidad (0 a 1) de que una cápsula funcione ahora. */
+  odds(id) { return this.trainer || this.noCatch ? 0 : Math.min(1, this.catchRate(id) / 255); }
+  /** Cuánta vida sacaría un ataque: [mínimo, máximo] en puntos, o null si no hace daño. */
+  forecast(s, id, imp) {
+    const f = this.other(s), mv = D.moves[id], eff = effect(mv.t, this.types(f)); if (mv.c === "S") return null; if (!eff) return [0, 0]; const b = s.v.boost; s.v.boost = imp; const d = this.calc(s, f, mv, eff, false, true)[0] / 0.92; s.v.boost = b;
+    const h = mv.e.map(parse).find((e) => e.k === "multi" || e.k === "hits"), [a, z] = !h ? [1, 1] : h.k === "hits" ? [+h.a, +h.a] : [2, 5]; return [Math.max(1, Math.floor(d * 0.85)) * a, Math.max(1, Math.floor(d)) * z];
+  }
   catchRate(id) {
     const f = this.e.m, u = ITEMS[id].u, M = maxHp(f); let b = u.ball; if (u.types && this.types(this.e).some((t) => u.types.includes(t))) b = u.x; if (u.cave && this.cave) b = u.cave;
     return (3 * M - 2 * f.hp) / (3 * M) * sp(f.s).cr * b * ({ slp: 2.5, frz: 2.5, par: 1.5, brn: 1.5, psn: 1.5, tox: 1.5 }[f.st] || 1) * 1.15;
@@ -250,7 +272,8 @@ export class Battle {
     const s = this.e, f = this.p; if (s.v.charge !== undefined) return { t: "move", i: s.v.charge }; if (s.v.recharge) return { t: "move", i: 0 };
     if (this.potions > 0 && s.m.hp * 4 < maxHp(s.m)) { this.potions--; return { t: "item", id: s.m.lv > 40 ? "pocion_max" : s.m.lv > 25 ? "hiperpocion" : "superpocion" }; }
     const L = s.m.mv.map((v, i) => [i, D.moves[v.id], v.pp]).filter((x) => x[2] > 0); if (!L.length) return { t: "move", i: 0 };
-    if (!this.ai) return { t: "move", i: pick(L)[0] };
+    if (!this.ai && !s.v.power) return { t: "move", i: pick(L)[0] };
+    if (s.v.power) { const A = L.filter(([, mv]) => mv.p > 0 && !mv.e.some((e) => /^(boom|charge)/.test(e))); if (A.length) return { t: "move", i: A.map((x) => [x[0], this.score(s, f, x[1])]).sort((x, y) => y[1] - x[1])[0][0] }; }
     const sc = L.map(([i, mv]) => [i, Math.max(0.5, this.score(s, f, mv))]);
     if (this.ai >= 2) { const b = Math.max(...sc.map((x) => x[1])); return { t: "move", i: pick(sc.filter((x) => x[1] >= b * 0.92))[0] }; }
     return { t: "move", i: weighted(sc, (x) => x[1] ** 1.6)[0] };

@@ -2,7 +2,7 @@
 import { D, ITEMS, STATUS, TYPES, sp } from "./data.js";
 import { G, H, IMG, W, canvas, ctx } from "./core.js";
 import { gender, maxHp, name, xpFor } from "./mon.js";
-import { PAD, pose } from "./rig.js";
+import { PAD, RES, pose } from "./rig.js";
 
 // ---------- Texto ----------
 const tints = {};
@@ -10,7 +10,7 @@ function fontIn(color) {
   if (!tints[color]) { const [c, x] = canvas(IMG.font.width, 11); x.drawImage(IMG.font, 0, 0); x.globalCompositeOperation = "source-in"; x.fillStyle = color; x.fillRect(0, 0, c.width, 11); tints[color] = c; }
   return tints[color];
 }
-const glyph = (ch) => D.meta.font[ch] || D.meta.font["?"];
+const glyph = (ch) => D.meta.font[ch] || D.meta.font[ch === "«" || ch === "»" ? '"' : "?"];
 export const textW = (s) => { let w = 0; for (const ch of String(s)) w += glyph(ch)[1] + 1; return w; };
 export function text(s, x, y, color = "#404048", shadow = "#d0d0c8", align = 0) {
   s = String(s); x = Math.round(align ? x - textW(s) * (align === 1 ? 0.5 : 1) : x); y = Math.round(y);
@@ -43,35 +43,52 @@ export function xpBar(x, y, w, m) { const g = sp(m.s).g, a = xpFor(g, m.lv), b =
 // ---------- Criaturas ----------
 const shiny = new Map();
 function monSrc(id, sh) {
-  const n = D.byId[id].no - 1, x = n % 16 * 128, y = Math.floor(n / 16) * 88; if (!sh) return [IMG.monsters, x, y];
+  const n = D.byId[id].no - 1, x = n % 16 * 128, y = Math.floor(n / 16) * 128; if (!sh) return [IMG.monsters, x, y];
   if (!shiny.has(id)) {
-    const [c, g] = canvas(128, 88); g.drawImage(IMG.monsters, x, y, 128, 88, 0, 0, 128, 88); const im = g.getImageData(0, 0, 128, 88), a = im.data, h = 70 + (n * 47) % 200, r = h * Math.PI / 180, C = Math.cos(r), S = Math.sin(r);
+    const [c, g] = canvas(128, 128); g.drawImage(IMG.monsters, x, y, 128, 128, 0, 0, 128, 128); const im = g.getImageData(0, 0, 128, 128), a = im.data, h = 70 + (n * 47) % 200, r = h * Math.PI / 180, C = Math.cos(r), S = Math.sin(r);
     for (let i = 0; i < a.length; i += 4) { const [p, q, s] = [a[i], a[i + 1], a[i + 2]]; if (Math.max(p, q, s) - Math.min(p, q, s) < 24) continue; a[i] = p * (0.213 + C * 0.787 - S * 0.213) + q * (0.715 - C * 0.715 - S * 0.715) + s * (0.072 - C * 0.072 + S * 0.928); a[i + 1] = p * (0.213 - C * 0.213 + S * 0.143) + q * (0.715 + C * 0.285 + S * 0.14) + s * (0.072 - C * 0.072 - S * 0.283); a[i + 2] = p * (0.213 - C * 0.213 - S * 0.787) + q * (0.715 - C * 0.715 + S * 0.715) + s * (0.072 + C * 0.928 + S * 0.072); }
     g.putImageData(im, 0, 0); shiny.set(id, c);
   }
   return [shiny.get(id), 0, 0];
 }
-let sil = null; const NN = 64 + PAD * 2;
+let sil = null; const NN = 64 + PAD * 2, NP = NN * RES;
 /**
- * Dibuja una criatura animada. o: {back, sh, flash, tint, alpha, scale, dark, clip, rot, a}
+ * Dibuja una criatura animada, mirando a la izquierda. o: {flip, sh, flash, tint, alpha, scale, dark, clip, rot, a}
  * a es la pose de la acción en curso (ver rig.js). Devuelve cuántos píxeles está en el aire.
  */
 export function mon(id, x, y, o = {}) {
-  const r = pose(id, !!o.back, !!o.sh, () => { const [im, sx, sy] = monSrc(id, o.sh); return [im, sx + (o.back ? 64 : 0), sy]; }, o.a || (o.dark ? { still: 1 } : undefined)), frz = o.a?.st === "frz"; let im = r.cv;
-  if (o.flash || o.dark || o.tint || frz) { sil ||= canvas(NN, NN); const g = sil[1]; g.globalAlpha = 1; g.globalCompositeOperation = "copy"; g.drawImage(im, 0, 0); g.globalCompositeOperation = "source-atop"; const fill = (c, a) => { g.fillStyle = c; g.globalAlpha = a; g.fillRect(0, 0, NN, NN); }; if (frz) fill("#a0e0ff", 0.5); if (o.tint) fill(o.tint, o.tk ?? 0.5); if (o.dark || o.flash) fill(o.dark ? "#182030" : "#fff", o.dark ? 1 : Math.min(1, o.flash)); g.globalAlpha = 1; im = sil[0]; }
-  const s = o.scale ?? 1, w = NN * s, h = Math.min(NN, (o.clip ?? 64 + PAD) + PAD + r.lift), X = Math.round(x + 32 - w / 2), Y = Math.round(y + 64 - (64 + PAD) * s - r.lift); if (h <= 0 || s <= 0) return r.lift; ctx.globalAlpha = o.alpha ?? 1;
-  if (o.rot) { ctx.save(); const py = o.pivot ?? 34; ctx.translate(Math.round(x + 32), Math.round(y + py - r.lift)); ctx.rotate(o.rot); ctx.drawImage(im, 0, 0, NN, h, -w / 2, -(py + PAD) * s, w, h * s); ctx.restore(); } else ctx.drawImage(im, 0, 0, NN, h, X, Y, Math.round(w), Math.round(h * s));
-  ctx.globalAlpha = 1; return r.lift;
+  const r = pose(id, !!o.sh, () => monSrc(id, o.sh), o.a ? (o.flip ? { ...o.a, lean: -(o.a.lean || 0) } : o.a) : o.dark ? { still: 1 } : undefined), frz = o.a?.st === "frz"; let im = r.cv;
+  if (o.flash || o.dark || o.tint || frz) { sil ||= canvas(NP, NP); const g = sil[1]; g.globalAlpha = 1; g.globalCompositeOperation = "copy"; g.drawImage(im, 0, 0); g.globalCompositeOperation = "source-atop"; const fill = (c, a) => { g.fillStyle = c; g.globalAlpha = a; g.fillRect(0, 0, NP, NP); }; if (frz) fill("#a0e0ff", 0.5); if (o.tint) fill(o.tint, o.tk ?? 0.5); if (o.dark || o.flash) fill(o.dark ? "#182030" : "#fff", o.dark ? 1 : Math.min(1, o.flash)); g.globalAlpha = 1; im = sil[0]; }
+  const s = o.scale ?? 1, w = NN * s, h = Math.min(NN, (o.clip ?? 64 + PAD) + PAD + r.lift); if (h <= 0 || s <= 0) return r.lift;
+  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.globalAlpha = o.alpha ?? 1; const py = o.rot ? o.pivot ?? 34 : 64; ctx.translate(x + 32, y + py - r.lift); if (o.rot) ctx.rotate(o.rot); if (o.flip) ctx.scale(-1, 1); ctx.drawImage(im, 0, 0, NP, h * RES, -w / 2, -(py + PAD) * s, w, h * s); ctx.restore(); return r.lift;
 }
-export function icon(m, x, y, still) { const id = m.s || m, [im, sx, sy] = monSrc(id, m.sh); ctx.drawImage(im, sx + (!still && G.t % 32 > 15 ? 24 : 0), sy + 64, 24, 24, x, y, 24, 24); }
-export function char(k, x, y, d = 0, f = 1, o = {}) { const i = Math.max(0, D.meta.chars.indexOf(k)); ctx.drawImage(IMG.chars, i % 16 * 48 + f * 16, Math.floor(i / 16) * 128 + d * 32, 16, o.h ?? 32, Math.round(x), Math.round(y), 16, o.h ?? 32); }
-export function trainer(k, x, y, o = {}) { const i = Math.max(0, D.meta.chars.indexOf(k)); ctx.globalAlpha = o.alpha ?? 1; ctx.drawImage(IMG.trainers, i % 16 * 64, Math.floor(i / 16) * 64, 64, 64, Math.round(x), Math.round(y), 64, 64); ctx.globalAlpha = 1; }
-export function item(id, x, y) { const i = D.meta.items.indexOf(id.startsWith("tm:") ? "disco" : ITEMS[id] ? id : "capsula"); ctx.drawImage(IMG.items, i % 16 * 24, Math.floor(i / 16) * 24, 24, 24, x, y, 24, 24); }
+const minis = new Map();
+/** Versión chica de una criatura, para menús y para el mapa. w es el ancho en pantalla. */
+export function mini(id, sh, x, y, w = 28, flip = false) {
+  const n = D.byId[id].no - 1; let im = IMG.minis, sx = n % 16 * 56, sy = Math.floor(n / 16) * 56;
+  if (sh) { if (!minis.has(id)) { const [c, g] = canvas(56, 56), [b, bx, by] = monSrc(id, 1); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(b, bx, by, 128, 128, 0, 0, 56, 56); minis.set(id, c); } im = minis.get(id); sx = sy = 0; }
+  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.translate(x + w / 2, y); if (flip) ctx.scale(-1, 1); ctx.drawImage(im, sx, sy, 56, 56, -w / 2, 0, w, w); ctx.restore();
+}
+export function icon(m, x, y, still) { mini(m.s || m, m.sh, x, y - (!still && G.t % 32 > 15 ? 1 : 0), 24); }
+/** Personajes ilustrados: tienen un solo dibujo, de frente. */
+const GENTE = ["lina", "tilo", "ambar", "nilo", "vera", "ines", "elio", "rosa"], ALIAS = { admin: "vera", enfermera: "rosa" };
+const person = (k) => GENTE.indexOf(ALIAS[k] || k);
+function drawPerson(i, x, y, w, flip, alpha = 1) { ctx.save(); ctx.globalAlpha = alpha; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.translate(x + w / 2, y); if (flip) ctx.scale(-1, 1); ctx.drawImage(IMG.gente, i * 136, 0, 136, 136, -w / 2, 0, w, w); ctx.restore(); }
+export function char(k, x, y, d = 0, f = 1, o = {}) {
+  const q = person(k); if (q >= 0) return drawPerson(q, x - 8, y - (f === 1 ? 0 : 1), 32, d === 2);
+  const i = Math.max(0, D.meta.chars.indexOf(k)); ctx.drawImage(IMG.chars, i % 16 * 48 + f * 16, Math.floor(i / 16) * 128 + d * 32, 16, o.h ?? 32, Math.round(x), Math.round(y), 16, o.h ?? 32); }
+export function trainer(k, x, y, o = {}) { const q = person(k); if (q >= 0) return drawPerson(q, x - 3, y - 6, 70, false, o.alpha); const i = Math.max(0, D.meta.chars.indexOf(k)); ctx.globalAlpha = o.alpha ?? 1; ctx.drawImage(IMG.trainers, i % 16 * 64, Math.floor(i / 16) * 64, 64, 64, Math.round(x), Math.round(y), 64, 64); ctx.globalAlpha = 1; }
+export function item(id, x, y, z = 24) { const i = D.meta.items.indexOf(id.startsWith("tm:") ? "disco" : ITEMS[id] ? id : "capsula"); ctx.drawImage(IMG.items, i % 16 * 24, Math.floor(i / 16) * 24, 24, 24, x, y, z, z); }
+
+/** Retratos: quién habla según el nombre con que empieza la frase. */
+const CARA = { Vera: "vera", "Inés": "ines", Tilo: "tilo", Nilo: "nilo", "Ámbar": "ambar", Elio: "elio", Lina: "lina", Rosa: "rosa", "Profesora Ceibo": "profe", Nox: "jefe", Recluta: "umbra", Beto: "umbra", "Mamá": "mama", Roco: "capataz", Marino: "capitan", Voltio: "cientifico", Flora: "florista", Elvira: "bruja", Acerina: "caballero", Nieves: "helada", Astor: "mago", "Titán": "guerrero", "Ponzoña": "ninja", "Céfiro": "dragonero", "Ígnea": "ignea", Alma: "nena", Mili: "nena", "Doña Chola": "abuela", Tito: "nene", Coqui: "modelo", Luz: "nena", Benja: "nene", "Hécuba": "bruja", Pipo: "nene", Guada: "nena", "Rómulo": "coleccionista" };
+export const face = (n) => n === G.S?.rival ? "rival" : CARA[n];
+export function portrait(k, y) { const q = person(k); if (q >= 0) drawPerson(q, W - 88, y - 76, 80, true); else trainer(k, W - 76, y - 62); }
 
 /** Tarjeta de una criatura del equipo. */
 export function partyRow(m, x, y, w, sel, note) {
   round(x, y, w, 24, sel ? "#f87838" : "#305878"); round(x + 1, y + 1, w - 2, 22, m.hp <= 0 ? (sel ? "#c06058" : "#985050") : sel ? "#58b8e8" : "#4890c8");
-  icon(m, x + 1, y - 1, !sel); white(name(m), x + 27, y + 1); white(`Nv${m.lv}`, x + w - 5, y + 1, 2);
+  icon(m, x + 1, y - 1, !sel); let nm = name(m); while (textW(nm) > w - 58) nm = nm.slice(0, -2) + "…"; white(nm, x + 27, y + 1); white(`Nv${m.lv}`, x + w - 5, y + 1, 2);
   if (note) { white(note, x + w - 6, y + 11, 2); return; }
   const M = maxHp(m), s = m.st && m.hp > 0 ? 22 : 0; if (s) statusTag(m.st, x + 27, y + 12); hpBar(x + 28 + s, y + 15, 42 - s, m.hp / M); white(`${m.hp}/${M}`, x + w - 5, y + 11, 2);
 }

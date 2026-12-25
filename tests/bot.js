@@ -3,24 +3,15 @@ import { D, ITEMS, effect, sp } from "../src/data.js";
 import { G, frame } from "../src/core.js";
 import { applyItem } from "../src/battle.js";
 import { maxHp, stats } from "../src/mon.js";
-import { DIR } from "../src/world.js";
+import { DIR, next, route, target } from "../src/ruta.js";
+import { PLAN } from "../src/guia.js";
 import { stock } from "../src/menus.js";
 
-const SOLO = new Set(["centro", "tienda"]);
-const DOORS = {}; // interior -> celda de afuera
-function doors() { for (const [id, m] of Object.entries(D.maps)) if (m.k === "out") for (const [x, y, to] of m.wp || []) if (!SOLO.has(to)) DOORS[to] = [id, x, y + 1]; }
-
-// Objetivos en orden: [bandera, mapa, sc o id del personaje, o "x,y"]
-export const PLAN = [
-  ["starter", "lab", "inicial_"], ["rival1", "lab", "6,9"], ["repartir", "sauce2", "regalo_repartir"], ["bosque_ok", "bosque", "10,5"], ["m1", "gim1", "lider1"], ["machete", "roble2", "machete"], ["rival2", "ruta3", "13,14"], ["m2", "gim2", "lider2"], ["cana", "coral", "cana"],
-  ["tunel_ok", "tunel", "26,5"], ["usina_ok", "usina", "vera2"], ["m3", "gim3", "lider3"], ["m4", "gim4", "lider4"], ["tabla", "jaca1", "tabla"], ["rival3", "torre2", "6,14"], ["torre_ok", "torre3", "10,9"], ["silbato", "bruma1", "silbato"], ["m5", "gim5", "lider5"],
-  ["hq_ok", "hq3", "10,9"], ["m6", "gim6", "lider6"], ["mingdyn_ok", "volcan", "mingdyn"], ["m7", "gim7", "lider7"], ["lunight_ok", "gruta", "lunight"], ["vera3", "templo", "vera3"], ["templo_ok", "templo", "14,5"], ["m8", "gim8", "lider8"], ["rival4", "ruta10", "rival4"], ["drokoro_ok", "victoria2", "drokoro"],
-  ["@meseta", "meseta", "13,20"], ["elite1_ok", "liga1", "elite1"], ["elite2_ok", "liga2", "elite2"], ["elite3_ok", "liga3", "elite3"], ["elite4_ok", "liga4", "elite4"], ["campeon_ok", "liga5", "campeon"], ["campeon", "fama", "4,6"], ["yiinaang_ok", "origen", "yiinaang"],
-];
+export { PLAN };
 const inLiga = (id) => /^liga[1-5]$|^fama$/.test(id);
 
 export class Bot {
-  constructor(o = {}) { Object.assign(this, { log: [], i: 0, path: null, losses: 0, battles: 0, wilds: 0, need: null, steps: 0, starter: "agnite", stuck: 0, grind: 0, catchAll: true }, o); doors(); }
+  constructor(o = {}) { Object.assign(this, { log: [], i: 0, path: null, losses: 0, battles: 0, wilds: 0, need: null, steps: 0, starter: "fosquin", stuck: 0, grind: 0, catchAll: true }, o); }
   note(...a) { const s = a.join(" "); this.log.push(s); console.log("[bot] " + s); }
   btn() { return "a"; }
   menu(items, o) { if (items[0] === "Comprar") return 2; if (o.force || items.length === 2 || /^Sí/.test(items[0])) { if (this.noNext) { this.noNext = false; return 1; } return 0; } return items.length - 1; }
@@ -36,33 +27,15 @@ export class Bot {
       const pot = ["superpocion", "hiperpocion", "pocion_max", "pocion"].find((k) => bag[k]); if (pot && m.hp < maxHp(m) * 0.35 && m.hp <= th && th < maxHp(m) * 0.6 && d < foe.hp && this.pots++ < 8) { if (--bag[pot] <= 0) delete bag[pot]; return { t: "item", id: pot, target: P.indexOf(m) }; }
       const turns = foe.hp / Math.max(1, d), live = m.hp / th; if (turns > live && (b.sw || 0) < b.turn - 2) { const alt = P.map((q, k) => [q !== m && q.hp > 0 ? (q.hp / this.threat(b, q) - 1) / Math.max(1, foe.hp / Math.max(1, this.bestMove(b, q, foe)[0])) : -1, k]).sort((x, y) => y[0] - x[0])[0]; if (alt[0] > live / turns * 1.6) { b.sw = b.turn; return { t: "switch", i: alt[1] }; } }
     }
-    return { t: "move", i };
+    if (b.e.v.power && d < foe.hp) return { t: "guard" };
+    return { t: "move", i, imp: b.imp >= 3 && d < foe.hp };
   }
   party(o) { const P = G.S.party; if (o.mode === "forzado") { const b = this.world.b; void b; return P.map((m, i) => [m.hp > 0 ? m.lv * 10 + m.hp / maxHp(m) : -1, i]).sort((x, y) => y[0] - x[0])[0][1]; } return -1; }
 
   // ---------- Recorrido ----------
-  /** Celda siguiente al caminar en d, o null. Los arbustos y rocas se pueden romper si hay herramienta. */
-  next(w, [id, x, y], d) {
-    const S = G.S, [dx, dy] = DIR[d]; let q = w.norm(id, x + dx, y + dy); if (!q) return null; let c = w.cell(...q); const e = w.at(...q); if (e && !(e.n.s === "*arbusto" && S.bag.machete) && !(e.n.s === "*piedra" && S.bag.pico) && !(e.n.mv)) return null; if (c === "#" || c === null) return null; if (c === "w" && !S.bag.tabla) return null;
-    if ("v<>".includes(c)) { if ({ v: "d", "<": "l", ">": "r" }[c] !== d) return null; q = w.norm(q[0], q[1] + dx, q[2] + dy); return q && !w.at(...q) && ".gc".includes(w.cell(...q) || "#") ? q : null; }
-    while (c === "i") { const z = [q[0], q[1] + dx, q[2] + dy]; const k = w.cell(...z); if (k === "#" || k === null || w.at(...z)) break; q = z; c = k; } return q;
-  }
-  route(w, goal) {
-    const S = G.S, s = [S.map, S.x, S.y], key = (c) => c.join(), prev = new Map([[key(s), null]]), Q = [s];
-    for (let h = 0; h < Q.length; h++) {
-      const c = Q[h]; if (goal(c) && h) { const out = []; let k = key(c); while (prev.get(k)) { const [p, d] = prev.get(k); out.push(d); k = key(p); } return out.reverse(); }
-      for (const d of "udlr") {
-        let n = this.next(w, c, d); if (!n) continue; if (goal(n) && !prev.has(key(n))) { prev.set(key(n), [c, d]); Q.splice(h + 1, 0, n); continue; }
-        const g = (D.maps[n[0]].wp || []).find((v) => v[0] === n[1] && v[1] === n[2]); if (g) { if (SOLO.has(g[2])) continue; if (g[2] === "@") { n = SOLO.has(n[0]) || n[0] === S.map ? S.door.slice(0, 3) : DOORS[n[0]]; if (!n) continue; } else { const a = g[3] || D.maps[g[2]].sp.in; n = [g[2], a[0], a[1]]; } }
-        const t = (D.maps[n[0]].tg || []).find((t) => (t.sc === "puerta_liga" || t.sc === "alto_ruta") && n[1] >= t.x && n[1] < t.x + t.w && n[2] >= t.y && n[2] < t.y + t.h && !G.S.flags[t.no]); if (t) continue;
-        if (!prev.has(key(n))) { prev.set(key(n), [c, d]); Q.push(n); }
-      }
-    } return null;
-  }
-  target(w, map, what) {
-    if (/^\d+,\d+$/.test(what)) { const [x, y] = what.split(",").map(Number); return { goal: (c) => c[0] === map && c[1] === x && c[2] === y }; }
-    const n = D.maps[map].np.find((n) => (n.sc || "").startsWith(what === "inicial_" ? what + this.starter : what)); return { e: n, goal: (c) => c[0] === map && Object.values(DIR).some(([dx, dy]) => c[1] + dx === n.x && c[2] + dy === n.y) };
-  }
+  next(w, c, d) { return next(w, c, d); }
+  route(w, goal) { return route(w, goal); }
+  target(w, map, what) { return target(map, what === "inicial_" ? what + this.starter : what); }
   async walk(w, d) {
     const S = G.S, a = [S.map, S.x, S.y].join(), [dx, dy] = DIR[d]; w.dir = d; const q = w.norm(S.map, S.x + dx, S.y + dy), e = q && w.at(...q); if (e && e.n.s[0] === "*") { await w.interact(); return; } if (q && w.cell(...q) === "w" && !S.surf) S.surf = 1;
     await w.move(d); this.steps++; if ([S.map, S.x, S.y].join() === a) { if (++this.stuck > 3) await w.move("udlr"[Math.floor(Math.random() * 4)]); if (this.stuck > 200) { this.note("TRABADO en", a, "yendo", d); this.dead = true; } } else this.stuck = 0;

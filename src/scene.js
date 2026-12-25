@@ -1,7 +1,7 @@
 // Pantalla de combate: implementa la interfaz que usa el motor de battle.js.
-import { D, STATS, effect, sp } from "./data.js";
+import { ABILITIES, D, STATS, TYPE_IDS, effect, sp } from "./data.js";
 import { Battle } from "./battle.js";
-import { G, H, IMG, W, btn, ctx, drop, flush, frame, held, pressed, push, tween, wait } from "./core.js";
+import { G, H, IMG, W, btn, ctx, drop, flush, frame, held, press, pressed, push, tween, wait } from "./core.js";
 import { box, hpBar, item, mon, rect, round, shade, statusTag, text, textW, trainer, typeTag, white, wrap, xpBar } from "./gfx.js";
 import { HUES, Parts, ambientBack, ambientFront, speedLines, typeColor } from "./fx.js";
 import { emitters, hasPart, traits } from "./rig.js";
@@ -21,7 +21,7 @@ class Scene {
   /** Partículas que una criatura larga sola: llamas, chispas y estados. */
   aura(v) {
     const back = v === this.p, x = (back ? PX : EX) + (v.dx || 0), y = (back ? PY : EY) + (v.dy || 0) - (v.up || 0); if (v.sc < 1 || (v.al ?? 1) < 0.6) return;
-    if (v.m.st !== "frz") for (const [i, [ex, ey, k]] of emitters(v.id, back).entries()) if ((G.t + i * 5) % (k === "fuego" ? 7 : 13) === 0) this.parts.emit(x + ex, y + ey, k);
+    if (v.m.st !== "frz") for (const [i, [ex, ey, k]] of emitters(v.id).entries()) if ((G.t + i * 5) % (k === "fuego" ? 7 : 13) === 0) this.parts.emit(x + (back ? 64 - ex : ex), y + ey, k);
     if (v.m.sh && G.t % 34 === 0) this.parts.add({ x: x + 10 + Math.random() * 44, y: y + 8 + Math.random() * 44, c: ["#ffffff", "#fff080"], s: 2, n: 14 });
     const st = v.m.hp > 0 && v.m.st, X = x + 14 + Math.random() * 36, Y = y + 20 + Math.random() * 30; if (!st || G.t % 16) return;
     if (st === "psn" || st === "tox") this.parts.emit(X, Y, "veneno"); else if (st === "brn") this.parts.emit(X, Y, "fuego"); else if (st === "par") { this.parts.emit(X, Y, "electrico"); this.parts.emit(X, Y, "electrico"); } else if (st === "frz") this.parts.add({ x: X, y: Y, c: "#ffffff", s: 1, n: 12 });
@@ -37,7 +37,7 @@ class Scene {
     if (this.ring) { const { x, y, t, n, c, r } = this.ring; ctx.globalAlpha = 1 - t / n; ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, 4 + r * t / n, (4 + r * t / n) * 0.7, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
     if (this.fx) { const [y, fw, fh, n] = D.meta.anims[this.fx.an], k = Math.min(n - 1, Math.floor(this.fx.t / this.fx.sp)); ctx.drawImage(IMG.anims, k * fw, y, fw, fh, Math.round(this.fx.x - fw / 2), Math.round(this.fx.y - fh / 2), fw, fh); }
     if (this.flash) { ctx.globalAlpha = Math.min(0.75, this.flash); rect(-8, 0, W + 16, 112, "#fff"); ctx.globalAlpha = 1; } ctx.restore();
-    this.plate(this.e, false); this.plate(this.p, true);
+    this.plate(this.e, false); this.plate(this.p, true); this.pips();
     if (this.balls) for (const [L, x, d, y] of this.balls) { rect(x - 6, y + 9, 74, 1, "#181c28"); L.forEach((m, k) => { const X = x + k * d; round(X, y, 7, 7, "#202830"); round(X + 1, y + 1, 5, 5, m.hp > 0 ? "#e84838" : "#707880"); rect(X + 1, y + 3, 5, 1, "#202830"); rect(X + 3, y + 3, 1, 1, "#fff"); }); }
     this.fly?.(); rect(0, 112, W, 48, "#283848"); box(0, 112, W, 48, "#305878", "#d8b048"); let k = this.n; this.msgL.forEach((l, j) => { white(l.slice(0, Math.max(0, k)), 12, 119 + j * 15); k -= l.length; });
     this.over?.(); if (this.mask) shade(this.mask);
@@ -48,15 +48,22 @@ class Scene {
     const m = v.m, T = sp(m.s).t, w = mine ? 112 : 108, o = Math.round((1 - v.pl) * 124), x = mine ? 126 + o : 4 - o, y = mine ? 71 : 6, h = mine ? 38 : 28, low = v.hp / maxHp(m) <= 0.2 && v.hp > 0, jig = low && G.t % 50 < 4 ? 1 : 0;
     ctx.globalAlpha = 0.3; round(x + 2, y + 3, w, h, "#000"); ctx.globalAlpha = 1; round(x, y + jig, w, h, "#283040"); const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, "#fffdf0"); g.addColorStop(1, "#dcd8c0"); round(x + 1, y + 1 + jig, w - 2, h - 2, g); T.forEach((t, k) => rect(x + 1 + (mine ? w - 5 : 0), y + 3 + jig + Math.round(k * (h - 6) / T.length), 3, Math.round((h - 6) / T.length), typeColor(t)));
     const L = x + (mine ? 6 : 8), Q = x + w - (mine ? 8 : 5), Y = y + jig, gn = gender(m), nm = name(m); text(nm, L, Y + 3); text(gn, L + 3 + textW(nm), Y + 3, gn === "♀" ? "#d84878" : "#3878d0", null); text("Nv" + m.lv, Q, Y + 3, "#404048", "#d0d0c8", 2);
-    const bx = L + 25, bw = Q - bx - 2; round(bx - 14, Y + 16, bw + 17, 8, "#384050"); round(bx - 14, Y + 15, 14, 10, "#384050"); text("PS", bx - 12, Y + 14, "#f8b030", null); hpBar(bx + 1, Y + 18, bw, v.hp / maxHp(m)); if (m.st) statusTag(m.st, L - 1, mine ? Y + 25 : Y + 15);
+    const bx = L + 25, bw = Q - bx - 2; round(bx - 14, Y + 16, bw + 17, 8, "#384050"); round(bx - 14, Y + 15, 14, 10, "#384050"); text("PS", bx - 12, Y + 14, "#f8b030", null); hpBar(bx + 1, Y + 18, bw, v.hp / maxHp(m)); if (!mine && this.fc?.[1] && v.hp > 0) { const M = maxHp(m), a = Math.max(0, v.hp - this.fc[1]) / M, b = Math.max(0, v.hp - this.fc[0]) / M, q = v.hp / M; ctx.globalAlpha = 0.45 + 0.35 * Math.sin(G.t * 0.14); rect(bx + 1 + Math.round(bw * a), Y + 18, Math.max(1, Math.round(bw * (q - a))), 4, "#ffffff"); ctx.globalAlpha = 1; rect(bx + 1 + Math.round(bw * b), Y + 17, 1, 6, "#ffffff"); } if (m.st) statusTag(m.st, L - 1, mine ? Y + 25 : Y + 15);
     if (!mine && !m.st && G.S?.dex.own[m.s]) { round(L, Y + 16, 7, 7, "#283040"); round(L + 1, Y + 17, 5, 5, "#f8f8f8"); rect(L + 2, Y + 17, 3, 2, "#e84838"); rect(L + 1, Y + 19, 5, 1, "#283040"); } if (mine) { text(`${Math.max(0, Math.ceil(v.hp))}/${maxHp(m)}`, Q - 1, Y + 24, "#404048", "#d0d0c8", 2); rect(x + 6, Y + 35, w - 14, 2, "#a8a890"); xpBar(x + 6, Y + 35, w - 14, m); }
   }
+  /** Tres estrellas de Impulso sobre el cartel propio. */
+  pips() {
+    const v = this.p; if (!v?.m || !v.pl || v.pl < 0.9) return; const n = this.b?.imp || 0, full = n >= 3; round(190, 59, 44, 12, "#283040"); for (let k = 0; k < 3; k++) { const on = k < n, z = on && this.pop > 0 ? Math.sin(this.pop / 20 * PI2) * 2 : 0; text("★", 195 + k * 13, 60 - z, on ? full && G.t % 30 < 15 ? "#ffffff" : "#ffb020" : "#586070", null); } if (this.pop > 0) this.pop--;
+  }
+  async impulse(n, used) { if (used) { sfx("evo"); const [x, y] = this.at(this.p); this.flash = 0.4; this.parts.burst(x, y, ["#ffffff", "#ffe060", "#ff9020"], 26, 3); this.ring = { x, y, t: 0, n: 20, c: "#ffd040", r: 46 }; await wait(14); } else { sfx("xp"); this.pop = 20; await wait(4); } }
+  async guard(s) { const v = this.me(s), [x, y] = this.at(v); sfx("clic"); v.a = calm(); v.tint = "#80b8ff"; this.ring = { x, y, t: 0, n: 26, c: "#a0d0ff", r: 38 }; await tween(18, (t) => { v.tk = Math.sin(t * PI2) * 0.6; v.a.sq = -0.12 * Math.sin(t * PI2); }); v.tint = null; v.a = calm(); }
+  async warn(s) { const v = this.me(s), [x, y] = this.at(v); sfx("alerta"); this.ring = { x, y, t: 0, n: 30, c: "#ff5030", r: 50 }; for (let i = 0; i < 26; i++) { this.parts.gather(x, y, ["#ff5030", "#ffb040"]); v.dx = i & 2 ? 1 : -1; await frame(); } v.dx = 0; }
   shadow(s, x, y, r) { if (!s?.m || !s.show || (s.sc ?? 1) < 0.4 || s.sink > 30) return; const up = Math.max(0, (s.up || 0) - (s.dy || 0)); ctx.globalAlpha = 0.28 * (s.al ?? 1); ctx.fillStyle = "#081018"; ctx.beginPath(); ctx.ellipse(Math.round(x + 32 + (s.dx || 0)), y + Math.max(0, s.gy || 0), Math.max(8, r - up * 0.22), Math.max(2, 5 - up * 0.05), 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
   side(s, x, y, back) {
     if (!s) return;
     if (s.tr) { const dx = Math.round(this.tr * 120) * (back ? -1 : 1); if (back) { const f = this.tr > 0 ? Math.min(1, Math.floor(this.tr * 4)) : 0; ctx.drawImage(IMG.backs, G.S.g === "chica" ? 64 : 0, f * 64, 64, 62, x + dx, y, 64, 62); } else trainer(s.tr, x + dx, y); }
     if (!s.m || !s.show || (s.blink && G.t % 6 < 3)) return; const sink = s.sink || 0, a = s.a ||= calm(); a.st = s.m.hp > 0 ? s.m.st : null; a.low = s.bar && s.hp > 0 && s.hp / maxHp(s.m) <= 0.25; a.still = s.freeze;
-    const o = { back, sh: s.m.sh, scale: s.sc ?? 1, flash: s.fl || 0, tint: s.tint, tk: s.tk, clip: sink ? Math.max(0, 64 - sink) : undefined, alpha: s.al ?? 1, rot: s.rot || 0, pivot: s.pivot, dark: s.dark, a }, X = x + (s.dx || 0), Y = y + (s.dy || 0) + sink;
+    const hot = !back && this.b?.e.v?.power && !s.tint; const o = { flip: back, sh: s.m.sh, scale: s.sc ?? 1, flash: s.fl || 0, tint: hot ? "#ff3818" : s.tint, tk: hot ? 0.22 + 0.18 * Math.sin(G.t * 0.2) : s.tk, clip: sink ? Math.max(0, 64 - sink) : undefined, alpha: s.al ?? 1, rot: s.rot || 0, pivot: s.pivot, dark: s.dark, a }, X = x + (s.dx || 0), Y = y + (s.dy || 0) + sink;
     if (s.trail) { s.ghosts = [[X, Y], ...(s.ghosts || [])].slice(0, 7); for (const k of [6, 4, 2]) if (s.ghosts[k]) mon(s.id, s.ghosts[k][0], s.ghosts[k][1], { ...o, alpha: 0.14 + (6 - k) * 0.05, tint: s.trail, tk: 0.7 }); } else s.ghosts = null;
     s.up = mon(s.id, X, Y, o);
   }
@@ -74,7 +81,7 @@ class Scene {
     const w = b.e.party[0]; if (b.trainer) this.e.tr = b.trainer.sprite; else { Object.assign(this.e, { m: w, id: w.s, hp: w.hp, show: true, dark: true, a: calm() }); }
     await tween(40, (t) => { this.off = (1 - t) ** 1.6; }); this.off = 0;
     if (b.trainer) { this.balls = [[b.p.party, 176, 9, 100], [b.e.party, 10, 9, 14]]; await this.msg(`¡${b.trainer.full} te desafía!`); this.balls = null; await tween(18, (t) => { this.tr = t; }); this.e.tr = null; this.tr = 0; }
-    else { await wait(6); this.e.dark = false; await tween(10, (t) => { this.e.fl = 1 - t; }); this.e.fl = 0; if (b.legend) { this.lines = [sp(w.s).t[0], 0, -1]; await tween(16, (t) => { this.lines[1] = t; }); } await this.roar(this.e); if (w.sh) await this.sparkle(EX + 32, EY + 36); if (this.lines) { await tween(16, (t) => { this.lines[1] = 1 - t; }); this.lines = null; } await this.msg(b.legend ? `¡${sp(w.s).n} te mira fijo!` : `¡Apareció un ${sp(w.s).n} salvaje!`); }
+    else { await wait(6); this.e.dark = false; await tween(10, (t) => { this.e.fl = 1 - t; }); this.e.fl = 0; if (b.legend) { this.lines = [sp(w.s).t[0], 0, -1]; await tween(16, (t) => { this.lines[1] = t; }); } await this.roar(this.e); if (w.sh) await this.sparkle(EX + 32, EY + 36); if (this.lines) { await tween(16, (t) => { this.lines[1] = 1 - t; }); this.lines = null; } await this.msg(b.legend ? `¡${sp(w.s).n} te mira fijo!` : w.alfa ? `¡Un ${sp(w.s).n} alfa! ¡Es enorme!` : `¡Apareció un ${sp(w.s).n} salvaje!`); }
   }
   async sparkle(x, y) { this.fx = { an: "starfall", x, y, t: 0, sp: 5 }; sfx("sube"); for (let i = 0; i < 26; i++) { this.fx.t++; await frame(); } this.fx = null; }
   /** Grito: cada cuerpo se presenta a su manera. */
@@ -85,7 +92,7 @@ class Scene {
     else if (tr.body === "goma") await tween(34, (t) => { a.sq = S(t * Math.PI * 6) * 0.26 * (1 - t); }); else if (tr.body === "roca") { for (let j = 0; j < 2; j++) { await tween(7, (t) => { a.sq = t * 0.1; v.dy = -Math.round(t * 5); }); v.dy = 0; a.sq = -0.12; this.shake = 2.5; sfx("golpe"); this.parts.dust(x, y + 24); await wait(6); } }
     else if (tr.body === "tiembla") for (let i = 0; i < 26; i++) { v.dx = i & 2 ? 2 : -2; await frame(); } else if (tr.body === "meca") for (const [q, l] of [[-0.12, 4], [0.08, -4], [-0.08, 2], [0, 0]]) { a.sq = q; a.lean = l; await wait(6); }
     else if (tr.body === "onda" || tr.body === "vaiven") await tween(34, (t) => { a.lean = S(t * Math.PI * 4) * 9 * (1 - t * 0.6); a.sq = S(t * Math.PI) * 0.1; }); else await tween(32, (t) => { const k = S(t * Math.PI); a.sq = k * 0.14; a.lean = -k * 5; a.open = k; a.flap = k; });
-    if (v.id && hasPart(v.id, v === this.p, "F")) this.parts.burst(x, y - 14, T, 10, 1.4); Object.assign(v, { dx: 0, dy: 0, al: 1 }); Object.assign(a, calm());
+    if (v.id && hasPart(v.id, "F")) this.parts.burst(x, y - 14, T, 10, 1.4); Object.assign(v, { dx: 0, dy: 0, al: 1 }); Object.assign(a, calm());
   }
   /** Cómo llega al campo al salir de su cápsula. */
   async land(v) {
@@ -178,29 +185,49 @@ class Scene {
   jingle(n) { jingle(n); }
   async forget(m, k) { await this.msg(`${name(m)} quiere aprender ${D.moves[k].n}, pero ya sabe cuatro ataques.`); return forgetScreen(m, k); }
   // ---------- Decisiones ----------
+  tap(x, y) { return this.onTap ? this.onTap(x, y) : false; }
   async choose(b) {
     if (G.bot) return G.bot.choose(b);
+    const L = ["LUCHAR", "GUARDIA", "BOLSA", "FREEMON", "ANALIZAR", "HUIR"], C = ["#e84838", "#5878d8", "#e0a020", "#48b050", "#9060c0", "#808890"];
     for (;;) {
-      this.setMsg(`¿Qué va a hacer ${name(b.p.m)}?`); const i = await this.grid(["LUCHAR", "BOLSA", "FREEMON", "HUIR"], this.li || 0, 122, 118, null, ["#e84838", "#e0a020", "#48b050", "#4888d8"]); if (i < 0) { this.li = 3; continue; } this.li = i;
-      if (i === 0) { if (b.p.m.mv.every((v) => v.pp <= 0)) return { t: "move", i: 0 }; const k = await this.moves(b); if (k >= 0) return { t: "move", i: k }; }
-      else if (i === 1) { const r = await bagScreen({ battle: b }); if (r) return { t: "item", ...r }; }
-      else if (i === 2) { const k = await partyScreen({ mode: "cambio", cur: b.p.m }); if (k >= 0) return { t: "switch", i: k }; }
+      this.setMsg(b.e.v.power ? `¡${name(b.e.m)} va a pegar muy fuerte! ¿Qué hacés?` : `¿Qué va a hacer ${name(b.p.m)}?`); const i = await this.commands(L, C, this.li || 0); if (i < 0) { this.li = 5; continue; } this.li = i;
+      if (i === 0) { if (b.p.m.mv.every((v) => v.pp <= 0)) return { t: "move", i: 0 }; const k = await this.moves(b); if (k >= 0) return { t: "move", i: k, imp: this.useImp }; }
+      else if (i === 1) { this.li = 0; return { t: "guard" }; }
+      else if (i === 2) { const r = await bagScreen({ battle: b }); if (r) return { t: "item", ...r }; }
+      else if (i === 3) { const k = await partyScreen({ mode: "cambio", cur: b.p.m }); if (k >= 0) return { t: "switch", i: k }; }
+      else if (i === 4) await this.analyze(b);
       else { if (b.trainer) await this.msg("¡No se puede huir de un combate contra otro entrenador!"); else return { t: "run" }; }
     }
   }
-  async grid(items, i, x, w, info, cols) {
-    this.over = () => { box(x, 112, w, 48); items.forEach((t, k) => { const X = x + 16 + (k & 1) * (w / 2 - 6), Y = 120 + (k >> 1) * 15; if (cols?.[k]) { ctx.globalAlpha = k === i ? 0.55 : 0.22; round(X - 2, Y - 1, w / 2 - 14, 14, cols[k]); ctx.globalAlpha = 1; rect(X - 2, Y + 1, 2, 10, cols[k]); } text(t, X + 1, Y, t === "—" ? "#a0a0a0" : "#404048"); if (k === i) text("▶", X - 9, Y, "#d04030"); }); info?.(i); };
-    flush(); for (;;) { const b = await btn(); if (b === "left" || b === "right") i ^= 1; else if (b === "up" || b === "down") i ^= 2; else if (b === "a") { sfx("ok"); this.over = null; return i; } else if (b === "b") { sfx("no"); this.over = null; return -1; } if (i >= items.length) i = items.length - 1; sfx("mover"); }
+  /** Los seis comandos del turno. */
+  async commands(L, C, i) {
+    const X = 116, w = 61, h = 14, at = (k) => [X + 2 + (k & 1) * w, 115 + (k >> 1) * h]; this.over = () => { box(X - 3, 112, W - X + 3, 48); L.forEach((t, k) => { const [x, y] = at(k), on = k === i; round(x, y, w - 2, h - 1, on ? "#283040" : C[k]); if (on) round(x + 1, y + 1, w - 4, h - 3, C[k]); ctx.globalAlpha = on ? 0.25 : 0; rect(x + 2, y + 2, w - 6, 4, "#fff"); ctx.globalAlpha = 1; white(t, x + (w - 2) / 2, y + 1, 1); if (on) { ctx.strokeStyle = "#ffe060"; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 3, h - 2); } }); };
+    this.onTap = (x, y) => { if (x < X || y < 113) return; const k = (x >= X + 1 + w ? 1 : 0) + Math.min(2, Math.floor((y - 114) / h)) * 2; i = k; press("a"); }; const out = (r) => { this.over = this.onTap = null; return r; };
+    flush(); for (;;) { const b = await btn(); if (b === "left" || b === "right") i ^= 1; else if (b === "up") i = (i + 4) % 6; else if (b === "down") i = (i + 2) % 6; else if (b === "a") { sfx("ok"); return out(i); } else if (b === "b") { sfx("no"); return out(-1); } sfx("mover"); }
   }
+  /** Elegir ataque: tipo, PP, eficacia y cuánta vida sacaría (parpadea en la barra del rival). START o tocar las estrellas usa el Impulso. */
   async moves(b) {
-    const m = b.p.m, L = m.mv; this.n = 0; if (this.lm?.m !== m) this.lm = { m, i: 0 }; const seen = G.S.dex.seen[b.e.m.s] > 1 || G.S.dex.own[b.e.m.s];
-    for (;;) {
-      const i = await this.grid([0, 1, 2, 3].map((k) => L[k] ? D.moves[L[k].id].n : "—"), this.lm.i, 0, 170, (k) => {
-        box(168, 112, 72, 48); if (!L[k]) return; const mv = D.moves[L[k].id]; text(`PP ${L[k].pp}/${mv.pp}`, 176, 118, L[k].pp ? "#404048" : "#d04030"); typeTag(mv.t, 176, 131, 56);
-        if (mv.c !== "S" && seen) { const e = effect(mv.t, sp(b.e.m.s).t); text(e > 1 ? "¡Rinde!" : e === 0 ? "Sin efecto" : e < 1 ? "Rinde poco" : "Normal", 176, 142, e > 1 ? "#208030" : e < 1 ? "#a04030" : "#606068"); }
-      }, L.map((v) => typeColor(D.moves[v.id].t)));
-      if (i < 0) return -1; if (!L[i]) continue; this.lm.i = i; if (L[i].pp <= 0) { await this.msg("¡No le quedan PP a ese ataque!"); continue; } return i;
+    const m = b.p.m, L = m.mv; this.n = 0; if (this.lm?.m !== m) this.lm = { m, i: 0 }; let i = Math.min(this.lm.i, L.length - 1); this.useImp = false; const H1 = 22, foe = b.e.m, M = maxHp(foe);
+    const info = () => { const v = L[i], mv = D.moves[v.id], e = effect(mv.t, sp(foe.s).t); this.fc = b.forecast(b.p, v.id, this.useImp); return { v, mv, e }; };
+    this.over = () => {
+      const { v, mv, e } = info(); box(0, 112, W, 48); L.forEach((q, k) => { const z = D.moves[q.id], x = 4 + (k & 1) * 78, y = 115 + (k >> 1) * (H1 - 1), on = k === i, c = typeColor(z.t); round(x, y, 76, H1 - 2, on ? "#283040" : c); round(x + 1, y + 1, 74, H1 - 4, on ? c : "#f4f2e6"); rect(x + 1, y + 3, 4, H1 - 8, c); if (on) white(z.n, x + 7, y + 4); else text(z.n, x + 7, y + 4, q.pp ? "#404048" : "#b0a0a0"); if (on) { ctx.strokeStyle = "#ffe060"; ctx.strokeRect(x + 0.5, y + 0.5, 75, H1 - 3); } });
+      typeTag(mv.t, 164, 117, 44); text(`×${v.pp}`, 234, 116, v.pp ? "#404048" : "#d04030", "#d0d0c8", 2); const r = this.fc;
+      text(mv.c === "S" ? "Efecto" : e === 0 ? "No afecta" : e > 1 ? "¡Supereficaz!" : e < 1 ? "Poco eficaz" : `Poder ${mv.p || "-"}`, 164, 128, e > 1 && mv.c !== "S" ? "#208030" : e < 1 && mv.c !== "S" ? "#a04030" : "#606068");
+      const full = b.imp >= 3; round(163, 141, 72, 15, this.useImp ? "#f08020" : full ? "#fff0b0" : "#e0ddd0"); const t = r && r[1] ? r[0] >= foe.hp ? "¡KO!" : `${Math.min(99, Math.round(r[0] / M * 100))}-${Math.min(100, Math.round(r[1] / M * 100))}%` : "-";
+      text(full ? this.useImp ? "¡IMPULSO!" : "★ Impulso" : `Daño ${t}`, 199, 143, this.useImp ? "#ffffff" : full ? "#c06000" : "#404048", null, 1); if (full && r) this.tip(`Daño ${t}`, 6, 37);
+    };
+    const flip = () => { if (b.imp >= 3) { this.useImp = !this.useImp; sfx(this.useImp ? "sube" : "baja"); } else sfx("tope"); };
+    this.onTap = (x, y) => { if (y < 112) return void press("b"); if (x > 160) return void press(y > 138 ? "start" : "b"); const k = (x > 80 ? 1 : 0) + (y > 135 ? 2 : 0); if (!L[k]) return; if (k === i) press("a"); else { i = k; sfx("mover"); } }; const out = (r) => { this.over = this.onTap = this.fc = null; return r; };
+    flush(); for (;;) {
+      const q = await btn(), o = i; if (q === "left" || q === "right") i ^= 1; else if (q === "up" || q === "down") i ^= 2; else if (q === "start") { flip(); continue; } else if (q === "b") { sfx("no"); return out(-1); } else if (q === "a") { if (L[i].pp <= 0) { sfx("tope"); continue; } sfx("ok"); this.lm.i = i; return out(i); } if (!L[i]) i = o; sfx("mover");
     }
+  }
+  tip(t, x, y) { const w = textW(t) + 8; round(x, y, w, 12, "#283040"); white(t, x + 4, y + 1); }
+  /** Ficha rápida del rival: tipos, qué le duele, qué no y cómo viene. */
+  async analyze(b) {
+    const m = b.e.m, T = sp(m.s).t, by = (f) => TYPE_IDS.filter((t) => f(effect(t, T))), W1 = by((e) => e > 1), R1 = by((e) => e < 1), st = ["", "At", "De", "AE", "DE", "Ve"], ch = b.e.sg.slice(1, 6).map((v, k) => v ? `${st[k + 1]} ${v > 0 ? "+" : ""}${v}` : "").filter(Boolean).join("  "), dot = (L, y) => L.slice(0, 8).forEach((t, k) => typeTag(t, 12 + (k % 4) * 54, y + (k >> 2) * 12, 52));
+    this.over = () => { box(4, 4, W - 8, 152); text(sp(m.s).n, 12, 10); T.forEach((t, k) => typeTag(t, 130 + k * 50, 11, 48)); text("Le hace mucho daño:", 12, 26, "#208030"); dot(W1, 40); text("Resiste:", 12, 67, "#a04030"); dot(R1, 81); text(`Habilidad: ${G.S.dex.own[m.s] ? ABILITIES[sp(m.s).ab][0] : "???"}`, 12, 110); text(ch ? `Cambios: ${ch}` : `Velocidad: ${b.stat(b.e, 5) > b.stat(b.p, 5) ? "más que la tuya" : "menos que la tuya"}`, 12, 124); if (!b.trainer) text(`Captura con cápsula común: ${b.noCatch ? 0 : Math.max(1, Math.round(b.odds("capsula") * 100))}%`, 12, 138, "#3868a8"); };
+    this.onTap = () => false; flush(); await btn(); this.over = this.onTap = null; sfx("no");
   }
   async offerSwitch(b, next) { if (G.S.opts.sw === 0) return null; await this.msg(`${b.trainer.name} va a sacar a ${sp(next.s).n}. ¿Querés cambiar de FreeMon?`); if ((await menu(["Sí", "No"], { x: 180, y: 70, i: 1 })) !== 0) return null; const k = await partyScreen({ mode: "cambio", cur: b.p.m }); return k >= 0 ? k : null; }
   async forceSwitch() { return partyScreen({ mode: "forzado" }); }
@@ -230,6 +257,6 @@ async function wipe(boss) {
 /** Corre un combate completo en pantalla y devuelve el objeto Battle ya terminado. */
 export async function fight(o) {
   music(o.music || "batalla"); const w = await wipe(o.trainer?.boss || o.legend); const ui = new Scene({ bg: o.bg || "pasto" }), b = new Battle({ ...o, ui }); ui.lastXp = new Map(o.party.map((m) => [m, m.xp])); for (const m of o.party) delete m.showXp;
-  const pr = b.run(); drop(w); await pr; await ui.close(); return b;
+  G.fast = G.S?.opts?.vel ? 1.8 : 1; try { const pr = b.run(); drop(w); await pr; await ui.close(); } finally { G.fast = 1; } return b;
 }
 

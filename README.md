@@ -2,7 +2,10 @@
 
 Un RPG completo de atrapar y entrenar criaturas, al estilo de los juegos de Game Boy Advance. Corre en el navegador del celular o de la computadora, en castellano, sin instalar nada, sin cuentas y sin claves.
 
-- 245 criaturas con evoluciones, 137 ataques, 13 tipos, naturalezas, habilidades y estados
+- 151 criaturas con evoluciones, 137 ataques, 13 tipos, naturalezas, habilidades y estados
+- Una historia con decisiones y dos finales: la desaparición de Inés, el barco Alba y el equipo Umbra
+- Combate por turnos con guardia, Impulso, daño previsto y golpes que el rival anuncia
+- Criaturas visibles en el pasto, una compañera que te sigue, 13 encargos y un Diario que recuerda qué hacer
 - 80 mapas: 9 pueblos, 10 rutas, cuevas, torres y guaridas
 - 8 gimnasios, un rival, el equipo Umbra, el Alto Mando y la Liga
 - Después de la Liga: revanchas, criaturas legendarias y la FreeDex por completar
@@ -11,10 +14,18 @@ Un RPG completo de atrapar y entrenar criaturas, al estilo de los juegos de Game
 
 | | Celular | Teclado |
 |---|---|---|
-| Caminar | Cruceta | Flechas o WASD |
-| Hablar, aceptar | A | Z o Espacio |
+| Caminar | Tocar el lugar, o la cruceta | Flechas o WASD |
+| Hablar, aceptar | Tocar, o A | Z o Espacio |
 | Cancelar, correr | B | X o Escape |
 | Menú | START | Enter |
+
+El botón «Ir» del objetivo te lleva caminando hasta el próximo paso de la historia. La guía se puede apagar en Opciones.
+
+En combate:
+
+- **Guardia** reduce el daño. Contra un golpe anunciado reduce mucho más, y el rival pierde el turno siguiente.
+- **Impulso** se junta al pelear y potencia un ataque cuando lo gastás.
+- **Analizar** muestra debilidades y la probabilidad de captura.
 
 La partida se guarda desde el menú, y también sola al salir de la página. En Opciones se puede copiar como código para llevarla a otro dispositivo.
 
@@ -33,13 +44,14 @@ Para publicarlo sirve cualquier hosting estático (GitHub Pages desde la raíz, 
 ```sh
 npm test                               # reglas de combate
 python3 tools/check_maps.py            # mapas: todo alcanzable, todas las especies obtenibles
-MAX=45 node tests/partida.mjs kroki 3  # un jugador automático termina el juego entero (inicial, semilla)
+MAX=45 node tests/partida.mjs rizal 3  # un jugador automático termina el juego entero (inicial: fosquin, brotopo o rizal; semilla)
 ```
 
 ## Estructura
 
-- `src/`: motor y juego en JavaScript, sin dependencias. `battle.js` son las reglas, `scene.js` la pantalla de combate, `world.js` el mundo y `story.js` la historia. `rig.js` anima a cada criatura y `fx.js` hace las partículas, los ambientes y la luz.
+- `src/`: motor y juego en JavaScript, sin dependencias. `battle.js` son las reglas, `scene.js` la pantalla de combate, `world.js` el mundo y `story.js` la historia. `ruta.js` busca caminos, `vida.js` maneja las criaturas del mapa, `guia.js` el objetivo y el Diario, y `encargos.js` las misiones secundarias. `rig.js` anima a cada criatura y `fx.js` hace las partículas, los ambientes y la luz.
 - `tools/rigs.txt`: qué partes se mueven en cada criatura (alas, cola, llamas, ojos) y cómo descansa y ataca. Se edita a mano.
+- `tools/arte/`: dibujos propios de las criaturas y los personajes de Cala Lumbre.
 - `data/` y `assets/`: generados por las herramientas; no se editan a mano.
 - `tools/`: scripts en Python. `species.txt` y `moves.txt` son las tablas de balance y `world.py` define todos los mapas.
 
@@ -48,10 +60,11 @@ Para regenerar los datos hace falta una copia de [Tuxemon](https://github.com/Tu
 ```sh
 python3 tools/build_species.py ../tuxemon
 python3 tools/build_assets.py ../tuxemon --sin-musica
+python3 tools/build_monsters.py ../tuxemon
 python3 tools/build_maps.py ../tuxemon
 python3 tools/build_rigs.py
 ```
 
 ## Créditos
 
-Los gráficos son de la comunidad de Tuxemon (CC BY-SA 4.0) y la música es de Yubatake (CC BY 4.0). El detalle está en [CREDITS.md](CREDITS.md).
+Los gráficos son de la comunidad de Tuxemon (CC BY-SA 4.0) y de Cala Lumbre, otro proyecto de Zalo, y la música es de Yubatake (CC BY 4.0). El detalle está en [CREDITS.md](CREDITS.md).

@@ -1,7 +1,7 @@
 // Partida: estado, mochila, equipo, cajas y guardado.
 import { D, itemInfo, sp } from "./data.js";
 import { G } from "./core.js";
-import { heal, rnd } from "./mon.js";
+import { heal, maxHp, rnd } from "./mon.js";
 import { fetchCloud, pushCloud } from "./nube.js";
 
 const KEY = "freemon.partida";
@@ -11,10 +11,12 @@ export const GYMS = ["Raíz", "Marea", "Chispa", "Pétalo", "Niebla", "Yunque", 
 export function newGame(name, rival, g) {
   return {
     v: 1, name, rival, g, id: 10000 + rnd(50000), map: "cuarto", x: 4, y: 5, d: 0, door: ["albor", 6, 8], heal: null, money: 3000, bag: { pocion: 2 }, party: [], boxes: Array.from({ length: BOXES }, () => []),
-    dex: { seen: {}, own: {} }, flags: {}, visited: {}, time: 0, steps: 0, rep: 0, care: null, fama: [], opts: { txt: 1, fx: 1, sw: 1, mus: 0.5, sfx: 0.6, share: 1 },
+    dex: { seen: {}, own: {} }, flags: {}, visited: {}, time: 0, steps: 0, rep: 0, care: null, enc: {}, fama: [], opts: { txt: 1, fx: 1, sw: 1, vel: 0, guia: 1, mus: 0.5, sfx: 0.6, share: 1 },
   };
 }
 export const flag = (k) => !!G.S.flags[k];
+/** Qué se eligió en una decisión de la historia (1, 2 o undefined). */
+export const picked = (k) => G.S.flags[k];
 export const setFlag = (k, v = 1) => { G.S.flags[k] = v; };
 export const badges = () => [1, 2, 3, 4, 5, 6, 7, 8].filter((i) => G.S.flags["m" + i]).length;
 export const has = (id) => (G.S.bag[id] || 0) > 0;
@@ -33,10 +35,19 @@ export function addMon(m) {
 let mem = null;
 const store = { get: () => { try { return localStorage.getItem(KEY) ?? mem; } catch { return mem; } }, set: (v) => { mem = v; try { localStorage.setItem(KEY, v); return true; } catch { return false; } } };
 export function save() { G.S.at = Date.now(); const t = JSON.stringify(G.S); pushCloud(t); return store.set(t); }
+// Partidas de la primera versión: especies que ya no están y quién ocupa su lugar
+const CAMBIOS = Object.fromEntries(`brotopo:anoleaf,gectile montejon:velocitile guijin:aardorn,stonifly,slichen,flummby monolito:aardart,cocrune,runesquito,glombroc,conglolem,flummack vamporm:katapill dracune:katacoon saltavolt:bugnin,apeoro grillin:tumbleworm,tetrchimp voltala:tumblebee,windeye vivipere:snaki vivisource:snokari bambu:capiti,teddisun,squabbit bosquen:capinyah,yamada,rabbitosaur,boxali eco:pickoon,fruitera,cackleen cavernal:raccscal,megafruitera,spectera,brumi,bewhich pual:lambert,tumblequill,hoodoll cardon:legko,moloch,tumbledillo,dandylion,wolololl coralin:budaye,turnipper cervarrecife:bamboon,frondly,beenstalker copin:shybulb,helipi catedralga:narcileaf,coppi,parappi orqui:trapsnap,rosarin,marvillar floraculo:sapsnap,toxiris,ninjasmine,marvantis mechin:cowpignon,sheye nimbel:chibiro,bumbulus,dandicub,hoarse chispana:joulraton,pythwire boltnu:nut exclawvate:bolt,arthrobolt selket:pawsand selmatek:knightsand,bishosand,rooksand pizcar:scarlant granitojo:shull,myrmison,dune_pincher brumol:nostray,jelillow,weedsea,cairfrey abisal:shnark,bedoo,manosting,possessun minabismo:shrab squink:skwib hectapod:octabode velin:gupphish tajamar:gupphire,golnagi,rhinocarpe fosilin:uglip,coleorus,lesmagu zumil:fancair tronarca:sockeserp tronero:nimbulex,equill,hoarseshoo garbita:foxfire candilza:vulpyre carboncho:furnursus,ruffalo volcazan:statursus,coaldiak banvengeance:wendigger templuga:weedlantis,shelagu,crustagu noctula:uneye noctalo:lendos banling:potturmeist bansaken:potturney memnomnom:eyenemy miaownolith:eyesore pantherafira:babysnitch criniotherme:baddrscratch hissiorite:masknake nevin:cohldrabi glaciarca:lettice,frostuce houndice:wolffsky grimachin:cataspike,puparmor tigrock:weavifly waysprite:merlicun angesnow:firomenis caper:medipup crankus:doctsky jemuar:askylpaws,erythroskyte metesaur:carcharock seraphice:tornicane lunaria:altie,lunight solumbre:mingdyn albaluna:yiinaang`.split(" ").flatMap((x) => { const [a, L] = x.split(":"); return L.split(",").map((o) => [o, a]); }));
+/** Actualiza una partida vieja para que siga andando. */
+export function migrate(s) {
+  if (!s || s.v !== 1 || !Array.isArray(s.party)) return s; const fix = (m) => { if (!m) return; if (CAMBIOS[m.s]) { m.s = CAMBIOS[m.s]; m.mv = m.mv.filter((v) => D.moves[v.id]); if (!m.mv.length) m.mv = [{ id: sp(m.s).ls[0][1], pp: 20 }]; m.hp = m.hp > 0 ? Math.min(m.hp, maxHp(m)) : 0; } };
+  s.party.forEach(fix); (s.boxes || []).forEach((b) => b.forEach(fix)); fix(s.care); if (CAMBIOS[s.starter]) s.starter = CAMBIOS[s.starter]; else if (s.starter && !["brotopo", "fosquin", "rizal"].includes(s.starter)) s.starter = { agnite: "fosquin", kroki: "rizal" }[s.starter] || "fosquin";
+  for (const k of ["seen", "own"]) for (const o of Object.keys(s.dex?.[k] || {})) { const n = CAMBIOS[o]; if (n) s.dex[k][n] = Math.max(s.dex[k][n] || 0, s.dex[k][o]); if (!sp(o)) delete s.dex[k][o]; }
+  for (const f of s.fama || []) for (const m of f.p) m[0] = CAMBIOS[m[0]] || m[0]; s.enc ||= {}; s.opts.guia ??= 1; s.opts.vel ??= 0; return s;
+}
 export function valid(s) { return s && s.v === 1 && Array.isArray(s.party) && D.maps[s.map] && s.party.every((m) => sp(m.s) && m.mv.every((v) => D.moves[v.id])); }
-export function load() { try { const s = JSON.parse(store.get()); return valid(s) ? s : null; } catch { return null; } }
+export function load() { try { const s = migrate(JSON.parse(store.get())); return valid(s) ? s : null; } catch { return null; } }
 /** Trae la partida de la nube si es más nueva que la de este dispositivo. */
-export async function syncCloud() { const t = await fetchCloud(); if (!t) return; try { const s = JSON.parse(t), own = load(); if (valid(s) && (s.at || 0) > (own?.at || 0)) store.set(t); } catch { /* copia ilegible: se ignora */ } }
+export async function syncCloud() { const t = await fetchCloud(); if (!t) return; try { const s = migrate(JSON.parse(t)), own = load(); if (valid(s) && (s.at || 0) > (own?.at || 0)) store.set(JSON.stringify(s)); } catch { /* copia ilegible: se ignora */ } }
 export const exportCode = () => btoa(unescape(encodeURIComponent(JSON.stringify(G.S))));
-export function importCode(t) { try { const s = JSON.parse(decodeURIComponent(escape(atob(t.trim())))); return valid(s) ? s : null; } catch { return null; } }
+export function importCode(t) { try { const s = migrate(JSON.parse(decodeURIComponent(escape(atob(t.trim()))))); return valid(s) ? s : null; } catch { return null; } }
 export const clock = (s = G.S.time) => `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, "0")}`;

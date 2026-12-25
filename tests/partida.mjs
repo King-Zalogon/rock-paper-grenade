@@ -2,7 +2,7 @@
 import { createRequire } from "node:module"; import { createServer } from "node:http"; import { readFile } from "node:fs/promises"; import { extname, join } from "node:path"; import { fileURLToPath } from "node:url";
 const { chromium } = createRequire(import.meta.url)("playwright"), ROOT = fileURLToPath(new URL("..", import.meta.url)), MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".mp3": "audio/mpeg" };
 const srv = createServer(async (q, r) => { try { const p = join(ROOT, decodeURIComponent(q.url.split("?")[0])); r.writeHead(200, { "content-type": MIME[extname(p)] || "text/plain" }); r.end(await readFile(p)); } catch { r.writeHead(404); r.end(); } }).listen(0); await new Promise((r) => srv.once("listening", r));
-const starter = process.argv[2] || "agnite", seed = +(process.argv[3] || 1), b = await chromium.launch(), p = await b.newPage(); let err = 0;
+const starter = process.argv[2] || "fosquin", seed = +(process.argv[3] || 1), b = await chromium.launch(), p = await b.newPage(); let err = 0;
 p.on("console", (m) => { const t = m.text(); if (t.startsWith("[bot]") || process.env.LOG || m.type() === "error") console.log(t.slice(0, 700)); }); p.on("pageerror", (e) => { err++; console.log("ERROR", e.stack?.slice(0, 700)); });
 if (process.env.LOG) p.on("requestfailed", (r) => console.log("FALLA", r.url())); await p.addInitScript(({ starter, seed }) => {
   let a = seed; Math.random = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };

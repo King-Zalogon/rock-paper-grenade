@@ -24,11 +24,11 @@ def parts(who, text):
 
 for line in (ROOT / "tools/rigs.txt").read_text().splitlines():
     if not line or line[0] == "#": continue
-    head, front, back = (line.split("|") + ["", ""])[:3]; who, body, hit = head.split()
+    head, front = (line.split("|") + [""])[:2]; who, body, hit = head.split()
     if body not in BODY or hit not in HIT: bad.append(f"{who}: {body} {hit}")
     if who in out: bad.append(f"{who}: repetida")
-    out[who] = [body, hit, parts(who, front), parts(who, back)]
+    out[who] = [body, hit, parts(who, front)]
 bad += [f"falta {i}" for i in ids if i not in out] + [f"sobra {i}" for i in out if i not in ids]
 if bad: sys.exit("\n".join(bad))
 (ROOT / "data/rigs.json").write_text(json.dumps(out, separators=(",", ":")) + "\n")
-print(len(out), "criaturas,", sum(len(v[2]) + len(v[3]) for v in out.values()), "partes animadas,", len({(v[0], v[1]) for v in out.values()}), "combinaciones de cuerpo y golpe")
+print(len(out), "criaturas,", sum(len(v[2]) for v in out.values()), "partes animadas,", len({(v[0], v[1]) for v in out.values()}), "combinaciones de cuerpo y golpe")

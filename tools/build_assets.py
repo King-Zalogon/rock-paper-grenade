@@ -24,14 +24,6 @@ def save(im, name, colors=256):
     Image.fromarray(a).quantize(colors, Image.Quantize.FASTOCTREE if colors < 256 else Image.Quantize.FASTOCTREE).save(OUT / name) if colors else Image.fromarray(a).save(OUT / name, optimize=True)
 
 
-# ---------- Criaturas: frente 64x64, espalda 64x64 y dos íconos de 24x24 por especie ----------
-species = [s["id"] for s in json.loads((ROOT / "data/species.json").read_text())]
-COLS = 16
-atlas = Image.new("RGBA", (COLS * 128, (len(species) + COLS - 1) // COLS * 88))
-for i, s in enumerate(species):
-    atlas.paste(rgba(TUX / f"gfx/sprites/battle/{s}-sheet.png"), (i % COLS * 128, i // COLS * 88))
-save(atlas, "monsters.png", 0)
-
 # ---------- Personajes ----------
 CHARS = {  # clave: (sprite del mapa, retrato de combate)
     "chico": ("adventurer", "adventurer"), "chica": ("heroine", "heroine"), "rival": ("rogue", "rogue"), "profe": ("professor", "professor"),

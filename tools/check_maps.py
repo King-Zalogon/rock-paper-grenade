@@ -15,7 +15,7 @@ for id, m in M.items():
     for n in m.get("np", []):
         s = n["s"]
         if at(m, n["x"], n["y"]) in ("#", None) and not s.startswith("*") and "ini_" not in str(n.get("id")): err(id, "personaje en celda sólida", s, n["x"], n["y"])
-        if not s[0] in "*#" and s not in META["chars"]: err(id, "sin sprite", s)
+        if not s[0] in "*#" and s not in META["chars"] + ["lina", "tilo", "ambar", "nilo", "vera", "ines", "elio", "rosa"]: err(id, "sin sprite", s)
         for sp, lv in n.get("tr", {}).get("p", []):
             if sp not in S: err(id, "especie", sp)
         if s == "*item" and "it" in n and not (n["it"] in ITEMS or n["it"][3:] in MV): err(id, "objeto", n["it"])
@@ -71,7 +71,7 @@ for id, m in M.items():
         if not any((id, x + dx, y + dy) in seen for dx, dy in D.values()): err(id, "no se lee el cartel", x, y)
 
 GIFT = set((R / "src/regalos.txt").read_text().split()) if (R / "src/regalos.txt").exists() else set()
-got = {e[0] for m in M.values() for L in m.get("en", {}).values() for e in L} | {n["s"][1:] for m in M.values() for n in m.get("np", []) if n["s"][0] == "#"} | {"anoleaf", "agnite", "kroki"} | GIFT
+got = {e[0] for m in M.values() for L in m.get("en", {}).values() for e in L} | {n["s"][1:] for m in M.values() for n in m.get("np", []) if n["s"][0] == "#"} | {"brotopo", "fosquin", "rizal"} | GIFT
 grow = True
 while grow:
     new = {e["to"] for s in got for e in S[s].get("evo", [])} - got; got |= new; grow = bool(new)
