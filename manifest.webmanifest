@@ -1,0 +1,1 @@
+{ "name": "FreeMon", "short_name": "FreeMon", "lang": "es", "start_url": "./", "display": "standalone", "orientation": "any", "background_color": "#10142a", "theme_color": "#20243a", "icons": [{ "src": "icono.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }] }

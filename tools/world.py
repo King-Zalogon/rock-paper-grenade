@@ -172,8 +172,8 @@ for x in (14, 15): m.set(x, 17, "c"); m.fill(x, 16, 1, 2, "gris"); m.set(x, 16, 
 m.tr("Minero", "Rufo", "minero", 12, 25, "d", [("grintot", 19), ("boltnu", 19)], "¡Pico y pala, pico y pala!", "¡Me tapó el derrumbe!", "Unos de Umbra están excavando más adelante.", 3)
 m.tr("Recluta Umbra", "", "umbra", 9, 17, "u", [("noctula", 19), ("vamporm", 19)], "¡Acá no se puede pasar! ¡Propiedad de Umbra!", "¿Propiedad de quién? No sé, me lo dijeron.", "La admin Vera me va a retar.", 3)
 m.tr("Recluta Umbra", "", "umbra", 18, 9, "d", [("pickoon", 20), ("raccscal", 21)], "¡Buscamos la energía de las piedras antiguas!", "¡Volvé cuando sea mi hora de descanso!", "El jefe Nox quiere apagar el sol. Ah, eso no lo tenía que decir.", 3)
-m.npc("admin", 31, 8, "u", sc="vera1", no="tunel_ok", id="vera1").npc("umbra", 30, 8, "u", sc="vera1", no="tunel_ok", id="vu1").npc("umbra", 32, 8, "u", sc="vera1", no="tunel_ok", id="vu2").npc("umbra", 29, 8, "u", sc="vera1", no="tunel_ok", id="vu3").npc("umbra", 33, 8, "u", sc="vera1", no="tunel_ok", id="vu4")
-m.trig_(29, 9, 5, 1, "vera1", no="tunel_ok")
+m.npc("admin", 27, 5, "l", sc="vera1", no="tunel_ok", id="vera1").npc("umbra", 27, 4, "l", sc="vera1", no="tunel_ok", id="vu1").npc("umbra", 27, 6, "l", sc="vera1", no="tunel_ok", id="vu2").npc("umbra", 27, 7, "l", sc="vera1", no="tunel_ok", id="vu3")
+m.trig_(26, 4, 1, 4, "vera1", no="tunel_ok")
 
 # ==================== Ciudad Voltaje (gimnasio 3) ====================
 m = out("voltaje", "Ciudad Voltaje", 38, 32, base="pasto", music="pueblo", fly=[9, 19])

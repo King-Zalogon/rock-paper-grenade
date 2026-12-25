@@ -37,7 +37,7 @@ export function addEffort(m, foe) {
   const t = m.ev.reduce((a, c) => a + c, 0); m.ev[i] = Math.min(252, m.ev[i] + Math.max(0, Math.min(n, 510 - t)));
 }
 export function xpYield(foe, lv, trainer) {
-  const b = sp(foe.s).xp * foe.lv / 5 * (trainer ? 1.5 : 1);
+  const b = sp(foe.s).xp * foe.lv / 5 * (trainer ? 1.9 : 1.2);
   return Math.max(1, Math.floor(b * ((2 * foe.lv + 10) / (foe.lv + lv + 10)) ** 2.5) + 1);
 }
 /** Sube de nivel si la experiencia alcanza. Devuelve true si subió uno. */

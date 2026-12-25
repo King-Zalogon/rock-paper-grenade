@@ -1,0 +1,66 @@
+// Dibujo: texto, ventanas, criaturas, personajes, íconos y barras.
+import { D, ITEMS, STATUS, TYPES, sp } from "./data.js";
+import { G, H, IMG, W, canvas, ctx } from "./core.js";
+import { gender, maxHp, name, xpFor } from "./mon.js";
+
+// ---------- Texto ----------
+const tints = {};
+function fontIn(color) {
+  if (!tints[color]) { const [c, x] = canvas(IMG.font.width, 11); x.drawImage(IMG.font, 0, 0); x.globalCompositeOperation = "source-in"; x.fillStyle = color; x.fillRect(0, 0, c.width, 11); tints[color] = c; }
+  return tints[color];
+}
+const glyph = (ch) => D.meta.font[ch] || D.meta.font["?"];
+export const textW = (s) => { let w = 0; for (const ch of String(s)) w += glyph(ch)[1] + 1; return w; };
+export function text(s, x, y, color = "#404048", shadow = "#d0d0c8", align = 0) {
+  s = String(s); x = Math.round(align ? x - textW(s) * (align === 1 ? 0.5 : 1) : x); y = Math.round(y);
+  for (const [f, dx, dy] of shadow ? [[fontIn(shadow), 1, 1], [fontIn(color), 0, 0]] : [[fontIn(color), 0, 0]]) { let p = x; for (const ch of s) { const [gx, gw] = glyph(ch); if (ch !== " ") ctx.drawImage(f, gx, 0, gw, 11, p + dx, y + dy, gw, 11); p += gw + 1; } }
+}
+export const white = (s, x, y, al = 0) => text(s, x, y, "#ffffff", "#484858", al);
+export function wrap(s, w) {
+  const out = []; for (const par of String(s).split("\n")) { let l = ""; for (const wd of par.split(" ")) { const t = l ? l + " " + wd : wd; if (l && textW(t) > w) { out.push(l); l = wd; } else l = t; } out.push(l); } return out;
+}
+
+// ---------- Cajas ----------
+export function rect(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
+export function round(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x + 2, y, w - 4, h); ctx.fillRect(x, y + 2, w, h - 4); ctx.fillRect(x + 1, y + 1, w - 2, h - 2); }
+export function box(x, y, w, h, fill = "#fcfcf4", edge = "#3868a8") { round(x, y, w, h, "#283848"); round(x + 1, y + 1, w - 2, h - 2, edge); round(x + 2, y + 2, w - 4, h - 4, "#c8e0f0"); round(x + 3, y + 3, w - 6, h - 6, fill); }
+export function dark(x, y, w, h) { round(x, y, w, h, "#181c28"); round(x + 1, y + 1, w - 2, h - 2, "#606878"); round(x + 2, y + 2, w - 4, h - 4, "#303848"); }
+export function backdrop(a = "#5890c8", b = "#4880b8") { rect(0, 0, W, H, a); ctx.fillStyle = b; const o = Math.floor(G.t / 4) % 16; for (let y = -16; y < H; y += 16) for (let x = -16; x < W; x += 16) if ((x + y) / 16 & 1) ctx.fillRect(x + o, y + o, 16, 16); }
+export function shade(a) { ctx.globalAlpha = a; rect(0, 0, W, H, "#000"); ctx.globalAlpha = 1; }
+
+export function typeTag(t, x, y, w = 42) { round(x, y, w, 10, TYPES[t][1]); white(TYPES[t][0], x + w / 2, y - 1, 1); }
+export function statusTag(st, x, y) { if (!st) return; round(x, y, 20, 9, STATUS[st][1]); white(STATUS[st][0], x + 10, y - 1, 1); }
+export const hpColor = (r) => r > 0.5 ? "#48c050" : r > 0.2 ? "#e8b820" : "#e04830";
+export function hpBar(x, y, w, r) { round(x - 1, y - 1, w + 2, 6, "#404848"); rect(x, y, w, 4, "#606860"); if (r > 0) rect(x, y, Math.max(1, Math.round(w * r)), 4, hpColor(r)); if (r > 0) { ctx.globalAlpha = 0.35; rect(x, y, Math.max(1, Math.round(w * r)), 1, "#fff"); ctx.globalAlpha = 1; } }
+export function xpBar(x, y, w, m) { const g = sp(m.s).g, a = xpFor(g, m.lv), b = xpFor(g, m.lv + 1), r = m.lv >= 100 ? 0 : Math.max(0, Math.min(1, ((m.showXp ?? m.xp) - a) / (b - a))); rect(x, y, w, 2, "#707880"); rect(x, y, Math.round(w * r), 2, "#40a8f0"); }
+
+// ---------- Criaturas ----------
+const shiny = new Map();
+function monSrc(id, sh) {
+  const n = D.byId[id].no - 1, x = n % 16 * 128, y = Math.floor(n / 16) * 88; if (!sh) return [IMG.monsters, x, y];
+  if (!shiny.has(id)) {
+    const [c, g] = canvas(128, 88); g.drawImage(IMG.monsters, x, y, 128, 88, 0, 0, 128, 88); const im = g.getImageData(0, 0, 128, 88), a = im.data, h = 70 + (n * 47) % 200, r = h * Math.PI / 180, C = Math.cos(r), S = Math.sin(r);
+    for (let i = 0; i < a.length; i += 4) { const [p, q, s] = [a[i], a[i + 1], a[i + 2]]; if (Math.max(p, q, s) - Math.min(p, q, s) < 24) continue; a[i] = p * (0.213 + C * 0.787 - S * 0.213) + q * (0.715 - C * 0.715 - S * 0.715) + s * (0.072 - C * 0.072 + S * 0.928); a[i + 1] = p * (0.213 - C * 0.213 + S * 0.143) + q * (0.715 + C * 0.285 + S * 0.14) + s * (0.072 - C * 0.072 - S * 0.283); a[i + 2] = p * (0.213 - C * 0.213 - S * 0.787) + q * (0.715 - C * 0.715 + S * 0.715) + s * (0.072 + C * 0.928 + S * 0.072); }
+    g.putImageData(im, 0, 0); shiny.set(id, c);
+  }
+  return [shiny.get(id), 0, 0];
+}
+let sil = null;
+/** Dibuja el frente (o la espalda) de una criatura. o: {back, flash, alpha, scale, dark, clip} */
+export function mon(id, x, y, o = {}) {
+  let [im, sx, sy] = monSrc(id, o.sh); if (o.back) sx += 64;
+  if (o.flash || o.dark) { sil ||= canvas(64, 64); const g = sil[1]; g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, 64, 64); g.drawImage(im, sx, sy, 64, 64, 0, 0, 64, 64); g.globalCompositeOperation = "source-atop"; g.fillStyle = o.dark ? "#182030" : "#fff"; g.globalAlpha = o.dark ? 1 : o.flash; g.fillRect(0, 0, 64, 64); g.globalAlpha = 1; [im, sx, sy] = [sil[0], 0, 0]; }
+  const s = o.scale ?? 1, h = o.clip ?? 64; ctx.globalAlpha = o.alpha ?? 1; ctx.drawImage(im, sx, sy, 64, h, Math.round(x + 32 - 32 * s), Math.round(y + 64 - 64 * s), Math.round(64 * s), Math.round(h * s)); ctx.globalAlpha = 1;
+}
+export function icon(m, x, y, still) { const id = m.s || m, [im, sx, sy] = monSrc(id, m.sh); ctx.drawImage(im, sx + (!still && G.t % 32 > 15 ? 24 : 0), sy + 64, 24, 24, x, y, 24, 24); }
+export function char(k, x, y, d = 0, f = 1, o = {}) { const i = Math.max(0, D.meta.chars.indexOf(k)); ctx.drawImage(IMG.chars, i % 16 * 48 + f * 16, Math.floor(i / 16) * 128 + d * 32, 16, o.h ?? 32, Math.round(x), Math.round(y), 16, o.h ?? 32); }
+export function trainer(k, x, y, o = {}) { const i = Math.max(0, D.meta.chars.indexOf(k)); ctx.globalAlpha = o.alpha ?? 1; ctx.drawImage(IMG.trainers, i % 16 * 64, Math.floor(i / 16) * 64, 64, 64, Math.round(x), Math.round(y), 64, 64); ctx.globalAlpha = 1; }
+export function item(id, x, y) { const i = D.meta.items.indexOf(id.startsWith("tm:") ? "disco" : ITEMS[id] ? id : "capsula"); ctx.drawImage(IMG.items, i % 16 * 24, Math.floor(i / 16) * 24, 24, 24, x, y, 24, 24); }
+
+/** Tarjeta de una criatura del equipo. */
+export function partyRow(m, x, y, w, sel, note) {
+  round(x, y, w, 24, sel ? "#f87838" : "#305878"); round(x + 1, y + 1, w - 2, 22, m.hp <= 0 ? (sel ? "#c06058" : "#985050") : sel ? "#58b8e8" : "#4890c8");
+  icon(m, x + 1, y - 1, !sel); white(name(m), x + 27, y + 1); white(`Nv${m.lv}`, x + 27, y + 11); white(gender(m), x + 52, y + 11);
+  if (note) { white(note, x + w - 6, y + 6, 2); return; }
+  const M = maxHp(m); hpBar(x + w - 62, y + 6, 56, m.hp / M); white(`${m.hp}/${M}`, x + w - 6, y + 11, 2); if (m.st) statusTag(m.st, x + 64, y + 12);
+}
