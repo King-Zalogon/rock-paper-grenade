@@ -39,9 +39,9 @@ export async function partyScreen(o = {}) {
 export async function summary(L, i) {
   let pg = 0; const l = push({ draw() {
     const m = L[i], s = sp(m.s), st = stats(m); backdrop("#78a8c8", "#6898b8"); head(["DATOS", "CARACTERÍSTICAS", "ATAQUES"][pg], `▶ ${pg + 1}/3`); box(4, 20, 84, 92); mon(m.s, 14, 32, { sh: m.sh }); text(name(m), 12, 23); if (m.sh) text("★", 78, 23, "#e0a020", "#d0d0c8", 2);
-    box(4, 112, 84, 44); text(`Nv ${m.lv}`, 12, 117); text(gender(m), 48, 117); statusTag(m.hp <= 0 ? null : m.st, 60, 118); item(m.ball || "capsula", 60, 126); text(`N.º ${String(s.no).padStart(3, "0")}`, 12, 131);
+    box(4, 112, 84, 44); text(`Nv ${m.lv}`, 12, 117); text(gender(m), 48, 117); statusTag(m.hp <= 0 ? null : m.st, 60, 118); item(m.ball || "capsula", 60, 126); text(`N.° ${String(s.no).padStart(3, "0")}`, 12, 131);
     box(90, 20, 146, 136);
-    if (pg === 0) { s.t.forEach((t, k) => typeTag(t, 98 + k * 46, 27)); text("Especie: " + s.n, 98, 41); text("Dueño: " + (m.ot || G.S.name), 98, 54); text("Naturaleza: " + NATURES[m.na][0], 98, 67); text("Exp.: " + m.xp, 98, 80); const nx = m.lv >= 100 ? 0 : xpFor(s.g, m.lv + 1) - m.xp; text("Para subir: " + nx, 98, 93); xpBar(98, 106, 130, m); wrap(s.d, 130).slice(0, 4).forEach((t, k) => text(t, 98, 111 + k * 11)); }
+    if (pg === 0) { s.t.forEach((t, k) => typeTag(t, 98 + k * 46, 27)); text("Especie: " + s.n, 98, 41); text("Dueño: " + (m.ot || G.S.name), 98, 54); text("Naturaleza: " + NATURES[m.na][0], 98, 67); text("Exp.: " + m.xp, 98, 80); const nx = m.lv >= 100 ? 0 : xpFor(s.g, m.lv + 1) - m.xp; text("Para subir: " + nx, 98, 93); xpBar(98, 106, 130, m); wrap(s.d, 130).slice(0, 4).forEach((t, k) => text(t, 98, 108 + k * 11)); }
     if (pg === 1) { text("PS", 98, 27); text(`${m.hp}/${st[0]}`, 228, 27, "#404048", "#d0d0c8", 2); hpBar(140, 40, 88, m.hp / st[0]); const [, u, d] = NATURES[m.na]; for (let k = 1; k < 6; k++) { text(STATS[k], 98, 36 + k * 13, k === u ? "#c04030" : k === d ? "#3060b0" : "#404048"); text(st[k], 228, 36 + k * 13, "#404048", "#d0d0c8", 2); } text(ABILITIES[s.ab][0], 98, 116, "#3070a0"); wrap(ABILITIES[s.ab][1], 130).slice(0, 2).forEach((t, k) => text(t, 98, 128 + k * 12)); }
     if (pg === 2) m.mv.forEach((v, k) => { const mv = D.moves[v.id], y = 25 + k * 32; typeTag(mv.t, 98, y + 1); text(mv.n, 144, y); text(mv.c === "S" ? "Estado" : `${mv.c === "F" ? "Físico" : "Especial"} ${mv.p}`, 98, y + 14, "#707078"); text(`PP ${v.pp}/${mv.pp}`, 228, y + 14, "#404048", "#d0d0c8", 2); });
   } }); flush(); cry(L[i].s);
@@ -131,7 +131,7 @@ const PLACES = new Map();
 function places(id) { if (!PLACES.size) for (const m of Object.values(D.maps)) for (const L of Object.values(m.en || {})) for (const [s] of L) { if (!PLACES.has(s)) PLACES.set(s, new Set()); PLACES.get(s).add(m.n); } return [...(PLACES.get(id) || [])]; }
 export async function dexEntry(id) {
   const s = sp(id), own = G.S.dex.own[id], w = places(id); cry(id);
-  const l = push({ draw() { backdrop("#c04838", "#b04030"); head(`N.º ${String(s.no).padStart(3, "0")}  ${s.n}`); box(4, 20, 80, 80); mon(id, 12, 28); box(86, 20, 150, 80); if (own) { s.t.forEach((t, k) => typeTag(t, 94 + k * 46, 27)); text(`Altura: ${(s.h / 10).toFixed(1)} m`, 94, 42); text(`Peso: ${s.w} kg`, 94, 54); } else text("Atrapalo para saber más.", 94, 28); text("Dónde vive:", 94, 68, "#707078"); const L = w.length ? w.slice(0, 2).join(", ") + (w.length > 2 ? "..." : "") : "No se sabe"; text(wrap(L, 136)[0], 94, 80); box(4, 102, 232, 54); if (own) wrap(s.d, 214).slice(0, 3).forEach((t, k) => text(t, 13, 110 + k * 14)); } });
+  const l = push({ draw() { backdrop("#c04838", "#b04030"); head(`N.° ${String(s.no).padStart(3, "0")}  ${s.n}`); box(4, 20, 80, 80); mon(id, 12, 28); box(86, 20, 150, 80); if (own) { s.t.forEach((t, k) => typeTag(t, 94 + k * 46, 27)); text(`Altura: ${(s.h / 100).toFixed(1)} m`, 94, 42); text(`Peso: ${s.w} kg`, 94, 54); } else text("Atrapalo para saber más.", 94, 28); text("Dónde vive:", 94, 68, "#707078"); const L = w.length ? w.slice(0, 2).join(", ") + (w.length > 2 ? "..." : "") : "No se sabe"; text(wrap(L, 136)[0], 94, 80); box(4, 102, 232, 54); if (own) wrap(s.d, 214).slice(0, 3).forEach((t, k) => text(t, 13, 110 + k * 14)); } });
   flush(); for (;;) { const b = await btn(); if (b === "a" || b === "b") { drop(l); sfx("no"); return; } }
 }
 
@@ -190,7 +190,7 @@ export async function mapScreen(fly) {
 
 // ---------- Carnet, opciones, guardado ----------
 export async function cardScreen() {
-  const S = G.S; const l = push({ draw() { backdrop("#6878c0", "#606fb4"); box(8, 8, W - 16, H - 16); text("CARNET DE ENTRENADOR", 20, 16, "#3868a8"); text(`N.º ${S.id}`, 220, 16, "#707078", "#d0d0c8", 2); text(`Nombre: ${S.name}`, 20, 34); text(`Dinero: $${S.money}`, 20, 48); text(`FreeDex: ${Object.keys(S.dex.own).length} de ${D.species.length}`, 20, 62); text(`Tiempo: ${clock()}`, 20, 76); if (S.fama.length) text(`Campeonatos: ${S.fama.length}`, 20, 90, "#c08010"); trainer(S.g, 156, 30); for (let k = 0; k < 8; k++) { const x = 20 + k * 25.5, on = flag("m" + (k + 1)); badge(k, x, 112, on); } } });
+  const S = G.S; const l = push({ draw() { backdrop("#6878c0", "#606fb4"); box(8, 8, W - 16, H - 16); text("CARNET DE ENTRENADOR", 20, 16, "#3868a8"); text(`N.° ${S.id}`, 220, 16, "#707078", "#d0d0c8", 2); text(`Nombre: ${S.name}`, 20, 34); text(`Dinero: $${S.money}`, 20, 48); text(`FreeDex: ${Object.keys(S.dex.own).length} de ${D.species.length}`, 20, 62); text(`Tiempo: ${clock()}`, 20, 76); if (S.fama.length) text(`Campeonatos: ${S.fama.length}`, 20, 90, "#c08010"); trainer(S.g, 156, 30); for (let k = 0; k < 8; k++) { const x = 20 + k * 25.5, on = flag("m" + (k + 1)); badge(k, x, 112, on); } } });
   flush(); await btn(); drop(l); sfx("no");
 }
 const BC = [["#b08a48", "#7a5a28"], ["#4a90e8", "#2858a8"], ["#f0c828", "#a88010"], ["#60c058", "#2c7c30"], ["#8060a8", "#4c3070"], ["#a0a8b8", "#606878"], ["#90e0f0", "#4898b0"], ["#f070b0", "#a03070"]];

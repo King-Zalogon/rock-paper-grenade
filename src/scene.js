@@ -8,7 +8,7 @@ import { cry, jingle, music, sfx } from "./audio.js";
 import { menu, names } from "./ui.js";
 import { bagScreen, forgetScreen, partyScreen } from "./menus.js";
 
-const EX = 156, EY = 20, PX = 22, PY = 50;
+const EX = 156, EY = 6, PX = 22, PY = 50;
 
 class Scene {
   constructor(o) { Object.assign(this, { bg: "pasto", msgL: [""], n: 0, off: 1, e: null, p: null, fx: null, wx: null, shake: 0, tr: 0, mask: 0, balls: null }, o); }
@@ -16,7 +16,7 @@ class Scene {
     const i = Math.max(0, D.meta.bg.indexOf(this.bg)), s = Math.round(this.off * 240), sx = this.shake ? (G.t & 2 ? 2 : -2) : 0;
     ctx.drawImage(IMG.fondos, 8, i * 112, 240, 112, 0, 0, 240, 112);
     if (this.wx) { ctx.globalAlpha = 0.16; rect(0, 0, W, 112, { sun: "#ffc020", rain: "#203880", hail: "#d0f0ff" }[this.wx]); ctx.globalAlpha = 1; }
-    ctx.drawImage(IMG.islas, 0, i * 57, 96, 57, EX - 16 - s + sx, 52, 96, 57); ctx.drawImage(IMG.islas, 96, i * 57, 96, 57, PX - 20 + s + sx, 84, 96, 57);
+    ctx.drawImage(IMG.islas, 0, i * 57, 96, 57, EX - 16 - s + sx, 38, 96, 57); ctx.drawImage(IMG.islas, 96, i * 57, 96, 57, PX - 20 + s + sx, 84, 96, 57);
     this.side(this.e, EX - s + sx, EY, false); this.side(this.p, PX + s + sx, PY, true);
     if (this.wx && this.wx !== "sun") { ctx.fillStyle = this.wx === "rain" ? "#a8c8ff" : "#ffffff"; for (let k = 0; k < 36; k++) { const t = G.t * (this.wx === "rain" ? 5 : 2) + k * 53; const x = (k * 71 - t * 0.4) % 260, y = t % 112; ctx.fillRect(Math.round(x < 0 ? x + 260 : x), y, this.wx === "rain" ? 1 : 2, this.wx === "rain" ? 6 : 2); } }
     if (this.fx) { const [y, fw, fh, n] = D.meta.anims[this.fx.an], k = Math.min(n - 1, Math.floor(this.fx.t / this.fx.sp)); ctx.drawImage(IMG.anims, k * fw, y, fw, fh, Math.round(this.fx.x - fw / 2), Math.round(this.fx.y - fh / 2), fw, fh); }
@@ -111,10 +111,10 @@ class Scene {
   async ball(id, k) {
     const x = EX + 20, y = EY + 34, v = this.e; sfx("lanzar"); const at = (X, Y) => { this.fly = () => item(id, Math.round(X), Math.round(Y)); };
     await tween(24, (t) => at(20 + (x - 20) * t, 90 + (y - 90) * t - Math.sin(t * Math.PI) * 50)); if (k === -1) { sfx("rebote"); await tween(12, (t) => at(x + 40 * t, y + 60 * t)); this.fly = null; return; }
-    sfx("abrir"); v.bob = 0; await tween(16, (t) => { v.fl = t; v.sc = 1 - t; }); v.show = false; await tween(14, (t) => at(x, y + 22 * t * t)); sfx("rebote"); await wait(16);
-    for (let i = 0; i < Math.min(3, k); i++) { sfx("rebote"); await tween(20, (t) => at(x + Math.sin(t * Math.PI * 2) * 5, y + 22)); await wait(22); }
+    sfx("abrir"); v.bob = 0; await tween(16, (t) => { v.fl = t; v.sc = 1 - t; }); v.show = false; await tween(14, (t) => at(x, y + 8 * t * t)); sfx("rebote"); await wait(16);
+    for (let i = 0; i < Math.min(3, k); i++) { sfx("rebote"); await tween(20, (t) => at(x + Math.sin(t * Math.PI * 2) * 5, y + 8)); await wait(22); }
     if (k < 4) { this.fly = null; sfx("abrir"); v.show = true; await tween(12, (t) => { v.fl = 1 - t; v.sc = t; }); v.fl = 0; v.sc = 1; v.bob = 1; }
-    else { sfx("clic"); this.fx = { an: "sparks_white", x: x + 12, y: y + 30, t: 0, sp: 5 }; for (let i = 0; i < 20; i++) { this.fx.t++; await frame(); } this.fx = null; music("victoria"); }
+    else { sfx("clic"); this.fx = { an: "sparks_white", x: x + 12, y: y + 18, t: 0, sp: 5 }; for (let i = 0; i < 20; i++) { this.fx.t++; await frame(); } this.fx = null; music("victoria"); }
   }
   async ran() { sfx("puerta"); }
   async end(b) {

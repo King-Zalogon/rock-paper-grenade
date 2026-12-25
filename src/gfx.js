@@ -28,7 +28,7 @@ export function dark(x, y, w, h) { round(x, y, w, h, "#181c28"); round(x + 1, y 
 export function backdrop(a = "#5890c8", b = "#4880b8") { rect(0, 0, W, H, a); ctx.fillStyle = b; const o = Math.floor(G.t / 4) % 16; for (let y = -16; y < H; y += 16) for (let x = -16; x < W; x += 16) if ((x + y) / 16 & 1) ctx.fillRect(x + o, y + o, 16, 16); }
 export function shade(a) { ctx.globalAlpha = a; rect(0, 0, W, H, "#000"); ctx.globalAlpha = 1; }
 
-export function typeTag(t, x, y, w = 42) { round(x, y, w, 10, TYPES[t][1]); white(TYPES[t][0], x + w / 2, y - 1, 1); }
+export function typeTag(t, x, y, w = 45) { round(x, y, w, 10, TYPES[t][1]); white(TYPES[t][0], x + w / 2, y - 1, 1); }
 export function statusTag(st, x, y) { if (!st) return; round(x, y, 20, 9, STATUS[st][1]); white(STATUS[st][0], x + 10, y - 1, 1); }
 export const hpColor = (r) => r > 0.5 ? "#48c050" : r > 0.2 ? "#e8b820" : "#e04830";
 export function hpBar(x, y, w, r) { round(x - 1, y - 1, w + 2, 6, "#404848"); rect(x, y, w, 4, "#606860"); if (r > 0) rect(x, y, Math.max(1, Math.round(w * r)), 4, hpColor(r)); if (r > 0) { ctx.globalAlpha = 0.35; rect(x, y, Math.max(1, Math.round(w * r)), 1, "#fff"); ctx.globalAlpha = 1; } }
@@ -60,7 +60,7 @@ export function item(id, x, y) { const i = D.meta.items.indexOf(id.startsWith("t
 /** Tarjeta de una criatura del equipo. */
 export function partyRow(m, x, y, w, sel, note) {
   round(x, y, w, 24, sel ? "#f87838" : "#305878"); round(x + 1, y + 1, w - 2, 22, m.hp <= 0 ? (sel ? "#c06058" : "#985050") : sel ? "#58b8e8" : "#4890c8");
-  icon(m, x + 1, y - 1, !sel); white(name(m), x + 27, y + 1); white(`Nv${m.lv}`, x + 27, y + 11); white(gender(m), x + 52, y + 11);
-  if (note) { white(note, x + w - 6, y + 6, 2); return; }
-  const M = maxHp(m); hpBar(x + w - 62, y + 6, 56, m.hp / M); white(`${m.hp}/${M}`, x + w - 6, y + 11, 2); if (m.st) statusTag(m.st, x + 64, y + 12);
+  icon(m, x + 1, y - 1, !sel); white(name(m), x + 27, y + 1); white(`Nv${m.lv}`, x + w - 5, y + 1, 2);
+  if (note) { white(note, x + w - 6, y + 11, 2); return; }
+  const M = maxHp(m), s = m.st && m.hp > 0 ? 22 : 0; if (s) statusTag(m.st, x + 27, y + 12); hpBar(x + 28 + s, y + 15, 42 - s, m.hp / M); white(`${m.hp}/${M}`, x + w - 5, y + 11, 2);
 }

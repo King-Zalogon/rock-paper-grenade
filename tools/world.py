@@ -450,7 +450,7 @@ def ice(m, x0, y0, w, h, start, goal, rocks, rock="roca2"):
     tex = m.art.get("outdoor_nature", 28, 55, 2, 2)
     for y in range(y0, y0 + h):
         for x in range(x0, x0 + w):
-            if m.at(x, y) in ".c": m.paste(tex.crop((x % 3 * 16, y % 3 * 16, x % 3 * 176, y % 3 * 176)), x, y); m.set(x, y, "i")
+            if m.at(x, y) in ".c": m.paste(tex.crop((x % 2 * 16, y % 2 * 16, x % 2 * 16 + 16, y % 2 * 16 + 16)), x, y); m.set(x, y, "i")
     cells = [(x, y) for y in range(y0, y0 + h) for x in range(x0, x0 + w) if m.at(x, y) == "i"]; best = None
     for seed in range(400):
         r = random.Random(seed); R = set(r.sample(cells, rocks)); free = lambda x, y: m.at(x, y) != "#" and (x, y) not in R

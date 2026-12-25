@@ -56,7 +56,7 @@ export const ITEMS = {
   reliquia_sol: I("Reliquia del Sol", "clave", 0, "Está tibia. Algo en el Monte Brasa la reconoce."), reliquia_luna: I("Reliquia de la Luna", "clave", 0, "Está fría. Algo en la Gruta Escarcha la reconoce."), medallon: I("Medallón", "clave", 0, "Duplica el dinero que ganás en los combates."), carta: I("Carta", "clave", 0, "Una carta de la profesora Ceibo."),
 };
 export const itemInfo = (id) => id.startsWith("tm:") ? { n: "Disco " + D.moves[id.slice(3)].n, k: "disco", p: 3000, d: "Enseña " + D.moves[id.slice(3)].n + ". No se gasta.", u: { tm: id.slice(3) } } : ITEMS[id];
-export const POCKETS = [["cura", "Curación"], ["bola", "Cápsulas"], ["util", "Objetos"], ["disco", "Discos"], ["clave", "Clave"]];
+export const POCKETS = [["cura", "Cura"], ["bola", "Cápsulas"], ["util", "Objetos"], ["disco", "Discos"], ["clave", "Clave"]];
 
 export const D = { species: [], byId: {}, moves: {}, tms: [], maps: {}, meta: {} };
 export function setData(d) { Object.assign(D, d); D.byId = Object.fromEntries(D.species.map((s) => [s.id, s])); }

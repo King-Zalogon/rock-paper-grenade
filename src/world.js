@@ -46,7 +46,7 @@ export class World {
   near() { const m = this.m, L = [[this.S.map, 0, 0]]; for (const [s, [t, o]] of Object.entries(m.co || {})) { const b = D.maps[t]; L.push([t, s === "n" || s === "s" ? o : s === "w" ? -b.w : m.w, s === "w" || s === "e" ? o : s === "n" ? -b.h : m.h]); } return L; }
   draw() {
     if (!this.S) return; const S = this.S, p = this.p, m = this.m; let cx = S.x * 16 + p.px - 112, cy = S.y * 16 + p.py - 72; if (this.cam) { cx += this.cam[0]; cy += this.cam[1]; } cx = Math.round(cx); cy = Math.round(cy);
-    const wf = [0, 1, 2, 1][Math.floor(G.t / 16) % 4], ox = ((cx % 16) + 16) % 16, oy = ((cy % 16) + 16) % 16; if (m.k !== "in") for (let y = -oy; y < H; y += 16) for (let x = -ox; x < W; x += 16) ctx.drawImage(IMG.fx, wf * 16, 0, 16, 16, x, y, 16, 16);
+    const wf = [0, 1, 2, 1][Math.floor(G.t / 16) % 4], ox = ((cx % 16) + 16) % 16, oy = ((cy % 16) + 16) % 16; for (let y = -oy; y < H; y += 16) for (let x = -ox; x < W; x += 16) ctx.drawImage(IMG.fx, wf * 16, 0, 16, 16, x, y, 16, 16);
     const L = this.near(), blit = (k) => { for (const [i, [id, x, y]] of L.entries()) { const im = this.image(id)[k], b = D.maps[id]; if (!i) { ctx.drawImage(im, cx + MX * 16, cy + MY * 16, W, H, 0, 0, W, H); continue; } const X = x * 16 - cx, Y = y * 16 - cy; if (X > W || Y > H || X + b.w * 16 < 0 || Y + b.h * 16 < 0) continue; if (k === 0) { ctx.save(); ctx.beginPath(); ctx.rect(X, Y, b.w * 16, b.h * 16); ctx.clip(); for (let yy = -oy; yy < H; yy += 16) for (let xx = -ox; xx < W; xx += 16) ctx.drawImage(IMG.fx, wf * 16, 0, 16, 16, xx, yy, 16, 16); ctx.restore(); } ctx.drawImage(im, MX * 16, MY * 16, b.w * 16, b.h * 16, X, Y, b.w * 16, b.h * 16); } };
     blit(0); const Q = [];
     for (const [id, x, y] of L) for (const e of this.list(id)) if (this.vis(e)) Q.push([(y + e.y) * 16 + e.py, (x + e.x) * 16 + e.px - cx, (y + e.y) * 16 + e.py - cy, e, id]);
@@ -56,7 +56,7 @@ export class World {
       if (e) this.sprite(e, x, y); else { const X = 112 - (this.cam?.[0] || 0), Y = 72 - (this.cam?.[1] || 0); if (p.hide) continue; if (p.h) { ctx.globalAlpha = 0.35; ctx.fillStyle = "#000"; ctx.beginPath(); ctx.ellipse(X + 8, Y + 14, 6, 3, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; } if (S.surf) { const b = Math.round(Math.sin(G.t / 16)); ctx.fillStyle = "#785030"; ctx.beginPath(); ctx.ellipse(X + 8, Y + 11 + b, 12, 5, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#e8b868"; ctx.beginPath(); ctx.ellipse(X + 8, Y + 9 + b, 12, 5, 0, 0, 7); ctx.fill(); char(S.g, X, Y - 21 + b, S.d, 1); } else char(S.g, X, Y - 18 - p.h, S.d, p.f); }
       if (c === "g" && !(e ? e.px || e.py : p.px || p.py || p.h) && (!e || e.n.s[0] !== "*")) ctx.drawImage(IMG.fx, FXG[D.maps[id].base] * 16, 0, 16, 16, x, y, 16, 16);
     }
-    blit(1);
+    blit(1); for (const [, x, y, e] of Q) if (e?.n.dy) ctx.drawImage(IMG.objetos, 0, 0, 16, 16, x, y + e.n.dy, 16, 16);
     if (this.fly) this.fly(cx, cy); if (this.bub) { const [e, k, t] = this.bub, X = e ? (e.x * 16 + e.px - cx) : 112, Y = (e ? e.y * 16 + e.py - cy : 72) - 30 - Math.min(6, (G.t - t) * 1.5); box(X - 1, Y - 2, 18, 16); text(k, X + 8, Y, "#d03020", null, 1); }
     if (m.nieva) { ctx.fillStyle = "#fff"; for (let i = 0; i < 40; i++) ctx.fillRect(((i * 73 + G.t * 0.5 - cx) % 250 + 250) % 250, ((i * 41 + G.t * 0.9 - cy) % 170 + 170) % 170, 2, 2); }
     if (m.tint) { ctx.globalAlpha = 0.2; rect(0, 0, W, H, "#7080b0"); ctx.globalAlpha = 0.08; ctx.fillStyle = "#fff"; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.ellipse(((i * 97 + G.t * 0.3) % 340) - 50, 20 + i * 26, 70, 16, 0, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }
@@ -66,7 +66,7 @@ export class World {
   }
   sprite(e, x, y) {
     const s = e.n.s;
-    if (s === "*item") return void (e.n.dy ? ctx.drawImage(IMG.objetos, 0, 0, 16, 16, x, y + e.n.dy, 16, 16) : ctx.drawImage(IMG.objetos, 0, 0, 16, 16, x, y, 16, 16)); if (s === "*arbusto") return void ctx.drawImage(IMG.objetos, 16, 0, 16, 16, x, y, 16, 16); if (s === "*piedra") return void ctx.drawImage(IMG.objetos, 32, 0, 16, 16, x, y, 16, 16);
+    if (s === "*item") return void (e.n.dy || ctx.drawImage(IMG.objetos, 0, 0, 16, 16, x, y, 16, 16)); if (s === "*arbusto") return void ctx.drawImage(IMG.objetos, 16, 0, 16, 16, x, y, 16, 16); if (s === "*piedra") return void ctx.drawImage(IMG.objetos, 32, 0, 16, 16, x, y, 16, 16);
     if (s[0] === "#") return void mon(s.slice(1), x - 24, y - 48 + Math.round(Math.sin(G.t / 20) * 2)); if (s[0] === "~") return void icon(s.slice(1), x - 4, y - 8); char(s, x, y - 18, IDX.indexOf(e.d), e.f);
   }
   update() {
@@ -175,6 +175,7 @@ export class World {
     push(this); this.entered(); await this.fadeTo(0); if (this.onStart) { const f = this.onStart; this.onStart = null; await this.script(f); }
     for (;;) {
       if (G.bot) { await G.bot.step(this); await frame(); continue; }
+      if (this.busy) { await frame(); continue; }
       const b = pressed(); if (b === "start") { sfx("ok"); this.busy++; const r = await startMenu(); this.busy--; flush(); if (r?.act) await this.action(r.act); continue; }
       if (b === "a") { await this.interact(); continue; }
       const k = ["up", "down", "left", "right"].filter((x) => held[x]).sort((x, y) => held[y] - held[x])[0]; if (k) { this.p.f = 1; await this.move(KEY[k]); continue; }

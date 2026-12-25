@@ -2,6 +2,7 @@
 import { D, itemInfo, sp } from "./data.js";
 import { G } from "./core.js";
 import { heal, rnd } from "./mon.js";
+import { fetchCloud, pushCloud } from "./nube.js";
 
 const KEY = "freemon.partida";
 export const BOX = 30, BOXES = 14;
@@ -31,9 +32,11 @@ export function addMon(m) {
 
 let mem = null;
 const store = { get: () => { try { return localStorage.getItem(KEY) ?? mem; } catch { return mem; } }, set: (v) => { mem = v; try { localStorage.setItem(KEY, v); return true; } catch { return false; } } };
-export const save = () => store.set(JSON.stringify(G.S));
+export function save() { G.S.at = Date.now(); const t = JSON.stringify(G.S); pushCloud(t); return store.set(t); }
 export function valid(s) { return s && s.v === 1 && Array.isArray(s.party) && D.maps[s.map] && s.party.every((m) => sp(m.s) && m.mv.every((v) => D.moves[v.id])); }
 export function load() { try { const s = JSON.parse(store.get()); return valid(s) ? s : null; } catch { return null; } }
+/** Trae la partida de la nube si es más nueva que la de este dispositivo. */
+export async function syncCloud() { const t = await fetchCloud(); if (!t) return; try { const s = JSON.parse(t), own = load(); if (valid(s) && (s.at || 0) > (own?.at || 0)) store.set(t); } catch { /* copia ilegible: se ignora */ } }
 export const exportCode = () => btoa(unescape(encodeURIComponent(JSON.stringify(G.S))));
 export function importCode(t) { try { const s = JSON.parse(decodeURIComponent(escape(atob(t.trim())))); return valid(s) ? s : null; } catch { return null; } }
 export const clock = (s = G.S.time) => `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, "0")}`;

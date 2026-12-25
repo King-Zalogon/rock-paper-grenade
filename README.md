@@ -1,1 +1,55 @@
-# rock-paper-grenade
+# FreeMon: La leyenda del eclipse
+
+Un RPG completo de atrapar y entrenar criaturas, al estilo de los juegos de Game Boy Advance. Corre en el navegador del celular o de la computadora, en castellano, sin instalar nada, sin cuentas y sin claves.
+
+- 245 criaturas con evoluciones, 137 ataques, 13 tipos, naturalezas, habilidades y estados
+- 80 mapas: 9 pueblos, 10 rutas, cuevas, torres y guaridas
+- 8 gimnasios, un rival, el equipo Umbra, el Alto Mando y la Liga
+- Después de la Liga: revanchas, criaturas legendarias y la FreeDex por completar
+
+## Controles
+
+| | Celular | Teclado |
+|---|---|---|
+| Caminar | Cruceta | Flechas o WASD |
+| Hablar, aceptar | A | Z o Espacio |
+| Cancelar, correr | B | X o Escape |
+| Menú | START | Enter |
+
+La partida se guarda desde el menú, y también sola al salir de la página. En Opciones se puede copiar como código para llevarla a otro dispositivo.
+
+## Correrlo
+
+No hay nada que compilar. Alcanza con servir la carpeta:
+
+```sh
+python3 -m http.server 8000
+```
+
+Para publicarlo sirve cualquier hosting estático (GitHub Pages desde la raíz, o Vercel sin configurar nada).
+
+## Pruebas
+
+```sh
+npm test                               # reglas de combate
+python3 tools/check_maps.py            # mapas: todo alcanzable, todas las especies obtenibles
+MAX=45 node tests/partida.mjs kroki 3  # un jugador automático termina el juego entero (inicial, semilla)
+```
+
+## Estructura
+
+- `src/`: motor y juego en JavaScript, sin dependencias. `battle.js` son las reglas, `scene.js` la pantalla de combate, `world.js` el mundo y `story.js` la historia.
+- `data/` y `assets/`: generados por las herramientas; no se editan a mano.
+- `tools/`: scripts en Python. `species.txt` y `moves.txt` son las tablas de balance y `world.py` define todos los mapas.
+
+Para regenerar los datos hace falta una copia de [Tuxemon](https://github.com/Tuxemon/Tuxemon):
+
+```sh
+python3 tools/build_species.py ../tuxemon
+python3 tools/build_assets.py ../tuxemon --sin-musica
+python3 tools/build_maps.py ../tuxemon
+```
+
+## Créditos
+
+Los gráficos son de la comunidad de Tuxemon (CC BY-SA 4.0) y la música es de Yubatake (CC BY 4.0). El detalle está en [CREDITS.md](CREDITS.md).
