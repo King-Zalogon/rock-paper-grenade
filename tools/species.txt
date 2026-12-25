@@ -1,0 +1,353 @@
+# Líneas evolutivas: base nivel evolución ... ; "a|b" = rama (según la personalidad); @piedra = evoluciona con objeto
+L anoleaf 16 gectile 34 velocitile
+L agnite 16 agnidon 34 agnigon
+L kroki 16 krokivip 34 leviadile
+L elofly 15 elowind 32 elostorm
+L aardorn 18 aardart
+L katapill 8 katacoon 18 bugnin
+L tumbleworm 14 tumblebee
+L snaki 22 snokari
+L capiti 24 capinyah
+L pickoon 20 raccscal
+L lambert 17 legko 33 moloch
+L budaye 25 bamboon|frondly
+L shybulb 21 narcileaf
+L flacono 18 corvix 34 gryfix
+L trapsnap 26 sapsnap
+L cowpignon
+L chibiro
+L joulraton
+L noctula 22 noctalo
+L stonifly 20 cocrune 36 runesquito
+L grintot 28 grinflare|grintrock
+L rockitten 18 rockat 36 jemuar
+L tumblequill 24 tumbledillo
+L nut 20 bolt 36 arthrobolt
+L pawsand 27 knightsand|bishosand|rooksand
+L scarlant 19 shull 35 myrmison
+L dollfin 26 bigfin|sharpfin|delfeco
+L nostray 30 shnark
+L squink 28 hectapod
+L jelillow 27 bedoo
+L sheye 25 shrab
+L nebufin 20 galasces 38 novaquarius
+L axolightl 30 ampystoma
+L skwib 25 octabode
+L gupphish 18 gupphire 36 golnagi
+L fluoresfin 20 incandesfin 37 lightmare
+L uglip
+L manosting
+L rhinocarpe
+L fancair 28 windeye
+L tetrchimp 30 apeoro
+L pythwire 29 sockeserp
+L bumbulus 27 nimbulex
+L coleorus
+L cardiling 17 cardiwing 35 cardinale
+L foxfire 28 vulpyre
+L pantherafira 32 criniotherme
+L hissiorite 20 cobarett 37 pythonova
+L furnursus 22 statursus 38 coaldiak
+L metesaur 38 qetzlrokilus
+L ignibus 30 eruptibus|embazook
+L devidin 20 devidra 38 deviraptor
+L rosarin 21 toxiris 36 ninjasmine
+L turnipper 19 beenstalker 36 wendigger
+L banling 24 bansaken 40 banvengeance
+L chloragon 25 sapragon 42 dragarbor
+L helipi 14 coppi 28 parappi
+L fordin 22 stegofor 38 brachifor
+L slichen 20 glombroc 36 conglolem
+L fruitera 20 megafruitera 36 spectera
+L dandicub 23 dandylion
+L hoodoll 29 wolololl
+L weedsea 32 weedlantis
+L cackleen 20 brumi 36 bewhich
+L cairfrey 33 possessun
+L uneye 30 lendos
+L potturmeist 31 potturney
+L eyenemy 29 eyesore
+L flummby 28 flummack
+L vamporm 18 dracune 34 fluttaflap
+L babysnitch 28 baddrscratch
+L hoarse 25 equill 42 hoarseshoo
+L yamada
+L teddisun
+L masknake
+L eskipup 27 houndice
+L chillimp 34 snowrilla
+L caper 32 crankus
+L tweesher 25 heronquak 41 eaglace
+L tadcool 29 fribbit
+L cohldrabi 24 lettice 40 frostuce
+L waysprite 26 angesnow 42 seraphice
+L wolffsky
+L wrougon 30 allagon 48 ferricran
+L boltnu 33 exclawvate
+L grimachin 32 tigrock
+L cataspike 20 puparmor 36 weavifly
+L merlicun 40 firomenis
+L marvillar 29 marvantis
+L poinchin 34 saurchin
+L selket 32 selmatek
+L lesmagu 21 shelagu 37 crustagu
+L medipup 20 doctsky 38 askylpaws|erythroskyte
+L memnomnom 32 miaownolith|pyraminx|mauai
+L squabbit 26 rabbitosaur
+L pharfan 34 pharavion
+L vivipere @p_fuego vivicinder|@p_hoja viviphyta|@p_metal viviteel|@p_hielo vivitrans|@p_trueno vivitron|@p_tierra vividactil|@p_agua vivisource
+L carcharock
+L ruffalo
+L dune_pincher
+L boxali
+L tornicane
+L altie
+L drokoro
+L lunight
+L mingdyn
+L yiinaang
+D anoleaf|Junta rocío en la hoja de su cabeza y lo comparte con quien le cae bien.
+D gectile|Es tan liviano y veloz que camina sobre las hojas sin doblarlas.
+D velocitile|Cuando entra en calor corre más rápido que una bala. En frío, no tanto.
+D agnite|Es juguetón, pero hay que enseñarle desde chico a controlar su llama.
+D agnidon|Las brasas de su lomo se avivan cuando se enoja. Conviene no hacerlo enojar.
+D agnigon|Su sombra también quema. De noche se lo confunde con un volcán que camina.
+D kroki|Mastica todo lo que encuentra, incluso zapatos. Lo hace por cariño.
+D krokivip|Se pasa horas sacándole brillo a la cresta. Su veneno es solo para los envidiosos.
+D leviadile|Hunde barcos sin querer cuando se da vuelta para dormir.
+D elofly|Canta antes del amanecer y se ofende si nadie se levanta.
+D elowind|Aprovecha las corrientes de aire para volar todo el día sin aletear.
+D elostorm|Con un solo aletazo arranca los techos de chapa. Cuida a su bandada con la vida.
+D aardorn|Nace dentro de un hormiguero y se abre camino comiendo.
+D aardart|Huele un hormiguero a tres kilómetros. Su lengua es más larga que su cuerpo.
+D katapill|Lleva una máscara de metal para que los pájaros le tengan miedo.
+D katacoon|Adentro del capullo entrena sin parar. Se escuchan los golpes.
+D bugnin|Aparece, golpea y desaparece. Nadie vio nunca su cara verdadera.
+D tumbleworm|Rueda cuesta abajo para escaparse y casi nunca sabe adónde va a parar.
+D tumblebee|Marea a sus rivales volando en círculos antes de picar.
+D snaki|Duerme enroscado al sol. Si lo pisás, el que se asusta es él.
+D snokari|Tiene dos cabezas y nunca se ponen de acuerdo sobre el almuerzo.
+D capiti|Copia los gestos de las personas. Los malos modales los aprende primero.
+D capinyah|Medita bajo las cascadas y rompe ladrillos para relajarse.
+D pickoon|Revisa las mochilas mientras dormís y deja una piedrita a cambio.
+D raccscal|Guarda un tesoro de tapitas y monedas que defiende a los zarpazos.
+D lambert|Parece una ramita con ojos. Tiembla cuando se acerca un hachero.
+D legko|Se creía que no tenía patas: sus hojas son lo que quedó de ellas.
+D moloch|Endurece o ablanda la corteza según se cruce con un amigo o un rival.
+D budaye|Lleva una hoja en la cola que cambia de color con las estaciones.
+D bamboon|Pelea con su caña de bambú, que también usa para no perder el equilibrio.
+D frondly|Las hojas de su cola predicen la lluvia mejor que cualquier radio.
+D shybulb|Se entierra cuando lo miran fijo. Sale solo si le cantás bajito.
+D narcileaf|Admira su reflejo en los charcos y se olvida de comer.
+D flacono|Duerme parado en un solo ala. Nadie entiende cómo.
+D corvix|Se arma las alas con astillas de hueso que junta en el monte.
+D gryfix|Su armadura de hueso aguanta casi cualquier ataque.
+D trapsnap|Es puro diente. Lo único que no crece con los años es su cabeza.
+D sapsnap|Su furia espanta a cualquiera, pero se le pasa enseguida.
+D cowpignon|Sus esporas dan sueño y buenos sueños. Los abuelos lo usan de velador.
+D chibiro|Un conejito vegetal que brilla apenas en los bosques más tranquilos.
+D joulraton|Guarda electricidad en los cachetes y se la olvida puesta toda la noche.
+D noctula|Vive cabeza abajo y se marea cuando camina derecho.
+D noctalo|Su chillido apaga las linternas. Le encantan las cuevas con ecos.
+D stonifly|Se disfraza de piedra tan bien que otros Stonifly se le sientan encima.
+D cocrune|Gire para donde gire, el ojo rojo siempre te está mirando.
+D runesquito|Sus alas zumban en un idioma antiguo que nadie logró traducir.
+D grintot|Una roca que aprendió a caminar. Todavía no aprendió a frenar.
+D grinflare|Dicen que cada uno es el corazón andante de un volcán.
+D grintrock|Los rayos lo buscan durante las tormentas y a él le hacen cosquillas.
+D rockitten|Usa sus orejitas de piedra para acurrucarse. Ronronea como un molino.
+D rockat|Pesa una barbaridad, pero sus pasos no hacen ruido.
+D jemuar|Los cristales de su lomo guardan luz de estrellas y brillan en la oscuridad.
+D tumblequill|Si se asusta se vuelve una pelota de púas. Se asusta seguido.
+D tumbledillo|Rueda por las barrancas a toda velocidad y frena con la cola.
+D nut|Se encontró el primero en una caja de herramientas. Nadie sabe quién lo armó.
+D bolt|Ajusta tuercas flojas por instinto. Es muy querido en los talleres.
+D arthrobolt|Los arcos eléctricos de sus manos sueldan acero en segundos.
+D pawsand|Un montoncito de arena que sueña con ser parte de un castillo.
+D knightsand|Defiende las playas con una lanza de sal. Le teme a la marea.
+D bishosand|Predice el futuro leyendo las huellas en la arena mojada.
+D rooksand|Una torre de arena que ninguna ola pudo voltear hasta ahora.
+D scarlant|Levanta cien veces su peso y lo cuenta cada vez que puede.
+D shull|Se encierra en su armadura y no sale hasta estar listo para la batalla.
+D myrmison|Marcha siempre en línea recta. Si hay una pared, peor para la pared.
+D dollfin|Elige un barco y lo sigue por el mundo entero.
+D bigfin|Su canto se escucha de una costa a la otra. Es una canción de cuna.
+D sharpfin|Practica esgrima con la aleta contra los mástiles de los barcos.
+D delfeco|Lleva un arrecife entero en el lomo y lo cuida como a un jardín.
+D nostray|Huele cualquier cosa en el mar, por lejos que esté.
+D shnark|Boxea con las corrientes marinas para mantenerse en forma.
+D squink|Se llama así por el ruido que hace cuando se queda sin tinta.
+D hectapod|Abre frascos, cofres y puertas. Lo difícil es que los devuelva cerrados.
+D jelillow|Es blandito y tibio. Los marineros lo usan de almohada con permiso.
+D bedoo|Una isla flotante que se mueve cuando nadie la mira.
+D sheye|Espía entre las valvas y las cierra de golpe si le hablan.
+D shrab|Cambia de caparazón todos los veranos según la moda.
+D nebufin|Nada en espirales que recuerdan a una galaxia chiquita.
+D galasces|Deforma su cuerpo para envolver presas de su mismo tamaño.
+D novaquarius|Los pescadores dicen que en su interior se ve el cielo de otro planeta.
+D axolightl|Regenera la cola en un día y la presta como linterna.
+D ampystoma|Descarga miles de voltios por la piel. No recomendamos la pileta compartida.
+D skwib|Se pega a la cabeza de los buzos y se niega a bajar.
+D octabode|Vive en vasijas viejas y las decora con caracoles.
+D gupphish|Escupe agua hirviendo cuando se ríe.
+D gupphire|El agua a su alrededor burbujea. Ideal para el mate, si se deja.
+D golnagi|Un pez dragón que da tres deseos, pero no cumple ninguno.
+D fluoresfin|Ilumina el fondo del mar con una lucecita que titila cuando duda.
+D incandesfin|Su lámpara encandila. Navega con los ojos cerrados.
+D lightmare|La última luz que ven los imprudentes del fondo del mar.
+D uglip|Lo votaron el más feo del océano. Él guarda el diploma con orgullo.
+D manosting|Flota sobre las ciudades pensando en tiburones.
+D rhinocarpe|Embiste cascos de barcos con su cuerno. Nunca pidió disculpas.
+D fancair|Gira para refrescarse y termina despeinando a todos.
+D windeye|Un molino que mira el horizonte y nunca pestañea.
+D tetrchimp|Resuelve rompecabezas a los sopapos y casi siempre le sale.
+D apeoro|Su pelaje dorado conduce la electricidad mejor que el cobre.
+D pythwire|Duerme enchufado. Si lo desenchufás te muerde.
+D sockeserp|Su cuerpo zumba como un tendido eléctrico. Se alimenta de apagones.
+D bumbulus|Una nubecita de buen humor que solo llueve sobre las plantas secas.
+D nimbulex|Se nombró rey de las nubes. Truena si alguien no le hace una reverencia.
+D coleorus|Existe sin cambios desde hace millones de años. No ve por qué cambiar.
+D cardiling|Nadie espera que largue fuego, hasta que lo hace.
+D cardiwing|Su canto es maravilloso, pero pocos se animan a tener un pájaro explosivo.
+D cardinale|Deja una estela de brasas al volar. Los atardeceres son culpa suya.
+D foxfire|Aparece entre el humo de los fogones y roba galletitas.
+D vulpyre|Su cola es una llamarada que nunca se apaga, ni con lluvia.
+D pantherafira|Ruge bajito para no asustarse a sí misma.
+D criniotherme|Su melena alcanza los mil grados. Se peina con lava.
+D hissiorite|Parece carbón encendido enroscado. Entibia la cama en invierno.
+D cobarett|Baila sobre las brasas y espera aplausos.
+D pythonova|Traga rocas y las devuelve derretidas.
+D furnursus|Hiberna adentro de las chimeneas. Avisá antes de prender el fuego.
+D statursus|Se queda inmóvil como una estatua con una vela en la cabeza.
+D coaldiak|Un oso capaz de prender fuego cualquier cosa, incluso el agua.
+D metesaur|Cayó del cielo adentro de un meteorito y sigue enojado por el aterrizaje.
+D qetzlrokilus|Los antiguos creían que traía el verano entre las plumas.
+D ignibus|Lleva una caldera en el caparazón. Hace un ruido parecido al de una pava.
+D eruptibus|Los herreros trabajan con él y calientan el metal en su cráter.
+D embazook|Fue entrenado para la guerra. Todavía está aprendiendo a jugar.
+D devidin|Tiene cuernitos, pero es un santo. Casi siempre.
+D devidra|Aviva su fuego comiendo ajíes. Cuanto más pican, mejor.
+D deviraptor|Caza en silencio y deja las huellas encendidas sobre la tierra.
+D rosarin|Su cariño es enorme. Sus espinas, también.
+D toxiris|Su perfume marea. Dicen que huele distinto para cada persona.
+D ninjasmine|Envenena rapidísimo con sus dos espadas de pétalo.
+D turnipper|Corretea por las huertas y se hace pasar por nabo si aparece el dueño.
+D beenstalker|Sus raíces lo siguen a todos lados. Es difícil jugar a la escondida con él.
+D wendigger|Vaga por los bosques viejos. Se dice que protege lo que está enterrado.
+D banling|Un árbol joven con mala memoria: olvida dónde echó raíces.
+D bansaken|Lo abandonaron en el desván de un vivero. No lo perdonó.
+D banvengeance|Un bosque entero de rencor en un solo tronco.
+D chloragon|Un dragoncito que duerme la siesta a la sombra de sí mismo.
+D sapragon|Bebe la savia de los árboles más viejos y aprende sus secretos.
+D dragarbor|En su lomo florece un árbol que solo da frutos en noches estrelladas.
+D helipi|Gira su hojita y flota. Con viento fuerte termina en otra provincia.
+D coppi|Usa sus hojas de hélice y sus esporas de equipaje.
+D parappi|Cruza los mares en grupo. Verlos pasar trae suerte.
+D fordin|Si lo asustan se hace una bola y se va rebotando.
+D stegofor|En su lomo crecen plantas que atraen bichos sabrosos.
+D brachifor|Puede vivir sin comer si se queda completamente quieto.
+D slichen|Un musgo con muchísimas ganas de abrazar.
+D glombroc|Deja un rastro de barro y margaritas por donde pasa.
+D conglolem|El musgo se secó hace siglos, pero él sigue caminando.
+D fruitera|Reparte semillas por el bosque y vuelve a ver cómo crecen.
+D megafruitera|Con un aleteo hace florecer un monte entero.
+D spectera|Casi nadie la vio. Los que la vieron dicen que olía a primavera.
+D dandicub|Un soplido fuerte lo deja pelado por una semana.
+D dandylion|Su melena de pétalos gira siempre hacia el sol.
+D hoodoll|Un cactus bordado como un muñeco. No lo abraces.
+D wolololl|La punta de sus espinas tiene un veneno muy potente.
+D weedsea|Se deja llevar por la marea y saluda a los nadadores.
+D weedlantis|Dicen que carga las ruinas de una ciudad sumergida.
+D cackleen|Se ríe de sus propios chistes antes de contarlos.
+D brumi|Se roba las escobas que nadie usa. Cuidá la tuya.
+D bewhich|Sus hechizos salen siempre al revés, y así es como los planea.
+D cairfrey|Un pañuelo de seda que aprendió a volar por despecho.
+D possessun|Es el fantasma que quedó adentro de un Cairfrey.
+D uneye|Acecha justo en el borde de lo que alcanzás a ver.
+D lendos|Cuando dos Uneye se enredan, forman un solo Lendos.
+D potturmeist|Vive en una maceta rota y la defiende como a un castillo.
+D potturney|Si se rompe se rearma. Siempre le sobra algún pedazo.
+D eyenemy|Se alimenta de paisajes lindos y otras vistas espectaculares.
+D eyesore|Miró demasiado el sol y ahora mira feo a todo el mundo.
+D flummby|Tiembla como un flan. Huele a caramelo.
+D flummack|Un flan gigante con conciencia propia y bastante sabiduría.
+D vamporm|Tiene sed de sangre, pero se arregla con savia.
+D dracune|De día no se mueve. De noche se sacude y muerde.
+D fluttaflap|Vuela en zigzag para que nadie adivine a quién va a morder.
+D babysnitch|Le cuenta todo a todos. No le confíes secretos.
+D baddrscratch|Afila las garras en las piedras y deja mensajes que nadie entiende.
+D hoarse|Parece un animal de granja, pero lo trataron mal y no lo olvida.
+D equill|Galopa por los campos en las noches sin luna.
+D hoarseshoo|Lo que queda cuando la sombra de un Equill se come su cuerpo.
+D yamada|Guerrero de otra época que todavía busca a su rival.
+D teddisun|Abraza al sol todas las mañanas. Es tibio como una tostada.
+D masknake|Usa máscaras para ocultar que es muy tímido.
+D eskipup|Desde cachorro tira cargas de una tonelada.
+D houndice|Su aliento congela los charcos. Le encanta patinar.
+D chillimp|Fabrica bolas de nieve perfectas y tiene muy buena puntería.
+D snowrilla|Juega a la mancha con los esquiadores en las laderas desiertas.
+D caper|Su lana es tan esponjosa que rebota al caerse.
+D crankus|Vive en la cumbre y baja solo para quejarse del ruido.
+D tweesher|Un copo de nieve con pico. Se derrite de ternura.
+D heronquak|Se para sobre el hielo fino sin quebrarlo.
+D eaglace|Sus plumas son láminas de hielo que nunca se derriten.
+D tadcool|Croa para avisar cuando alguien camina sobre hielo fino.
+D fribbit|Se dice que era un chico que lamió un farol congelado.
+D cohldrabi|Brota bajo la nieve y tirita de contento.
+D lettice|El frío concentra su fuerza. En verano se marchita un poco.
+D frostuce|Nadie espera ver algo tan verde bailando en una tormenta de nieve.
+D waysprite|Nace cuando alguien duda en un cruce de caminos nevado.
+D angesnow|Guía a los viajeros perdidos con un farol de escarcha.
+D seraphice|Su presencia calma las avalanchas. Los pueblos le dejan flores.
+D wolffsky|Aúlla y aparece la aurora. O al revés, no está claro.
+D wrougon|Un dragón de hierro forjado. Se oxida si llora.
+D allagon|Cambia sus escamas por metales cada vez más raros.
+D ferricran|Ninguna fragua pudo igualar el acero de sus alas.
+D boltnu|Un tornillo suelto en todo sentido.
+D exclawvate|Excava túneles en una noche. Los ingenieros le tienen envidia.
+D grimachin|Lo hizo una juguetería como mascota, pero resultó demasiado peligroso.
+D tigrock|Sus rayas son grietas de donde sale vapor.
+D cataspike|Su aguijón perfora el acero, pero prefiere las hojas tiernas.
+D puparmor|Espera adentro de una coraza a prueba de todo.
+D weavifly|Teje redes de alambre tan finas que parecen niebla.
+D merlicun|Un aprendiz de mago que estornuda chispas.
+D firomenis|Las marcas de sus alas cuentan una profecía a medio escribir.
+D marvillar|Se hace pasar por hormiga para colarse en los picnics.
+D marvantis|Reza antes de atacar y pide perdón después.
+D poinchin|Pisarlo es el error más común del verano.
+D saurchin|Un erizo que decidió ser dinosaurio y nadie se animó a contradecirlo.
+D selket|Camina hacia atrás para confundir a los rastreadores.
+D selmatek|Su coraza se usaba de escudo en las antiguas batallas.
+D lesmagu|Un fantasmita del barro que ama los días de lluvia.
+D shelagu|Encontró un caparazón y ahora cobra alquiler.
+D crustagu|Su pinza tóxica corta las redes de los pescadores furtivos.
+D medipup|Lame las heridas y las cura. Pide galletitas a cambio.
+D doctsky|Los hospitales de Liria siempre tienen uno de guardia.
+D askylpaws|Sus alas brillan con remedios de otro mundo.
+D erythroskyte|Una coraza roja protege su enorme corazón.
+D memnomnom|Dicen que cada máscara es la cara de un rey distinto.
+D miaownolith|Habla el idioma humano, pero solo para decir acertijos.
+D pyraminx|Cambia de lugar las piedras de los templos para divertirse.
+D mauai|Guarda las tumbas de los faraones y acepta propinas.
+D squabbit|Resuelve todo a las piñas, incluso las zanahorias.
+D rabbitosaur|Sus patadas hacen temblar la madriguera entera.
+D pharfan|Se echa aire con las orejas y refresca a toda la manada.
+D pharavion|Desfila en las fiestas con una manta bordada a mano.
+D vivipere|Su cuerpo puede convertirse en casi cualquier cosa. Le cuesta decidirse.
+D vivicinder|Muda de piel una vez al año y la vieja sale volando hecha ceniza.
+D viviphyta|Es la reina de las serpientes, o al menos eso cree.
+D viviteel|Cada escama es una hoja afilada. Silba como un tren.
+D vivitrans|El frío le afila la mente como un cuchillo.
+D vivitron|Se carga con las tormentas y no puede quedarse quieta.
+D vividactil|Le salieron alas de tanto mirar a los pájaros.
+D vivisource|Donde duerme brota un manantial.
+D carcharock|Tiburón de tierra firme. Se asoma entre las piedras del desierto.
+D ruffalo|Embiste primero y pregunta después.
+D dune_pincher|Aplaude con las pinzas cuando gana y también cuando pierde.
+D boxali|Un chacal boxeador que nunca perdió por puntos.
+D tornicane|El corazón de un huracán con forma de dama.
+D altie|Aparece en los sueños de los chicos antes de una gran aventura.
+D drokoro|El dragón que custodia el camino de los campeones desde hace mil años.
+D lunight|El guardián de la luna. Cuando cierra los ojos, sale la noche.
+D mingdyn|El guardián del sol. Su vuelo marca el comienzo de cada día.
+D yiinaang|Nació la primera vez que una estrella cayó en un agujero negro.
