@@ -1,0 +1,216 @@
+# Líneas evolutivas (L), criaturas propias (N: id|nombre|tipos|cuerpo|alto|peso|texto) y descripciones de las de Tuxemon (D).
+# El orden de las L es el orden de la FreeDex.
+L fosquin 22 fogarron
+L brotopo 22 montejon
+L rizal 22 ondaluz
+L elofly 15 elowind 32 elostorm
+L guijin 26 monolito
+L zumil 20 voltala
+L noctula 22 noctalo
+L flacono 18 corvix 34 gryfix
+L mechin 27 minabismo
+L coralin 26 cervarrecife
+L pual 23 cardon
+L nimbel 25 tronero
+L fordin 22 stegofor 38 brachifor
+L grillin 22 saltavolt
+L vamporm 18 dracune 34 fluttaflap
+L rockitten 18 rockat 36 jemuar
+L grintot 28 grinflare|grintrock
+L copin 28 catedralga
+L axolightl 30 ampystoma
+L bambu 28 bosquen
+L eco 27 cavernal
+L squink 28 hectapod
+L garbita 30 candilza
+L chispana 27 tronarca
+L orqui 30 floraculo
+L brumol 30 abisal
+L dollfin 26 bigfin|sharpfin|delfeco
+L kroki 16 krokivip 34 leviadile
+L pizcar 29 granitojo
+L ajito 28 picanteon
+L memnomnom 32 miaownolith|pyraminx|mauai
+L cardiling 17 cardiwing 35 cardinale
+L fluoresfin 20 incandesfin 37 lightmare
+L fosilin 33 templuga
+L selket 32 selmatek
+L hissiorite 20 cobarett 37 pythonova
+L tadcool 29 fribbit
+L poinchin 34 saurchin
+L nebufin 20 galasces 38 novaquarius
+L velin 31 tajamar
+L banling 24 bansaken 40 banvengeance
+L boltnu 33 exclawvate
+L carboncho 34 volcazan
+L pantherafira 32 criniotherme
+L chloragon 25 sapragon 42 dragarbor
+L grimachin 32 tigrock
+L agnite 16 agnidon 34 agnigon
+L eskipup 27 houndice
+L caper 32 crankus
+L chillimp 34 snowrilla
+L nevin 35 glaciarca
+L tweesher 25 heronquak 41 eaglace
+L waysprite 26 angesnow 42 seraphice
+L ignibus 30 eruptibus|embazook
+L devidin 20 devidra 38 deviraptor
+L wrougon 30 allagon 48 ferricran
+L pharfan 34 pharavion
+L metesaur 38 qetzlrokilus
+L vivipere @p_fuego vivicinder|@p_hoja viviphyta|@p_metal viviteel|@p_hielo vivitrans|@p_trueno vivitron|@p_tierra vividactil|@p_agua vivisource
+L drokoro
+L solumbre
+L lunaria
+L albaluna
+N fosquin|Fosquín|fuego|hunter|5|7|Se ovilla dentro de las chimeneas apagadas. Con la cola encendida, guía a las lanchas entre la niebla.
+N fogarron|Fogarrón|fuego heroico|hunter|14|48|Sus tres colas nunca se apagan a la vez. Se turnan para dormir.
+N brotopo|Brotopo|planta|varmint|4|9|Planta semillas en túneles abandonados. Su lomo florece con la primera lluvia.
+N montejon|Montejón|planta tierra|landrace|13|95|El árbol de su lomo da sombra a crías ajenas. Camina despacio para no despertarlas.
+N rizal|Rizal|agua|polliwog|6|8|Escucha el oleaje con las aletas de la cara. Detecta una tormenta a tres islas de distancia.
+N ondaluz|Ondaluz|agua cosmico|serpent|22|40|Nada entre las olas y el reflejo de la luna. A veces se confunde y nada en el cielo.
+N guijin|Guijín|tierra|blob|4|30|Crece sumando piedras que le regalan los viajeros. Nunca olvida quién le dio la primera.
+N monolito|Monolito|tierra heroico|brute|24|310|Se queda quieto años enteros. En Liria hay plazas que se construyeron a su alrededor.
+N zumil|Zumil|electrico volador|flier|3|2|Cuando las alas vibran al unísono, las lámparas del puerto se encienden solas.
+N voltala|Voltala|electrico volador|flier|12|19|Su aguijón marca el norte. Los marinos la siguen cuando falla la brújula.
+N mechin|Mechín|agua fuego|piscine|4|6|Se infla para flotar junto a las boyas. En la oscuridad es fácil confundir su mecha con una señal.
+N minabismo|Minabismo|agua fuego|blob|15|120|Tiene muy mala fama y un corazón enorme. Solo explota si lo abrazan sin avisar.
+N coralin|Coralín|agua normal|landrace|7|12|Su cornamenta guarda huevos de peces. Cuando sube la marea se queda inmóvil para que nazcan a salvo.
+N cervarrecife|Cervarrecife|agua cosmico|landrace|21|130|Donde apoya las patas, el coral muerto vuelve a tener color.
+N pual|Púal|planta|varmint|5|11|Sus espinas se cierran al oír pasos. Se abren si los pasos son conocidos.
+N cardon|Cardón|planta tierra|brute|14|88|Cada flor del lomo marca una sequía que sobrevivió.
+N nimbel|Nimbel|electrico normal|landrace|6|4|En días de tormenta se juntan en las cumbres. La carga de sus rizos alimentó el primer faro.
+N tronero|Tronero|electrico normal|landrace|19|76|Cuando choca los cuernos cae un rayo. Cuando estornuda, caen tres.
+N grillin|Grillín|electrico heroico|hunter|3|2|Frota las patas para avisar si se acerca una ola. Tres chasquidos significan peligro.
+N saltavolt|Saltavolt|electrico heroico|hunter|15|32|Salta tan rápido que el trueno llega después que él.
+N copin|Copín|planta|grub|4|8|En su caparazón crece un bosque diminuto. Guarda agua de lluvia para las crías que cruzan la caldera.
+N catedralga|Catedralga|planta cosmico|leviathan|26|240|Lleva una capilla de musgo a cuestas. Adentro siempre es de tarde.
+N bambu|Bambú|heroico planta|brute|6|21|Duerme abrazado a una caña. Al despertar la planta donde haya oído correr agua.
+N bosquen|Bosquén|heroico planta|brute|23|260|Cría a los cachorros perdidos de otras especies. Nadie le pregunta si puede. Se lo agradecen.
+N eco|Eco|veneno volador|flier|4|3|Traza mapas con los ecos. Puede volver a una cueva aunque la entrada esté bajo el agua.
+N cavernal|Cavernal|veneno volador|flier|18|44|Los cristales de sus alas guardan todas las voces que oyó. Conviene hablar bajito.
+N garbita|Garbita|fuego volador|flier|5|4|Apoya una pata en la brasa tibia y duerme sobre la otra.
+N candilza|Candilza|fuego volador|flier|21|38|Su pico dibuja círculos rojos al anochecer. Los faros antiguos la llevan tallada en la puerta.
+N chispana|Chispaña|electrico veneno|varmint|3|3|Salta entre los mástiles de los barcos. Se alimenta de la electricidad que anuncia una tormenta.
+N tronarca|Tronarca|electrico veneno|hunter|20|65|Teje redes de alta tensión. Las aves aprendieron a dormir en ellas.
+N orqui|Orquí|planta heroico|hunter|6|5|Se pliega hasta parecer un capullo. Es su manera de escuchar conversaciones.
+N floraculo|Floráculo|planta heroico|humanoid|19|37|El perfume de sus pétalos esconde un par de filos. Primero avisa. Después, no.
+N brumol|Brumol|agua veneno|sprite|6|3|Teje niebla con los filamentos de su cola. Dentro de ella, las criaturas asustadas se quedan quietas.
+N abisal|Abisal|agua sombra|leviathan|32|140|Sube del fondo solo cuando alguien pide ayuda. No todos se quedan a darle las gracias.
+N pizcar|Pizcar|tierra metal|grub|5|17|Sus pinzas cortan roca, pero pueden levantar una burbuja sin romperla.
+N granitojo|Granitojo|tierra metal|grub|17|180|Talla cristales para regalárselos a otros Granitojo. Es muy exigente con los regalos.
+N ajito|Ajito|fuego|varmint|5|6|Deja semillas picantes en las grietas cálidas. Sus huellas brillan al anochecer.
+N picanteon|Picanteón|fuego veneno|dragon|16|90|Un bocado de su cola alcanza para el guiso de todo un pueblo. Y para el incendio también.
+N fosilin|Fosilín|agua tierra|polliwog|5|19|Durmió sesenta millones de años. Se despertó de buen humor y con hambre.
+N templuga|Templuga|agua tierra|leviathan|38|900|En su caparazón se conservan las únicas ruinas que sobrevivieron a la primera inundación.
+N velin|Velín|agua|piscine|7|9|Corta las redes abandonadas con el pico. Los pescadores le deben más de un rescate.
+N tajamar|Tajamar|agua metal|piscine|29|150|Abre las olas en dos. Las lanchas chicas viajan detrás, por el surco que deja.
+N carboncho|Carboncho|fuego|brute|6|35|Un carbón encendido bajo el hocico le permite rastrear las vetas de azufre.
+N volcazan|Volcazán|fuego tierra|brute|22|390|Se revuelca en lava para sacarse los parásitos. Los parásitos no opinan lo mismo.
+N nevin|Nevín|hielo agua|piscine|7|28|Sus bigotes leen las corrientes bajo el hielo. Reconoce un barco por la vibración del casco.
+N glaciarca|Glaciarca|hielo agua|leviathan|31|520|Cuando se recuesta en la orilla, el mar se congela para no molestarlo.
+N solumbre|Solumbre|sombra fuego|humanoid|20|33|Durante el eclipse guarda el último rayo de sol. Si un faro se apaga, vuelve a encenderlo desde adentro.
+N lunaria|Lunaria|cosmico volador|flier|24|21|Cada noche cose con luz las rutas que el sol borró del mar. Nunca se posa dos veces en el mismo mástil.
+N albaluna|Albaluna|cosmico fuego|dragon|45|77|Existe solo un instante por día. Quien la vio dice que duró toda la vida.
+D agnite|Es juguetón, pero hay que enseñarle desde chico a controlar su llama.
+D agnidon|Las brasas de su lomo se avivan cuando se enoja. Conviene no hacerlo enojar.
+D agnigon|Su sombra también quema. De noche se lo confunde con un volcán que camina.
+D kroki|Mastica todo lo que encuentra, incluso zapatos. Lo hace por cariño.
+D krokivip|Se pasa horas sacándole brillo a la cresta. Su veneno es solo para los envidiosos.
+D leviadile|Hunde barcos sin querer cuando se da vuelta para dormir.
+D elofly|Canta antes del amanecer y se ofende si nadie se levanta.
+D elowind|Aprovecha las corrientes de aire para volar todo el día sin aletear.
+D elostorm|Con un solo aletazo arranca los techos de chapa. Cuida a su bandada con la vida.
+D flacono|Duerme parado en un solo ala. Nadie entiende cómo.
+D corvix|Se arma las alas con astillas de hueso que junta en el monte.
+D gryfix|Su armadura de hueso aguanta casi cualquier ataque.
+D noctula|Vive cabeza abajo y se marea cuando camina derecho.
+D noctalo|Su chillido apaga las linternas. Le encantan las cuevas con ecos.
+D grintot|Una roca que aprendió a caminar. Todavía no aprendió a frenar.
+D grinflare|Dicen que cada uno es el corazón andante de un volcán.
+D grintrock|Los rayos lo buscan durante las tormentas y a él le hacen cosquillas.
+D rockitten|Usa sus orejitas de piedra para acurrucarse. Ronronea como un molino.
+D rockat|Pesa una barbaridad, pero sus pasos no hacen ruido.
+D jemuar|Los cristales de su lomo guardan luz de estrellas y brillan en la oscuridad.
+D dollfin|Elige un barco y lo sigue por el mundo entero.
+D bigfin|Su canto se escucha de una costa a la otra. Es una canción de cuna.
+D sharpfin|Practica esgrima con la aleta contra los mástiles de los barcos.
+D delfeco|Lleva un arrecife entero en el lomo y lo cuida como a un jardín.
+D squink|Se llama así por el ruido que hace cuando se queda sin tinta.
+D hectapod|Abre frascos, cofres y puertas. Lo difícil es que los devuelva cerrados.
+D nebufin|Nada en espirales que recuerdan a una galaxia chiquita.
+D galasces|Deforma su cuerpo para envolver presas de su mismo tamaño.
+D novaquarius|Los pescadores dicen que en su interior se ve el cielo de otro planeta.
+D axolightl|Regenera la cola en un día y la presta como linterna.
+D ampystoma|Descarga miles de voltios por la piel. No recomendamos la pileta compartida.
+D fluoresfin|Ilumina el fondo del mar con una lucecita que titila cuando duda.
+D incandesfin|Su lámpara encandila. Navega con los ojos cerrados.
+D lightmare|La última luz que ven los imprudentes del fondo del mar.
+D cardiling|Nadie espera que largue fuego, hasta que lo hace.
+D cardiwing|Su canto es maravilloso, pero pocos se animan a tener un pájaro explosivo.
+D cardinale|Deja una estela de brasas al volar. Los atardeceres son culpa suya.
+D pantherafira|Ruge bajito para no asustarse a sí misma.
+D criniotherme|Su melena alcanza los mil grados. Se peina con lava.
+D hissiorite|Parece carbón encendido enroscado. Entibia la cama en invierno.
+D cobarett|Baila sobre las brasas y espera aplausos.
+D pythonova|Traga rocas y las devuelve derretidas.
+D metesaur|Cayó del cielo adentro de un meteorito y sigue enojado por el aterrizaje.
+D qetzlrokilus|Los antiguos creían que traía el verano entre las plumas.
+D ignibus|Lleva una caldera en el caparazón. Hace un ruido parecido al de una pava.
+D eruptibus|Los herreros trabajan con él y calientan el metal en su cráter.
+D embazook|Fue entrenado para la guerra. Todavía está aprendiendo a jugar.
+D devidin|Tiene cuernitos, pero es un santo. Casi siempre.
+D devidra|Aviva su fuego comiendo ajíes. Cuanto más pican, mejor.
+D deviraptor|Caza en silencio y deja las huellas encendidas sobre la tierra.
+D banling|Un árbol joven con mala memoria: olvida dónde echó raíces.
+D bansaken|Lo abandonaron en el desván de un vivero. No lo perdonó.
+D banvengeance|Un bosque entero de rencor en un solo tronco.
+D chloragon|Un dragoncito que duerme la siesta a la sombra de sí mismo.
+D sapragon|Bebe la savia de los árboles más viejos y aprende sus secretos.
+D dragarbor|En su lomo florece un árbol que solo da frutos en noches estrelladas.
+D fordin|Si lo asustan se hace una bola y se va rebotando.
+D stegofor|En su lomo crecen plantas que atraen bichos sabrosos.
+D brachifor|Puede vivir sin comer si se queda completamente quieto.
+D vamporm|Tiene sed de sangre, pero se arregla con savia.
+D dracune|De día no se mueve. De noche se sacude y muerde.
+D fluttaflap|Vuela en zigzag para que nadie adivine a quién va a morder.
+D eskipup|Desde cachorro tira cargas de una tonelada.
+D houndice|Su aliento congela los charcos. Le encanta patinar.
+D chillimp|Fabrica bolas de nieve perfectas y tiene muy buena puntería.
+D snowrilla|Juega a la mancha con los esquiadores en las laderas desiertas.
+D caper|Su lana es tan esponjosa que rebota al caerse.
+D crankus|Vive en la cumbre y baja solo para quejarse del ruido.
+D tweesher|Un copo de nieve con pico. Se derrite de ternura.
+D heronquak|Se para sobre el hielo fino sin quebrarlo.
+D eaglace|Sus plumas son láminas de hielo que nunca se derriten.
+D tadcool|Croa para avisar cuando alguien camina sobre hielo fino.
+D fribbit|Se dice que era un chico que lamió un farol congelado.
+D waysprite|Nace cuando alguien duda en un cruce de caminos nevado.
+D angesnow|Guía a los viajeros perdidos con un farol de escarcha.
+D seraphice|Su presencia calma las avalanchas. Los pueblos le dejan flores.
+D wrougon|Un dragón de hierro forjado. Se oxida si llora.
+D allagon|Cambia sus escamas por metales cada vez más raros.
+D ferricran|Ninguna fragua pudo igualar el acero de sus alas.
+D boltnu|Un tornillo suelto en todo sentido.
+D exclawvate|Excava túneles en una noche. Los ingenieros le tienen envidia.
+D grimachin|Lo hizo una juguetería como mascota, pero resultó demasiado peligroso.
+D tigrock|Sus rayas son grietas de donde sale vapor.
+D poinchin|Pisarlo es el error más común del verano.
+D saurchin|Un erizo que decidió ser dinosaurio y nadie se animó a contradecirlo.
+D selket|Camina hacia atrás para confundir a los rastreadores.
+D selmatek|Su coraza se usaba de escudo en las antiguas batallas.
+D memnomnom|Dicen que cada máscara es la cara de un rey distinto.
+D miaownolith|Habla el idioma humano, pero solo para decir acertijos.
+D pyraminx|Cambia de lugar las piedras de los templos para divertirse.
+D mauai|Guarda las tumbas de los faraones y acepta propinas.
+D pharfan|Se echa aire con las orejas y refresca a toda la manada.
+D pharavion|Desfila en las fiestas con una manta bordada a mano.
+D vivipere|Su cuerpo puede convertirse en casi cualquier cosa. Le cuesta decidirse.
+D vivicinder|Muda de piel una vez al año y la vieja sale volando hecha ceniza.
+D viviphyta|Es la reina de las serpientes, o al menos eso cree.
+D viviteel|Cada escama es una hoja afilada. Silba como un tren.
+D vivitrans|El frío le afila la mente como un cuchillo.
+D vivitron|Se carga con las tormentas y no puede quedarse quieta.
+D vividactil|Le salieron alas de tanto mirar a los pájaros.
+D vivisource|Donde duerme brota un manantial.
+D drokoro|El dragón que custodia el camino de los campeones desde hace mil años.

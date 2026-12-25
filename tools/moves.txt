@@ -1,0 +1,138 @@
+# id|Nombre|tipo|F físico/E especial/S estado|poder|precisión (0 = no falla)|PP|efectos|animación
+placaje|Placaje|normal|F|40|100|35||pound
+aranazo|Arañazo|normal|F|40|100|35||claw_blue
+ataque_rapido|Ataque Rápido|normal|F|40|100|30|prio:1|12_hits_for_separation8
+mordisco|Mordisco|normal|F|55|100|25|flinch:20|bite
+golpe_cabeza|Cabezazo|normal|F|70|100|15|flinch:30|pound_bright
+golpe_cuerpo|Golpe Cuerpo|normal|F|85|100|15|par:30|pound_bright
+furia_golpes|Golpes Furia|normal|F|18|85|20|multi|triple_whammy_80
+cuchillada|Cuchillada|normal|F|70|100|20|crit|slash_200
+doble_filo|Doble Filo|normal|F|120|100|10|recoil:33|slash_double_188
+derribo|Derribo|normal|F|90|85|15|recoil:25|pound_bright
+triple_rayo|Triataque|normal|E|80|100|10|brn:7,par:7,frz:7|beam
+eco|Grito Sónico|normal|E|50|100|20||pulse
+vozarron|Vozarrón|normal|E|90|100|10||bomb
+hiperrayo|Hiperrayo|normal|E|150|90|5|recharge|divinity_beam
+gigaimpacto|Gigaimpacto|normal|F|150|90|5|recharge|explosion_big_126
+autodestruccion|Autodestrucción|normal|F|200|100|5|boom|explosion_mushroom_128
+grunido|Gruñido|normal|S|0|100|35|foe:atk-1|calling
+latigo|Látigo|normal|S|0|100|30|foe:def-1|tail
+chirrido|Chirrido|normal|S|0|85|25|foe:def-2|pulse_radiate
+danza_espada|Danza Espada|normal|S|0|0|15|self:atk+2|buff_rage
+fortaleza|Fortaleza|normal|S|0|0|30|self:def+1|buff_armour
+agilidad|Agilidad|normal|S|0|0|25|self:spe+2|buff_fast
+desarrollo|Desarrollo|normal|S|0|0|20|self:atk+1,self:spa+1|buff_rage
+proteccion|Protección|normal|S|0|0|10|protect,prio:4|shield_turtle
+recuperacion|Recuperación|normal|S|0|0|10|heal:50|heal_cross_120
+canto|Canto|normal|S|0|60|15|slp|calling
+bostezo|Bostezo|normal|S|0|85|10|slp|smokebomb_plume
+descanso|Descanso|normal|S|0|0|5|rest|heal_swarm
+doble_equipo|Doble Equipo|normal|S|0|0|15|self:eva+1|buff_fast
+supersonico|Supersónico|normal|S|0|65|20|cnf|pulse_absorb
+forcejeo|Forcejeo|normal|F|50|0|1|recoil:50,typeless|pound
+ascuas|Ascuas|fuego|E|40|100|25|brn:10|flameball_red
+rueda_fuego|Rueda Fuego|fuego|F|60|100|25|brn:10|fire_storm
+colmillo_igneo|Colmillo Ígneo|fuego|F|65|95|15|brn:10,flinch:10|constantburn
+lanzallamas|Lanzallamas|fuego|E|90|100|15|brn:10|breath_fire
+envite_igneo|Envite Ígneo|fuego|F|120|100|10|brn:10,recoil:33|firelion_front
+llamarada|Llamarada|fuego|E|110|85|5|brn:20|fire_big_dark_96
+fuego_fatuo|Fuego Fatuo|fuego|S|0|85|15|brn|whisp_fire
+dia_soleado|Día Soleado|fuego|S|0|0|5|weather:sun|explosion_sun_32
+pistola_agua|Pistola Agua|agua|E|40|100|25||watershot
+burbujas|Rayo Burbuja|agua|E|65|100|20|foe:spe-1:20|bubbleattack
+acua_jet|Acua Jet|agua|F|40|100|20|prio:1|waterbullet
+cascada|Cascada|agua|F|80|100|15|flinch:20|waterfall
+surf|Marejada|agua|E|90|100|15||waterspurt
+acua_cola|Acua Cola|agua|F|90|90|10||tentacles_water
+hidrobomba|Hidrobomba|agua|E|110|80|5||waterspurt
+danza_lluvia|Danza Lluvia|agua|S|0|0|5|weather:rain|drip_blue
+absorber|Absorber|planta|E|35|100|25|drain:50|emerald_absorb
+hoja_afilada|Hoja Afilada|planta|F|55|95|25|crit|leafstab
+latigo_cepa|Látigo Cepa|planta|F|45|100|25||tail
+megaagotar|Megaagotar|planta|E|60|100|15|drain:50|emerald_absorb
+bomba_germen|Bomba Germen|planta|F|80|100|15||pollenbullet
+gigadrenado|Gigadrenado|planta|E|75|100|10|drain:50|emerald_absorb
+hoja_aguda|Hoja Aguda|planta|F|90|100|15|crit|leafstab
+energibola|Energibola|planta|E|90|100|10|foe:spd-1:10|emerald
+rayo_solar|Rayo Solar|planta|E|120|100|10|charge|divinity_beam
+mazazo|Mazazo|planta|F|120|100|15|recoil:33|woodsmash
+drenadoras|Drenadoras|planta|S|0|90|10|leech|emerald_radiate
+somnifero|Somnífero|planta|S|0|75|15|slp|smokebomb_puff_128
+sintesis|Síntesis|planta|S|0|0|5|heal:50|flower
+impactrueno|Impactrueno|electrico|E|40|100|30|par:10|sparks_gold
+chispa|Chispa|electrico|F|65|100|20|par:30|sparks_gold_alt
+colmillo_rayo|Colmillo Rayo|electrico|F|65|95|15|par:10,flinch:10|lightning_claw
+rayo|Rayo|electrico|E|90|100|15|par:10|thunderstrike
+voltio_cruel|Voltio Cruel|electrico|F|100|100|15|recoil:25|lightning_claw_large
+trueno|Trueno|electrico|E|110|70|10|par:30|lightning_bolt_138
+onda_trueno|Onda Trueno|electrico|S|0|90|20|par|lightning_spheres
+nieve_polvo|Nieve Polvo|hielo|E|40|100|25|frz:10|snowball
+canto_helado|Canto Helado|hielo|F|40|100|30|prio:1|lance_ice
+colmillo_hielo|Colmillo Hielo|hielo|F|65|95|15|frz:10,flinch:10|spike_ice
+rayo_aurora|Rayo Aurora|hielo|E|65|100|20|foe:atk-1:10|breath_blue
+rayo_hielo|Rayo Hielo|hielo|E|90|100|10|frz:10|icetacle
+chuzos|Chuzos|hielo|F|85|90|10|flinch:20|spikes_ice
+ventisca|Ventisca|hielo|E|110|70|5|frz:10|ice_storm
+granizo|Granizo|hielo|S|0|0|10|weather:hail|ice_storm
+golpe_karate|Golpe Karate|heroico|F|50|100|25|crit|staffstrike
+ultrapuno|Ultrapuño|heroico|F|40|100|30|prio:1|pound
+doble_patada|Doble Patada|heroico|F|30|100|30|hits:2|triple_whammy_80
+tajo_cruzado|Tajo Cruzado|heroico|F|80|100|10|crit|x_attack
+demolicion|Demolición|heroico|F|75|100|15||pound_bright
+onda_certera|Onda Certera|heroico|E|110|70|5|foe:spd-1:10|power_arc_154
+esfera_aural|Esfera Aural|heroico|E|80|0|20||pulse
+a_bocajarro|A Bocajarro|heroico|F|120|100|5|self:def-1,self:spd-1|triple_whammy_80
+corpulencia|Corpulencia|heroico|S|0|0|20|self:atk+1,self:def+1|buff_armour
+picotazo_veneno|Picotazo Veneno|veneno|F|20|100|35|psn:30|needle
+acido|Ácido|veneno|E|40|100|30|foe:spd-1:10|gloop_violet
+colmillo_toxico|Colmillo Tóxico|veneno|F|60|100|15|psn:40|bite_zombie
+residuos|Residuos|veneno|E|65|100|20|psn:30|gloop_violet
+puya_nociva|Puya Nociva|veneno|F|80|100|20|psn:30|needle
+bomba_lodo|Bomba Lodo|veneno|E|90|100|10|psn:30|purple_explosion
+lanzamugre|Lanzamugre|veneno|F|120|80|5|psn:30|purple_explosion
+toxico|Tóxico|veneno|S|0|90|10|tox|skull
+gas_venenoso|Gas Venenoso|veneno|S|0|90|30|psn|smokebomb
+lanzarrocas|Lanzarrocas|tierra|F|50|90|15||rollingball
+bofeton_lodo|Bofetón Lodo|tierra|E|40|100|15|foe:acc-1:50|drip_orange
+tumba_rocas|Tumba Rocas|tierra|F|60|95|15|foe:spe-1|rockfall_193
+excavar|Excavar|tierra|F|80|100|10|charge|spikes_rock
+poder_pasado|Poder Pasado|tierra|E|60|100|10|self:atk+1:10,self:spa+1:10|pound_rock
+avalancha|Avalancha|tierra|F|75|90|10|flinch:30|rockfall_264
+tierra_viva|Tierra Viva|tierra|E|90|100|10|foe:spd-1:10|spikes_rock
+terremoto|Terremoto|tierra|F|100|100|10||spike_rock
+roca_afilada|Roca Afilada|tierra|F|100|80|5|crit|spikes_rock
+ataque_arena|Ataque Arena|tierra|S|0|100|15|foe:acc-1|smokebomb_plume
+picotazo|Picotazo|volador|F|35|100|35||needle
+tornado|Tornado|volador|E|40|100|35||tornado_basic
+ataque_ala|Ataque Ala|volador|F|60|100|35||slash_power
+golpe_aereo|Golpe Aéreo|volador|F|60|0|20||slash_200
+tajo_aereo|Tajo Aéreo|volador|E|75|95|15|flinch:30|slash_double_188
+pico_taladro|Pico Taladro|volador|F|80|100|20||12_hits_for_separation10
+vendaval|Vendaval|volador|E|110|70|10|cnf:30|tornado_bulk
+pajaro_osado|Pájaro Osado|volador|F|120|100|15|recoil:33|tornado_volume
+confusion|Confusión|cosmico|E|50|100|25|cnf:10|amethyst
+psicorrayo|Psicorrayo|cosmico|E|65|100|20|cnf:10|amethyst_radiate
+cabezazo_zen|Cabezazo Zen|cosmico|F|80|90|15|flinch:20|amethyst
+psiquico|Psíquico|cosmico|E|90|100|10|foe:spd-1:10|disintegrate_83
+lluvia_astral|Lluvia Astral|cosmico|E|110|85|5||starfall
+premonicion|Golpe Astral|cosmico|F|110|90|5||starfall
+hipnosis|Hipnosis|cosmico|S|0|60|20|slp|blue_circle
+paz_mental|Paz Mental|cosmico|S|0|0|20|self:spa+1,self:spd+1|amethyst_absorb
+amnesia|Amnesia|cosmico|S|0|0|20|self:spd+2|pulse_absorb
+rayo_confuso|Rayo Confuso|cosmico|S|0|100|10|cnf|whisp_fire
+lametazo|Lametazo|sombra|F|30|100|30|par:30|tonguelash
+persecucion|Emboscada|sombra|F|50|100|20||claws_twice_red
+sombra_vil|Sombra Vil|sombra|F|40|100|30|prio:1|shadow_blast
+garra_umbria|Garra Umbría|sombra|F|70|100|15|crit|claws_twice_red
+pulso_umbrio|Pulso Umbrío|sombra|E|80|100|15|flinch:20|skull
+bola_sombra|Bola Sombra|sombra|E|85|100|15|foe:spd-1:20|shadow_blast
+triturar|Triturar|sombra|F|80|100|15|foe:def-1:20|bite_zombie
+eclipse_total|Eclipse Total|sombra|E|120|90|5|foe:acc-1:20|purple_explosion
+maquinacion|Maquinación|sombra|S|0|0|20|self:spa+2|skull
+garra_metal|Garra Metal|metal|F|50|95|35|self:atk+1:10|claw_yellow_169
+puno_bala|Puño Bala|metal|F|40|100|30|prio:1|metal_delete
+foco_resplandor|Foco Resplandor|metal|E|80|100|10|foe:spd-1:10|metallic_radiate
+cabeza_hierro|Cabeza de Hierro|metal|F|80|100|15|flinch:30|crushingball
+cola_ferrea|Cola Férrea|metal|F|100|75|15|foe:def-1:30|spikes_metal
+canon_metal|Cañón Metal|metal|E|120|85|5|recoil:20|explosion_big_126
+defensa_ferrea|Defensa Férrea|metal|S|0|0|15|self:def+2|buff_armour
