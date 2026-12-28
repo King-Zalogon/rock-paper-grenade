@@ -1,6 +1,6 @@
 // Mapa: movimiento, personajes, puertas, encuentros, entrenadores e interacción.
 import { D, itemInfo, sp } from "./data.js";
-import { G, IMG, V, canvas, ctx, flush, frame, held, press, pressed, push, tween, wait } from "./core.js";
+import { G, IMG, V, canvas, ctx, flush, frame, held, press, pressed, push, tween, wait, stick } from "./core.js";
 import { box, char, icon, mon, rect, round, shade, text, textW, white, wrap } from "./gfx.js";
 import { chance, makeMon, name, rnd, weighted, xpFor, levelUp } from "./mon.js";
 import { jingle, music, sfx } from "./audio.js";
@@ -101,7 +101,8 @@ export class World {
     if (this.busy) return; if (x > V.w - 30 && y < 26) return void press("start"); const on = (b, m) => b && x > b[0] - m && y > b[1] - m && x < b[0] + b[2] + m && y < b[1] + b[3] + m; if (this.pill && (on([...this.pillAt, 31, 17], 6) || (this.pillBox?.[4] >= G.t - 2 && on(this.pillBox, 0)))) { this.seek(); return; }
     const S = this.S, cx = S.x * 16 + this.p.px - CX(), cy = S.y * 16 + this.p.py - CY(); this.goTo(Math.floor((x + cx) / 16), Math.floor((y + cy) / 16));
   }
-  drag(x, y) { if (this.busy || !this.plan || this.plan.act || this.plan.far) return; const S = this.S, X = Math.floor((x + S.x * 16 + this.p.px - CX()) / 16), Y = Math.floor((y + S.y * 16 + this.p.py - CY()) / 16); if (this.plan.raw !== X + "," + Y) this.goTo(X, Y, true); }
+  /** El dedo empezó a arrastrar: deja el camino automático y maneja la palanca. */
+  grab() { this.plan = null; }
   /** Ir solo hacia el objetivo de la historia. Se corta con cualquier botón, un combate o un personaje. */
   seek() { const o = objective(); if (!o) return; const t = objectiveTarget(o), r = route(this, t.goal); if (!r && puzzling(this.S.map)) { this.toast("Este acertijo lo resolvés vos"); return; } if (!r) { this.toast("No encuentro el camino desde acá"); return; } sfx("ok"); this.plan = { r, goal: t.goal, act: t.e || null, far: true, tries: 0 }; }
   /** Camina hasta la celda tocada; si ahí hay alguien o algo, interactúa al llegar. */
@@ -166,14 +167,24 @@ export class World {
     for (let i = 1; i <= n; i++) { const r = len - Math.round(i * len / n); p.px = -dx * r; p.py = -dy * r; p.f = o.slide ? 1 : i < n * 0.6 ? (p.alt ? 0 : 2) : 1; if (o.jump) p.h = Math.round(Math.sin(i / n * Math.PI) * 10); this.vida.k = i / n; await frame(); } p.px = p.py = p.h = 0; p.f = 1;
   }
   entered(quiet) { const S = this.S, m = this.m; if (m.k === "out") { S.visited[S.map] = 1; } if (this.lastName !== m.n) { this.lastName = m.n; if (m.k !== "in") this.banner = [m.n, G.t]; } music(m.mu); if (!quiet) { this.ents = {}; this.vida.rel = [0, 0]; this.vida.L = []; this.vida.map = null; this.pz = { t: [], f: [] }; } this.hint = null; }
+  /** Cuadros que tarda un paso: con la palanca depende de cuánto se la mueva. */
+  pace() { return this.S.surf || held.b || this.S.opts.run || this.plan?.far ? 8 : stick.on ? Math.round(22 - 14 * stick.m) : this.plan ? 11 : 16; }
+  /** Próximo paso hacia donde apunta la palanca. Combina pasos rectos y diagonales para seguir cualquier ángulo. */
+  aim() {
+    const S = this.S, L = 0.985; let { x, y } = stick; if (Math.abs(x) > L) { x = Math.sign(x); y = 0; } else if (Math.abs(y) > L) { y = Math.sign(y); x = 0; } if (puzzling(S.map)) { const a = Math.round(Math.atan2(y, x) / (Math.PI / 4)) * (Math.PI / 4); x = Math.cos(a); y = Math.sin(a); }
+    const o = this.way; if (!o || G.t - o.t > 4 || o.x * x + o.y * y < 0.94) this.way = { x, y, ex: 0, ey: 0, t: 0 }; const w = this.way; let best = null, bs = 9;
+    for (const [d, [dx, dy]] of Object.entries(DIR8)) { const l = Math.hypot(dx, dy); if ((dx * x + dy * y) / l < 0.6) continue; const ex = w.ex + x * l - dx, ey = w.ey + y * l - dy, s = Math.hypot(ex, ey); if (s < bs) { bs = s; best = { d, ex, ey }; } }
+    if (best.d.length === 1 && Math.min(Math.abs(x), Math.abs(y)) > 0.25) { const [dx, dy] = DIR[best.d]; if (!this.free(S.map, S.x + dx, S.y + dy, best.d)) best = { d: (y < 0 ? "u" : "d") + (x < 0 ? "l" : "r"), ex: 0, ey: 0 }; }
+    w.ex = best.ex; w.ey = best.ey; w.x = x; w.y = y; return best.d;
+  }
   /** Paso en diagonal. Si la esquina está ocupada, se desliza por el lado que esté libre. */
   async moveDiag(d) {
     const S = this.S, [v, h] = d; if (this.dir !== v && this.dir !== h) this.dir = h; const from = [S.map, S.x, S.y], ok = S.surf ? "w" : ".gcs", wild = this.vida.at(S.x + DIAG[d][0], S.y + DIAG[d][1]);
     if (!diagonal(this, from, d, (q) => ok.includes(this.cell(...q) || "#") && !this.at(...q))) { const can = (k) => next(this, from, k) && !this.at(...this.norm(S.map, S.x + DIR[k][0], S.y + DIR[k][1])) && (this.cell(...this.norm(S.map, S.x + DIR[k][0], S.y + DIR[k][1])) !== "w" || S.surf), k = [this.dir, this.dir === v ? h : v].find(can); return this.move(k || this.dir, true); }
-    if (wild) return this.meet(wild, true); const n = S.surf || held.b || S.opts.run || this.plan?.far ? 8 : this.plan ? 11 : 16; await this.stepTo(d, Math.round(n * 1.35)); return this.after(from);
+    if (wild) return this.meet(wild, true); await this.stepTo(d, Math.round(this.pace() * 1.35)); return this.after(from);
   }
   async move(d, sure) {
-    if (d.length === 2) return this.moveDiag(d); const S = this.S; if (this.dir !== d && sure) this.dir = d; else if (this.dir !== d) { this.dir = d; for (let i = 0; i < 4; i++) await frame(); if (!G.bot && !held[{ u: "up", d: "down", l: "left", r: "right" }[d]]) return; }
+    if (d.length === 2) return this.moveDiag(d); const S = this.S; if (this.dir !== d && sure) this.dir = d; else if (this.dir !== d) { this.dir = d; for (let i = 0; i < 4; i++) await frame(); if (!G.bot && !stick.on && !held[{ u: "up", d: "down", l: "left", r: "right" }[d]]) return; }
     const [dx, dy] = DIR[d], X = S.x + dx, Y = S.y + dy;
     const wild = this.vida.at(X, Y); if (wild) return this.meet(wild, true);
     const ball = this.at(S.map, X, Y); if (ball?.n.s === "*bocha" && rolls(this, S.map, X + dx, Y + dy, this.puzzle())) {
@@ -183,7 +194,7 @@ export class World {
     const q = this.norm(S.map, X, Y), c = this.cell(...q);
     if ("v<>".includes(c)) { const z = this.norm(S.map, X + dx, Y + dy); if (!z || !this.free(S.map, X + dx, Y + dy, d)) return void await wait(8); sfx("salto"); await this.stepTo(d, 26, { jump: true }); return this.after(); }
     if (S.surf && c !== "w") S.surf = 0; const from = [S.map, S.x, S.y];
-    await this.stepTo(d, S.surf ? 8 : held.b || S.opts.run || this.plan?.far ? 8 : this.plan ? 11 : 16);
+    await this.stepTo(d, this.pace());
     for (let k = drift(this.cell(S.map, S.x, S.y), [d, null]), i = 0; k && i < 200; k = drift(this.cell(S.map, S.x, S.y), k), i++) { const [a, b] = DIR[k[0]]; if (this.cell(S.map, S.x + a, S.y + b) === "w" || !this.free(S.map, S.x + a, S.y + b, k[0])) break; if (SPIN[this.cell(S.map, S.x, S.y)]) sfx("lanzar"); await this.stepTo(k[0], 5, { slide: true }); }
     return this.after(from);
   }
@@ -283,6 +294,7 @@ export class World {
       if (this.busy) { await frame(); continue; }
       const b = pressed(); if (b) this.plan = null; if (b === "start") { sfx("ok"); this.busy++; const r = await startMenu(); this.busy--; flush(); if (r?.act) await this.action(r.act); continue; }
       if (b === "a") { await this.interact(); continue; }
+      if (stick.on) { this.p.f = 1; const fresh = !this.way || G.t - this.way.t > 4; await this.move(this.aim(), !fresh || stick.m > 0.5); this.way.t = G.t; continue; }
       const k = ["up", "down", "left", "right"].filter((x) => held[x]).sort((x, y) => held[y] - held[x])[0]; if (k) { const v = held.up > held.down ? "u" : held.down ? "d" : held.up ? "u" : "", h = held.left > held.right ? "l" : held.right ? "r" : held.left ? "l" : ""; this.p.f = 1; await this.move(v && h ? v + h : KEY[k]); continue; }
       if (this.plan) { await this.follow(); continue; }
       await frame();

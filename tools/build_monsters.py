@@ -99,9 +99,3 @@ for n, id in enumerate(ids):
     b = np.array(Image.fromarray(a.astype(np.uint8)).resize((max(1, round(t.width * z)), max(1, round(t.height * z))), Image.LANCZOS)).astype(float); b[..., :3] = np.minimum(255, b[..., :3] * 255 / np.maximum(b[..., 3:], 1)); t = ImageEnhance.Sharpness(Image.fromarray(b.astype(np.uint8))).enhance(1.4)
     mini.paste(t, (n % COLS * MINI + (MINI - t.width) // 2, n // COLS * MINI + MINI - t.height - 1))
 big.save(ROOT / "assets/monsters.png"); mini.save(ROOT / "assets/minis.png"); print(len(ids), "criaturas", big.size)
-
-# ---------- Personajes ilustrados (8 celdas de 136): combates, retratos de los diálogos y mapa ----------
-sheet = Image.open(ROOT / "tools/arte/gente.webp").convert("RGBA"); people = Image.new("RGBA", (8 * 136, 136))
-for k in range(8):  # Lina, Tilo, Ámbar, Nilo, Vera, Inés, Elio, Rosa
-    x, y = k % 4 * 136, (1 + k // 4) * 136; a = np.array(sheet.crop((x, y, x + 136, y + 136))); a[..., 3] = np.where(a[..., 3] < 90, 0, a[..., 3]); im = Image.fromarray(a); im = im.crop(im.getbbox()); people.paste(im, (k * 136 + (136 - im.width) // 2, 136 - im.height - 1))
-people.save(ROOT / "assets/gente.png")

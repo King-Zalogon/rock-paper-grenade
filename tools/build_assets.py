@@ -29,7 +29,7 @@ CHARS = {  # clave: (sprite del mapa, retrato de combate)
     "chico": ("adventurer", "adventurer"), "chica": ("heroine", "heroine"), "rival": ("rogue", "rogue"), "profe": ("professor", "professor"),
     "cientifico": ("scientist", "scientist"), "cientifica": ("scientist_fiery", "scientist_alt3_fiery"), "enfermera": ("nurse", "nurse"),
     "vendedor": ("shopassistant", "shopassistant"), "jefe": ("spyderboss", "spyder_boss"), "umbra": ("spyderrookie", "spyder_rookie"),
-    "admin": ("goth_green", "goth_green"), "nene": ("childactor", "childactor"), "nena": ("catgirl", "catgirl"), "florista": ("florist", "florist"),
+    "admin": ("spyderboss_blonde", "spyder_boss_blonde"), "nene": ("childactor", "childactor"), "nena": ("catgirl", "catgirl"), "florista": ("florist", "florist"),
     "pescador": ("fisher", "fisher"), "minero": ("miner", "miner"), "capataz": ("overseer", "overseer"), "monje": ("monk", "monk"),
     "ninja": ("ninja", "ninja"), "nadador": ("swimmer", "swimmer"), "playero": ("beachcomber", "beachcomber"), "caballero": ("knight", "knight"),
     "mago": ("magician", "magician"), "bruja": ("witch", "witch"), "helada": ("goth", "goth"), "bombero": ("firefighter", "firefighter"),
@@ -39,13 +39,26 @@ CHARS = {  # clave: (sprite del mapa, retrato de combate)
     "moza": ("barmaid", "barmaid"), "capitan": ("riverboatcaptain", "riverboatcaptain"), "guerrero": ("warrior", "warrior"),
     "discipulo": ("disciple", "disciple"), "paladin": ("knightlord", "knightlord"), "canchero": ("cooldude", "cooldude"),
     "empresario": ("ceo", "ceo"), "fantasma": ("ghost", None), "robot": ("robot", None),
+    "lina": ("enbyasian", "enbyasian"), "tilo": ("maniac_green", "maniac"), "ambar": ("miner_red", "miner_red"), "nilo": ("scientist_black", "scientist_black"),
+    "ines": ("heroine_brown", "heroine_brown"), "elio": ("adventurer", "adventurer"),
 }
+# Cambios de color exactos para que un mismo dibujo sirva para otro personaje: (mapa, retrato)
+TINTS = {"elio": ({"7098e0": "f8f8f8", "6080c8": "b8c4dc", "f88060": "3c5ca8", "6048c8": "d8dcec"},
+                  {"5186b7": "e4e8f2", "2e7896": "a4b0c8", "7aa6dc": "ffffff", "e7785f": "3c5ca8", "c35136": "2c407c", "882710": "1c2850"})}
+
+
+def tint(im, table):
+    a = np.array(im); src = a[..., :3].copy()
+    for k, v in table.items(): a[(src == tuple(bytes.fromhex(k))).all(-1), :3] = tuple(bytes.fromhex(v))
+    return Image.fromarray(a)
+
+
 names = list(CHARS)
 over = Image.new("RGBA", (16 * 48, (len(names) + 15) // 16 * 128))
 front = Image.new("RGBA", (16 * 64, (len(names) + 15) // 16 * 64))
 for i, (k, (o, f)) in enumerate(CHARS.items()):
-    over.paste(rgba(TUX / f"sprites/{o}.png"), (i % 16 * 48, i // 16 * 128))
-    if f: front.paste(rgba(TUX / f"gfx/sprites/player/{f}.png").crop((64, 0, 128, 64)), (i % 16 * 64, i // 16 * 64))
+    tm, tf = TINTS.get(k, ({}, {})); over.paste(tint(rgba(TUX / f"sprites/{o}.png"), tm), (i % 16 * 48, i // 16 * 128))
+    if f: front.paste(tint(rgba(TUX / f"gfx/sprites/player/{f}.png").crop((64, 0, 128, 64)), tf), (i % 16 * 64, i // 16 * 64))
 save(over, "chars.png", 0); save(front, "trainers.png", 0)
 META["chars"] = names
 backs = Image.new("RGBA", (128, 128))

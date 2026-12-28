@@ -51,6 +51,8 @@ export const push = (l) => { G.layers.push(l); return l; };
 export const drop = (l) => { const i = G.layers.indexOf(l); if (i >= 0) G.layers.splice(i, 1); };
 
 // ---------- Botones ----------
+/** Palanca: hacia dónde apunta (x, y) y con cuánta fuerza (m, de 0 a 1). */
+export const stick = { on: false, x: 0, y: 0, m: 0 };
 export const held = {}; const queue = []; const rep = {};
 const KEYS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", w: "up", s: "down", a: "left", d: "right", z: "a", x: "b", Enter: "start", " ": "a", Escape: "b", Backspace: "b", Shift: "b", k: "a", j: "b", m: "start" };
 export function down(b) { if (!held[b]) { held[b] = G.t || 1; queue.push(b); if (queue.length > 6) queue.shift(); } G.onInput?.(); }
@@ -78,31 +80,33 @@ export function bindInput(root) {
     const b = el.dataset.b; const on = (e) => { e.preventDefault(); el.setPointerCapture?.(e.pointerId); el.classList.add("on"); down(b); }, off = () => { el.classList.remove("on"); up(b); };
     el.addEventListener("pointerdown", on); for (const n of ["pointerup", "pointercancel", "lostpointercapture"]) el.addEventListener(n, off);
   }
-  // Palanca: ocho direcciones para caminar. En los menús cuenta solo la principal.
-  const pad = root.querySelector("#pad"), knob = pad.querySelector("b"); let main = null, side = null; const DIR = ["right", "down", "left", "up"];
-  const move = (e) => {
-    const r = pad.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2, far = Math.hypot(x, y), R = r.width * 0.3; let d = null, s = null;
-    if (far > r.width * 0.09) { const a = Math.atan2(y, x) / (Math.PI / 4), k = (Math.round(a) + 8) % 8, q = (Math.round(a / 2) + 4) % 4; d = DIR[q]; if (k & 1) { const u = DIR[(k - 1) / 2], v = DIR[(k + 1) / 2 % 4]; s = u === d ? v : u; } }
-    knob.style.transform = `translate(${x * Math.min(1, R / far) || 0}px, ${y * Math.min(1, R / far) || 0}px)`; pad.classList.add("on");
-    if (d === main && s === side) return; for (const o of [main, side]) if (o && o !== d && o !== s) up(o); if (d && !held[d]) down(d); if (s && !held[s]) held[s] = G.t || 1; main = d; side = s;
+  // Palanca omnidireccional, como la de Cala Lumbre: el mapa usa el ángulo y la fuerza; los menús, solo la dirección principal.
+  const pad = root.querySelector("#pad"), knob = pad.querySelector("b"), halo = root.querySelector("#halo"), thumb = halo.firstElementChild, DIR = ["right", "down", "left", "up"]; let grip = null, main = null;
+  const steer = (e) => {
+    if (grip?.id !== e.pointerId) return; let x = e.clientX - grip.x, y = e.clientY - grip.y, far = Math.hypot(x, y); const R = grip.R;
+    if (grip.map) { if (!grip.on && far < 10) return; if (far > R) { const k = 1 - R / far; grip.x += x * k; grip.y += y * k; x -= x * k; y -= y * k; far = R; } if (!grip.on) { grip.on = true; grip.l.grab(); halo.style.display = "block"; } const r = halo.parentElement.getBoundingClientRect(); halo.style.left = grip.x - r.left + "px"; halo.style.top = grip.y - r.top + "px"; }
+    const dead = R * 0.12, m = far <= dead ? 0 : Math.min(1, (far - dead) / (R - dead)); Object.assign(stick, { on: m > 0, x: x / (far || 1), y: y / (far || 1), m }); const k = Math.min(1, R / (far || 1)); (grip.map ? thumb : knob).style.transform = `translate(${x * k}px, ${y * k}px)`;
+    if (!grip.map) { const d = m > 0 ? DIR[(Math.round(Math.atan2(y, x) / (Math.PI / 2)) + 4) % 4] : null; if (d !== main) { if (main) up(main); if (d) down(d); main = d; } }
   };
-  const end = () => { for (const o of [main, side]) if (o) up(o); main = side = null; knob.style.transform = ""; pad.classList.remove("on"); };
-  pad.addEventListener("pointerdown", (e) => { e.preventDefault(); pad.setPointerCapture(e.pointerId); move(e); }); pad.addEventListener("pointermove", (e) => { if (e.buttons || e.pointerType === "touch") move(e); });
-  for (const n of ["pointerup", "pointercancel", "lostpointercapture"]) pad.addEventListener(n, end);
+  const letGo = (e) => { if (e && grip?.id !== e.pointerId) return; if (main) up(main); main = grip = null; stick.on = false; stick.m = 0; knob.style.transform = thumb.style.transform = ""; pad.classList.remove("on"); halo.style.display = "none"; };
+  pad.addEventListener("pointerdown", (e) => { e.preventDefault(); if (grip) return; const r = pad.getBoundingClientRect(); pad.setPointerCapture(e.pointerId); pad.classList.add("on"); G.onInput?.(); grip = { id: e.pointerId, x: r.left + r.width / 2, y: r.top + r.height / 2, R: r.width * 0.32 }; steer(e); }); pad.addEventListener("pointermove", steer);
+  for (const n of ["pointerup", "pointercancel", "lostpointercapture"]) pad.addEventListener(n, letGo); addEventListener("blur", () => letGo()); document.addEventListener("visibilitychange", () => { if (document.hidden) letGo(); });
   // Toques en la pantalla: los atiende la capa de más arriba (`tap(x, y)`); si no sabe qué hacer, valen por A.
-  const cv = root.querySelector("#screen"), at = (e) => { const r = cv.getBoundingClientRect(); const l = top(), [x, y] = l ? origin(l) : [0, 0]; return [(e.clientX - r.left) / r.width * V.w - x, (e.clientY - r.top) / r.height * V.h - y]; }, top = () => G.layers.findLast((l) => !l.hidden); let drag = null, hold = false;
-  cv.addEventListener("pointerdown", (e) => { e.preventDefault(); cv.setPointerCapture?.(e.pointerId); G.onInput?.(); const l = top(); if (l?.tap && l.tap(...at(e)) !== false) { drag = l.drag ? l : null; return; } hold = true; down("a"); });
-  cv.addEventListener("pointermove", (e) => { if (drag && drag === top()) drag.drag(...at(e)); });
-  for (const n of ["pointerup", "pointercancel"]) cv.addEventListener(n, () => { drag = null; if (hold) setTimeout(() => up("a"), 40); hold = false; });
+  const cv = root.querySelector("#screen"), at = (e) => { const r = cv.getBoundingClientRect(); const l = top(), [x, y] = l ? origin(l) : [0, 0]; return [(e.clientX - r.left) / r.width * V.w - x, (e.clientY - r.top) / r.height * V.h - y]; }, top = () => G.layers.findLast((l) => !l.hidden); let hold = false;
+  // En el mapa, tocar camina hasta ahí y arrastrar hace aparecer una palanca bajo el dedo.
+  cv.addEventListener("pointerdown", (e) => { e.preventDefault(); cv.setPointerCapture?.(e.pointerId); G.onInput?.(); const l = top(); if (l?.grab) { if (!grip) grip = { id: e.pointerId, map: true, l, x: e.clientX, y: e.clientY, R: 40, tap: at(e) }; return; } if (l?.tap && l.tap(...at(e)) !== false) return; hold = true; down("a"); });
+  cv.addEventListener("pointermove", steer);
+  for (const n of ["pointerup", "pointercancel", "lostpointercapture"]) cv.addEventListener(n, (e) => { if (grip?.id === e.pointerId) { const g = grip; letGo(e); if (!g.on && n === "pointerup" && top() === g.l) g.l.tap(...g.tap); } if (hold) setTimeout(() => up("a"), 40); hold = false; });
   root.addEventListener("contextmenu", (e) => e.preventDefault());
 }
 
 // ---------- Carga ----------
 export async function load(progress = () => {}) {
-  const J = ["rigs", "species", "moves", "tms", "maps", "meta"], P = ["tiles", "fx", "chars", "monsters", "minis", "gente", "trainers", "backs", "fondos", "islas", "anims", "items", "objetos", "font"]; let n = 0; const total = J.length + P.length, ok = (v) => { progress(++n / total); return v; };
+  const J = ["rigs", "species", "moves", "tms", "maps", "meta"], P = ["tiles", "fx", "chars", "monsters", "minis", "trainers", "backs", "fondos", "islas", "anims", "items", "objetos", "font"]; let n = 0; const total = J.length + P.length, ok = (r) => { progress(++n / total); return r; };
+  const v = document.documentElement.dataset.v ? "?v=" + document.documentElement.dataset.v : ""; // ver tools/version.py
   const [js] = await Promise.all([
-    Promise.all(J.map(async (f) => { const r = await fetch(`data/${f}.json`); if (!r.ok) throw new Error(`data/${f}.json: ${r.status}`); return ok(await r.json()); })),
-    Promise.all(P.map((f) => new Promise((res, rej) => { const i = new Image(); i.onload = () => { IMG[f] = i; ok(); res(); }; i.onerror = () => rej(new Error(`assets/${f}.png`)); i.src = `assets/${f}.png`; }))),
+    Promise.all(J.map(async (f) => { const r = await fetch(`data/${f}.json${v}`); if (!r.ok) throw new Error(`data/${f}.json: ${r.status}`); return ok(await r.json()); })),
+    Promise.all(P.map((f) => new Promise((res, rej) => { const i = new Image(); i.onload = () => { IMG[f] = i; ok(); res(); }; i.onerror = () => rej(new Error(`assets/${f}.png`)); i.src = `assets/${f}.png${v}`; }))),
   ]);
   setData(Object.fromEntries(J.map((k, i) => [k, js[i]])));
 }

@@ -76,20 +76,17 @@ export function mini(id, sh, x, y, w = 28, flip = false) {
   ctx.save(); ctx.imageSmoothingEnabled = true; ctx.translate(x + w / 2, y); if (flip) ctx.scale(-1, 1); ctx.drawImage(im, sx, sy, 56, 56, -w / 2, 0, w, w); ctx.restore();
 }
 export function icon(m, x, y, still) { mini(m.s || m, m.sh, x, y - (!still && G.t % 32 > 15 ? 1 : 0), 24); }
-/** Personajes ilustrados: tienen un solo dibujo, de frente. */
-const GENTE = ["lina", "tilo", "ambar", "nilo", "vera", "ines", "elio", "rosa"], ALIAS = { admin: "vera", enfermera: "rosa" };
-const person = (k) => GENTE.indexOf(ALIAS[k] || k);
-function drawPerson(i, x, y, w, flip, alpha = 1) { ctx.save(); ctx.globalAlpha = alpha; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.translate(x + w / 2, y); if (flip) ctx.scale(-1, 1); ctx.drawImage(IMG.gente, i * 136, 0, 136, 136, -w / 2, 0, w, w); ctx.restore(); }
-export function char(k, x, y, d = 0, f = 1, o = {}) {
-  const q = person(k); if (q >= 0) return drawPerson(q, x - 8, y - (f === 1 ? 0 : 1), 32, d === 2);
-  const i = Math.max(0, D.meta.chars.indexOf(k)); ctx.drawImage(IMG.chars, i % 16 * 48 + f * 16, Math.floor(i / 16) * 128 + d * 32, 16, o.h ?? 32, Math.round(x), Math.round(y), 16, o.h ?? 32); }
-export function trainer(k, x, y, o = {}) { const q = person(k); if (q >= 0) return drawPerson(q, x - 3, y - 6, 70, false, o.alpha); const i = Math.max(0, D.meta.chars.indexOf(k)); ctx.globalAlpha = o.alpha ?? 1; ctx.drawImage(IMG.trainers, i % 16 * 64, Math.floor(i / 16) * 64, 64, 64, Math.round(x), Math.round(y), 64, 64); ctx.globalAlpha = 1; }
+/** Personaje en el mapa (16x32): d es hacia dónde mira y f el cuadro del paso. */
+const ALIAS = { vera: "admin", rosa: "enfermera" }, who = (k) => Math.max(0, D.meta.chars.indexOf(ALIAS[k] || k));
+export function char(k, x, y, d = 0, f = 1, o = {}) { const i = who(k); ctx.drawImage(IMG.chars, i % 16 * 48 + f * 16, Math.floor(i / 16) * 128 + d * 32, 16, o.h ?? 32, Math.round(x), Math.round(y), 16, o.h ?? 32); }
+/** Personaje de cuerpo entero (64x64), para los combates y los diálogos. */
+export function trainer(k, x, y, o = {}) { const i = who(k); ctx.globalAlpha = o.alpha ?? 1; ctx.drawImage(IMG.trainers, i % 16 * 64, Math.floor(i / 16) * 64, 64, 64, Math.round(x), Math.round(y), 64, 64); ctx.globalAlpha = 1; }
 export function item(id, x, y, z = 24) { const i = D.meta.items.indexOf(id.startsWith("tm:") ? "disco" : ITEMS[id] ? id : "capsula"); ctx.drawImage(IMG.items, i % 16 * 24, Math.floor(i / 16) * 24, 24, 24, x, y, z, z); }
 
 /** Retratos: quién habla según el nombre con que empieza la frase. */
 const CARA = { Vera: "vera", "Inés": "ines", Tilo: "tilo", Nilo: "nilo", "Ámbar": "ambar", Elio: "elio", Lina: "lina", Rosa: "rosa", "Profesora Ceibo": "profe", Nox: "jefe", Recluta: "umbra", Beto: "umbra", "Mamá": "mama", Roco: "capataz", Marino: "capitan", Voltio: "cientifico", Flora: "florista", Elvira: "bruja", Acerina: "caballero", Nieves: "helada", Astor: "mago", "Titán": "guerrero", "Ponzoña": "ninja", "Céfiro": "dragonero", "Ígnea": "ignea", Alma: "nena", Mili: "nena", "Doña Chola": "abuela", Tito: "nene", Coqui: "modelo", Luz: "nena", Benja: "nene", "Hécuba": "bruja", Pipo: "nene", Guada: "nena", "Rómulo": "coleccionista" };
 export const face = (n) => n === G.S?.rival ? "rival" : CARA[n];
-export function portrait(k, y) { const q = person(k); if (q >= 0) drawPerson(q, W - 88, y - 76, 80, true); else trainer(k, W - 76, y - 62); }
+export function portrait(k, y) { trainer(k, W - 76, y - 62); }
 
 /** Tarjeta de una criatura del equipo. */
 export function partyRow(m, x, y, w, sel, note) {
