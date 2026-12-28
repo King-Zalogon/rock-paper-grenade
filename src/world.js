@@ -18,7 +18,8 @@ import { objective, objectiveTarget } from "./guia.js";
 const m0 = { pasto: ["#a8f060", "#58c040"], bosque: ["#80c850", "#388838"], nieve: ["#ffffff", "#c0e0f0"], tierra: ["#e8c878", "#a88848"], menta: ["#b0f8d8", "#48b890"], claro: ["#d0f878", "#78c040"], gris: ["#d0d0d8", "#888898"] };
 export { DIR }; const IDX = "dlru", OPP = { d: "u", u: "d", l: "r", r: "l" }, SIDE = { u: "n", d: "s", l: "w", r: "e" }, KEY = { up: "u", down: "d", left: "l", right: "r" };
 const FXG = { pasto: 3, arena: 3, tierra: 3, bosque: 4, gris: 4, menta: 4, claro: 5, nieve: 6 }, MX = 13, MY = 12;
-const CX = () => V.w / 2 - 8, CY = () => V.h / 2 - 8; // dónde queda quien juega en la pantalla
+const OFF = [0, 0], CX = () => V.w / 2 - 8 + OFF[0], CY = () => V.h / 2 - 8 + OFF[1]; // dónde queda quien juega en la pantalla: en el centro, salvo adentro, donde la cámara no se sale de la sala
+const hold = (pos, size, view) => { const c = pos - view / 2 + 8, max = size - view + 8; return Math.round(c - (max < -8 ? (size - view) / 2 : Math.max(-8, Math.min(max, c)))); };
 export class Lost extends Error {}
 
 export class World {
@@ -58,7 +59,7 @@ export class World {
   }
   near() { const m = this.m, L = [[this.S.map, 0, 0]]; for (const [s, [t, o]] of Object.entries(m.co || {})) { const b = D.maps[t]; L.push([t, s === "n" || s === "s" ? o : s === "w" ? -b.w : m.w, s === "w" || s === "e" ? o : s === "n" ? -b.h : m.h]); } return L; }
   draw() {
-    if (!this.S) return; const S = this.S, p = this.p, m = this.m; let cx = S.x * 16 + p.px - CX(), cy = S.y * 16 + p.py - CY(); if (this.cam) { cx += this.cam[0]; cy += this.cam[1]; } cx = Math.round(cx); cy = Math.round(cy);
+    if (!this.S) return; const S = this.S, p = this.p, m = this.m, room = m.k === "in"; OFF[0] = room ? hold(S.x * 16 + p.px, m.w * 16, V.w) : 0; OFF[1] = room ? hold(S.y * 16 + p.py, m.h * 16, V.h) : 0; let cx = S.x * 16 + p.px - CX(), cy = S.y * 16 + p.py - CY(); if (this.cam) { cx += this.cam[0]; cy += this.cam[1]; } cx = Math.round(cx); cy = Math.round(cy);
     const wf = [0, 1, 2, 1][Math.floor(G.t / 16) % 4], ox = ((cx % 16) + 16) % 16, oy = ((cy % 16) + 16) % 16; for (let y = -oy; y < V.h; y += 16) for (let x = -ox; x < V.w; x += 16) ctx.drawImage(IMG.fx, wf * 16, 0, 16, 16, x, y, 16, 16);
     const L = this.near(), blit = (k) => { for (const [i, [id, x, y]] of L.entries()) { const im = this.image(id)[k], b = D.maps[id]; if (!i) { ctx.drawImage(im, cx + MX * 16, cy + MY * 16, V.w, V.h, 0, 0, V.w, V.h); continue; } const X = x * 16 - cx, Y = y * 16 - cy; if (X > V.w || Y > V.h || X + b.w * 16 < 0 || Y + b.h * 16 < 0) continue; if (k === 0) { ctx.save(); ctx.beginPath(); ctx.rect(X, Y, b.w * 16, b.h * 16); ctx.clip(); for (let yy = -oy; yy < V.h; yy += 16) for (let xx = -ox; xx < V.w; xx += 16) ctx.drawImage(IMG.fx, wf * 16, 0, 16, 16, xx, yy, 16, 16); ctx.restore(); } ctx.drawImage(im, MX * 16, MY * 16, b.w * 16, b.h * 16, X, Y, b.w * 16, b.h * 16); } };
     blit(0); this.pieces(cx, cy); this.glints(L, cx, cy); const Q = [];
@@ -124,7 +125,7 @@ export class World {
   }
   /** Cintas, botones, placas y flores de los acertijos. */
   pieces(cx, cy) {
-    const m = this.m, id = this.S.map; if (!m.bt && !m.sl) return; const st = this.puzzle(); for (let y = Math.max(0, Math.floor(cy / 16)); y < Math.min(m.h, (cy + V.h) / 16); y++) for (let x = Math.max(0, Math.floor(cx / 16)); x < Math.min(m.w, (cx + V.w) / 16); x++) { const c = this.cell(id, x, y); if (/[1-8s]/.test(c)) tile(c, x * 16 - cx, y * 16 - cy, m.sl); }
+    const m = this.m, id = this.S.map; if ((m.piezas ??= !!m.bt || /[1-8]/.test(m.b)) === false) return; const st = this.puzzle(); for (let y = Math.max(0, Math.floor(cy / 16)); y < Math.min(m.h, (cy + V.h) / 16); y++) for (let x = Math.max(0, Math.floor(cx / 16)); x < Math.min(m.w, (cx + V.w) / 16); x++) { const c = this.cell(id, x, y); if (/[1-8s]/.test(c)) tile(c, x * 16 - cx, y * 16 - cy, m.sl); }
     for (const [x, y, k, c] of m.bt || []) tile(k, x * 16 - cx, y * 16 - cy, c, k === "f" ? st.f.includes(`${x},${y}`) : k === "p" ? st.b.includes(`${x},${y}`) : st.t.includes(c));
   }
   /** Destellos del agua. */
@@ -273,6 +274,7 @@ export class World {
   }
   /** Bucle principal de juego. */
   async run() {
+    { const S = this.S, c = this.cell(S.map, S.x, S.y), a = this.m.sp?.in; if (a && (c === null || /[#1-8]/.test(c) || this.at(S.map, S.x, S.y))) { S.x = a[0]; S.y = a[1]; } } // el mapa pudo cambiar desde que se guardó la partida
     push(this); this.entered(); await this.fadeTo(0); if (this.onStart) { const f = this.onStart; this.onStart = null; await this.script(f); }
     for (;;) {
       if (this.pend && !this.busy) { await this.meet(this.pend, false); continue; }
