@@ -38,7 +38,7 @@ button:focus-visible { outline: 3px solid #ffd838; outline-offset: 2px; }
   .marco { grid-area: 1 / 1 / 2 / 3; width: 100%; height: 100%; max-width: 225dvh; justify-self: center; }
   .palanca, .ab, .start { position: relative; opacity: .72; } .palanca.on, .ab:active { opacity: .9; }
   .palanca { grid-area: 1 / 1; align-self: end; justify-self: start; --t: min(17vw, 38dvh, 160px); margin: 0 0 16px max(12px, env(safe-area-inset-left)); }
-  .ab { grid-area: 1 / 2; align-self: end; justify-self: end; gap: 6px; --b: min(8.4vw, 19dvh, 76px); margin: 0 max(10px, env(safe-area-inset-right)) 44px 0; } .start { display: none; }
+  .ab { grid-area: 1 / 2; align-self: end; justify-self: end; gap: 2px; --b: min(7.2vw, 17dvh, 70px); margin: 0 max(6px, env(safe-area-inset-right)) 40px 0; } .start { display: none; }
 }
 /* Computadora: sin controles táctiles */
 @media (hover: hover) and (pointer: fine) and (min-height: 480px) {

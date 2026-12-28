@@ -55,6 +55,7 @@ export class World {
     if (this.cache.has(id)) { const v = this.cache.get(id); this.cache.delete(id); this.cache.set(id, v); return v; }
     const m = D.maps[id], w = m.w + MX * 2, h = m.h + MY * 2, [a, g] = canvas(w * 16, h * 16), [b, o] = canvas(w * 16, h * 16), T = (c, t, x, y) => t && c.drawImage(IMG.tiles, t % 64 * 16, (t >> 6) * 16, 16, 16, x * 16, y * 16, 16, 16), e = (v, n) => v < 0 ? ((v % 2) + 2) % 2 : v >= n ? n - 2 + ((v - n) % 2) : v;
     for (let y = -MY; y < m.h + MY; y++) for (let x = -MX; x < m.w + MX; x++) { const out = x < 0 || y < 0 || x >= m.w || y >= m.h; if (out && m.k === "in") { g.fillStyle = "#000"; g.fillRect((x + MX) * 16, (y + MY) * 16, 16, 16); continue; } const i = e(y, m.h) * m.w + e(x, m.w); T(g, m.g[i], x + MX, y + MY); T(o, m.o[i], x + MX, y + MY); }
+    if (m.bl) { g.fillStyle = "#10204038"; for (const [x, y, w, h] of m.bl) { const X = (x + w + MX) * 16, Y = (y + MY) * 16, B = Y + h * 16; g.beginPath(); g.moveTo(X, Y + 22); g.lineTo(X + 11, Y + 33); g.lineTo(X + 11, B + 5); g.lineTo((x + MX) * 16 + 6, B + 5); g.lineTo((x + MX) * 16, B); g.lineTo(X, B); g.fill(); } } // sombra de los edificios
     if (this.cache.size > 9) this.cache.delete(this.cache.keys().next().value); this.cache.set(id, [a, b]); return [a, b];
   }
   near() { const m = this.m, L = [[this.S.map, 0, 0]]; for (const [s, [t, o]] of Object.entries(m.co || {})) { const b = D.maps[t]; L.push([t, s === "n" || s === "s" ? o : s === "w" ? -b.w : m.w, s === "w" || s === "e" ? o : s === "n" ? -b.h : m.h]); } return L; }
@@ -87,8 +88,8 @@ export class World {
     if (this.busy || G.bot) return; ctx.globalAlpha = 0.85; round(W - 24, 4, 20, 17, "#283848"); ctx.globalAlpha = 1; for (let i = 0; i < 3; i++) rect(W - 19, 8 + i * 4, 10, 1.5, "#fff");
     const o = this.S.opts.guia !== 0 && !this.plan?.far && objective(); this.pill = 0; if (!o) return;
     // El cartel se abre al cambiar de objetivo o de lugar; después queda solo el botón "Ir"
-    const k = o.f + this.S.map; if (this.told !== k && this.idle > 50) { this.told = k; this.openT = G.t; } const t = G.t - (this.openT ?? -999), a = Math.min(1, t / 14, (330 - t) / 14); round(W - 35, H - 21, 31, 17, "#283848"); round(W - 34, H - 20, 29, 15, "#f0a030"); white("Ir ▶", W - 19, H - 18, 1); this.pill = 1;
-    if (a <= 0) return; const L = wrap(o.t, Math.min(250, W - 60)), h = 8 + L.length * 12, w = Math.max(...L.map(textW)) + 16; ctx.globalAlpha = a * 0.9; round(4, H - h - 4, w, h, "#283848"); round(5, H - h - 3, w - 2, h - 2, "#3a5478"); ctx.globalAlpha = a; L.forEach((s, i) => white(s, 12, H - h + i * 12)); ctx.globalAlpha = 1; this.pill = w;
+    const k = o.f + this.S.map; if (this.told !== k && this.idle > 50) { this.told = k; this.openT = G.t; } const t = G.t - (this.openT ?? -999), a = Math.min(1, t / 14, (330 - t) / 14); const wide = W > H * 1.3, X = wide ? W - 59 : W - 35, Y = wide ? 4 : H - 21; this.pillAt = [X, Y]; round(X, Y, 31, 17, "#283848"); round(X + 1, Y + 1, 29, 15, "#f0a030"); white("Ir ▶", X + 16, Y + 3, 1); this.pill = 1; // acostado va arriba, porque abajo están los controles
+    if (a <= 0) return; const L = wrap(o.t, Math.min(250, W - 60)), h = 8 + L.length * 12, w = Math.max(...L.map(textW)) + 16; const x = wide ? Math.round((W - w) / 2) : 4, y = wide ? 26 : H - h - 4; ctx.globalAlpha = a * 0.9; round(x, y, w, h, "#283848"); round(x + 1, y + 1, w - 2, h - 2, "#3a5478"); ctx.globalAlpha = a; L.forEach((s, i) => white(s, x + 8, y + 4 + i * 12)); ctx.globalAlpha = 1; this.pillBox = [x, y, w, h, G.t];
   }
   toast(s) { this.note = [s, G.t]; sfx("sube"); }
   /** Puntos que marcan el camino: el que se está siguiendo o los primeros pasos hacia el objetivo. */
@@ -97,7 +98,7 @@ export class World {
     if (this.S.opts.guia === 0 || this.idle < 70 || !this.hint) return; let c = [this.S.map, this.S.x, this.S.y]; const n = Math.floor(G.t / 7) % 9; for (const [i, d] of this.hint.slice(0, 7).entries()) { c = next(this, c, d); if (!c || c[0] !== this.S.map) return; ctx.globalAlpha = i === n ? 0.95 : 0.4; ctx.fillStyle = "#fff4a0"; ctx.beginPath(); ctx.arc(c[1] * 16 - cx + 8, c[2] * 16 - cy + 9, i === n ? 2.6 : 1.8, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
   }
   tap(x, y) {
-    if (this.busy) return; if (x > V.w - 30 && y < 26) return void press("start"); if (this.pill && y > V.h - 27 && (x > V.w - 42 || x < this.pill)) { this.seek(); return; }
+    if (this.busy) return; if (x > V.w - 30 && y < 26) return void press("start"); const on = (b, m) => b && x > b[0] - m && y > b[1] - m && x < b[0] + b[2] + m && y < b[1] + b[3] + m; if (this.pill && (on([...this.pillAt, 31, 17], 6) || (this.pillBox?.[4] >= G.t - 2 && on(this.pillBox, 0)))) { this.seek(); return; }
     const S = this.S, cx = S.x * 16 + this.p.px - CX(), cy = S.y * 16 + this.p.py - CY(); this.goTo(Math.floor((x + cx) / 16), Math.floor((y + cy) / 16));
   }
   drag(x, y) { if (this.busy || !this.plan || this.plan.act || this.plan.far) return; const S = this.S, X = Math.floor((x + S.x * 16 + this.p.px - CX()) / 16), Y = Math.floor((y + S.y * 16 + this.p.py - CY()) / 16); if (this.plan.raw !== X + "," + Y) this.goTo(X, Y, true); }
@@ -136,7 +137,7 @@ export class World {
   }
   /** Luz de la hora, puertas encendidas de noche, cuevas a oscuras y lo que flota en el aire. */
   lights(m, L, cx, cy) {
-    if (m.k === "cave") return darkness(m.base === "nieve" ? "#98a8cc" : "#686884", [[CX() + 8 - (this.cam?.[0] || 0), CY() + 4 - (this.cam?.[1] || 0), 100 + Math.sin(G.t * 0.07) * 2, "#a89c88"]]);
+    if (m.k === "cave") return darkness(m.base === "nieve" ? "#98a8cc" : "#686884", [[CX() + 8 - (this.cam?.[0] || 0), CY() + 4 - (this.cam?.[1] || 0), 100 + Math.sin(G.t * 0.07) * 2, "#a89c88"], ...(m.li || []).map(([x, y, k]) => [x * 16 + 8 - cx, y * 16 + 6 - cy, 34 + Math.sin(G.t * 0.04 + x * 2) * 4, ["#805890", "#408898", "#588850"][k]]).filter(([x, y]) => x > -40 && y > -40 && x < V.w + 40 && y < V.h + 40)]);
     if (m.k !== "out") return; const h = phase(); if (!m.nieva) { if (h) clouds(cx, cy); if (!m.tint) air(m.base, cx, cy); } if (h === 2) return; if (h !== 0) return darkness(h === 1 ? "#fae0e4" : "#ffd6b0", []);
     const S = []; for (const [id, x, y] of L) for (const w of D.maps[id].wp || []) if (D.maps[w[2]]?.k === "in") { const X = (x + w[0]) * 16 - cx + 8, Y = (y + w[1]) * 16 - cy; S.push([X, Y + 4, 44, "#a88848"], [X, Y - 12, 26, "#604c20"]); }
     darkness("#7484c8", [...S, [CX() + 8, CY() + 4, 48, "#383430"]]); if (!m.nieva) fireflies(cx, cy);

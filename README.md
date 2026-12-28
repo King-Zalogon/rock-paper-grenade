@@ -8,17 +8,18 @@ Un RPG completo de atrapar y entrenar criaturas, al estilo de los juegos de Game
 - Encuentros al azar en el pasto alto y criaturas visibles en el mapa, que tienen un 5 % más en todas sus características
 - Una compañera que te sigue, 13 encargos y un Diario que recuerda qué hacer
 - 80 mapas: 9 pueblos, 10 rutas, cuevas, torres y guaridas
-- 8 gimnasios, un rival, el equipo Umbra, el Alto Mando y la Liga
+- 8 gimnasios, cada uno con su acertijo: piedras para empujar, corrientes, barreras de colores, flores, teletransportes, flechas y hielo
+- Un rival, el equipo Umbra, el Alto Mando y la Liga
 - Después de la Liga: revanchas, criaturas legendarias y la FreeDex por completar
 
 ## Controles
 
 | | Celular | Teclado |
 |---|---|---|
-| Caminar | Tocar el lugar, o la cruceta | Flechas o WASD |
+| Caminar en ocho direcciones | Tocar el lugar, o la palanca | Flechas o WASD, dos a la vez para ir en diagonal |
 | Hablar, aceptar | Tocar, o A | Z o Espacio |
 | Cancelar, correr | B | X o Escape |
-| Menú | START | Enter |
+| Menú | MENÚ | Enter |
 
 El botón «Ir» del objetivo te lleva caminando hasta el próximo paso de la historia. La guía se puede apagar en Opciones.
 
@@ -44,17 +45,17 @@ Para publicarlo sirve cualquier hosting estático (GitHub Pages desde la raíz, 
 
 ```sh
 npm test                               # reglas de combate
-python3 tools/check_maps.py            # mapas: todo alcanzable, todas las especies obtenibles
+python3 tools/check_maps.py            # mapas: todo alcanzable, acertijos con solución, todas las especies obtenibles
 MAX=45 node tests/partida.mjs rizal 3  # un jugador automático termina el juego entero (inicial: fosquin, brotopo o rizal; semilla)
 ```
 
 ## Estructura
 
-- `src/`: motor y juego en JavaScript, sin dependencias. `battle.js` son las reglas, `scene.js` la pantalla de combate, `world.js` el mundo y `story.js` la historia. `ruta.js` busca caminos, `vida.js` maneja las criaturas del mapa, `guia.js` el objetivo y el Diario, y `encargos.js` las misiones secundarias. `rig.js` anima a cada criatura y `fx.js` hace las partículas, los ambientes y la luz.
+- `src/`: motor y juego en JavaScript, sin dependencias. `battle.js` son las reglas, `scene.js` la pantalla de combate, `world.js` el mundo y `story.js` la historia. `ruta.js` busca caminos, `vida.js` maneja las criaturas del mapa, `guia.js` el objetivo y el Diario, y `encargos.js` las misiones secundarias. `piezas.js` dibuja las piezas de los acertijos. `rig.js` anima a cada criatura y `fx.js` hace las partículas, los ambientes y la luz.
 - `tools/rigs.txt`: qué partes se mueven en cada criatura (alas, cola, llamas, ojos) y cómo descansa y ataca. Se edita a mano.
 - `tools/arte/`: dibujos propios de las criaturas y los personajes de Cala Lumbre.
 - `data/` y `assets/`: generados por las herramientas; no se editan a mano.
-- `tools/`: scripts en Python. `species.txt` y `moves.txt` son las tablas de balance y `world.py` define todos los mapas.
+- `tools/`: scripts en Python. `species.txt` y `moves.txt` son las tablas de balance y `world.py` define todos los mapas, `mapkit.py` los dibuja y `acertijos.py` arma y resuelve los acertijos.
 
 Para regenerar los datos hace falta una copia de [Tuxemon](https://github.com/Tuxemon/Tuxemon):
 
