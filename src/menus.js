@@ -2,6 +2,7 @@
 import { ABILITIES, D, NATURES, POCKETS, STATS, TYPES, itemInfo, sp } from "./data.js";
 import { G, H, V, W, asTop, topY, btn, cover, ctx, drop, flush, frame, press, push, tween, wait } from "./core.js";
 import { backdrop, box, char, hpBar, icon, item, mon, partyRow, rect, round, shade, stage, statusTag, text, trainer, typeTag, white, wrap, xpBar } from "./gfx.js";
+import { regionMap } from "./paisaje.js";
 import { applyItem, learn } from "./battle.js";
 import { evolution, evolve, gender, levelUp, maxHp, movesAt, name, stats, xpFor } from "./mon.js";
 import { cry, jingle, music, resumeMusic, setVolume, sfx, Audio2 } from "./audio.js";
@@ -68,7 +69,7 @@ function moveInfo(id, y) { const mv = D.moves[id]; box(0, y, W, H - y); text(`${
 
 // ---------- Uso de objetos ----------
 export async function evolveScene(m, to) {
-  const a = m.s, N = name(m); let k = 0, show = a; const back = Audio2.current(); music("templo"); const l = push({ draw() { backdrop("#304860", "#284058"); const r = 40 + Math.sin(G.t / 10) * 8; ctx.fillStyle = "#c0e8ff"; for (let i = 0; i < 12; i++) { const q = i * 0.5236 + G.t * 0.012; ctx.globalAlpha = 0.1 + k * 0.25; ctx.beginPath(); ctx.moveTo(120, 78); ctx.lineTo(120 + Math.cos(q) * 170, 78 + Math.sin(q) * 170); ctx.lineTo(120 + Math.cos(q + 0.24) * 170, 78 + Math.sin(q + 0.24) * 170); ctx.fill(); } ctx.globalAlpha = 1; ctx.fillStyle = "#90c0e0"; ctx.beginPath(); ctx.ellipse(120, 78, r + 20, r, 0, 0, 7); ctx.fill(); for (let i = 0; i < 24; i++) { const t = (G.t * 1.2 + i * 37) % 110; ctx.fillStyle = i & 1 ? "#ffffff" : "#fff080"; ctx.fillRect(60 + i * 53 % 120, 130 - t, 2, 2); } mon(show, 88, 40, { sh: m.sh, flash: k }); } });
+  const a = m.s, N = name(m); let k = 0, show = a; const back = Audio2.current(); music("alba"); const l = push({ draw() { backdrop("#304860", "#284058"); const r = 40 + Math.sin(G.t / 10) * 8; ctx.fillStyle = "#c0e8ff"; for (let i = 0; i < 12; i++) { const q = i * 0.5236 + G.t * 0.012; ctx.globalAlpha = 0.1 + k * 0.25; ctx.beginPath(); ctx.moveTo(120, 78); ctx.lineTo(120 + Math.cos(q) * 170, 78 + Math.sin(q) * 170); ctx.lineTo(120 + Math.cos(q + 0.24) * 170, 78 + Math.sin(q + 0.24) * 170); ctx.fill(); } ctx.globalAlpha = 1; ctx.fillStyle = "#90c0e0"; ctx.beginPath(); ctx.ellipse(120, 78, r + 20, r, 0, 0, 7); ctx.fill(); for (let i = 0; i < 24; i++) { const t = (G.t * 1.2 + i * 37) % 110; ctx.fillStyle = i & 1 ? "#ffffff" : "#fff080"; ctx.fillRect(60 + i * 53 % 120, 130 - t, 2, 2); } mon(show, 88, 40, { sh: m.sh, flash: k }); } });
   await say(`¡Eh! ¡${N} está evolucionando!`, { auto: 40 }); cry(a); await tween(40, (t) => { k = t; }); let stop = false; flush();
   for (let i = 0; i < 24 && !stop; i++) { show = i & 1 ? to : a; if (i % 4 === 0) sfx("evo"); for (let j = 0; j < Math.max(2, 12 - i / 2); j++) { await frame(); if (G.cancelEvo?.()) stop = true; } }
   if (stop) { show = a; k = 0; await say(`¿Eh? ${N} dejó de evolucionar.`); drop(l); music(back); return false; }
@@ -199,16 +200,14 @@ export async function shop(L = stock()) {
 }
 
 // ---------- Mapa de la región y vuelo ----------
-export const TOWNS = { albor: [52, 128], sauce: [52, 104], roble: [52, 76], coral: [104, 82], voltaje: [104, 50], jacaranda: [70, 50], bruma: [70, 24], forja: [152, 28], nevada: [152, 18], cenit: [196, 34], meseta: [210, 20] };
-const POS = { ruta1: [52, 116], ruta2: [52, 94], bosque: [52, 86], ruta3: [78, 80], ruta4: [104, 68], tunel: [104, 60], ruta5: [87, 50], ruta6: [70, 37], ruta7: [112, 26], ruta8: [152, 23], ruta9: [174, 24], ruta10: [203, 26] };
+export const TOWNS = { albor: [52, 128], sauce: [52, 104], roble: [52, 76], coral: [104, 82], voltaje: [104, 50], jacaranda: [70, 50], bruma: [70, 24], forja: [150, 42], nevada: [152, 18], cenit: [196, 34], meseta: [210, 20] };
+const POS = { ruta1: [52, 116], ruta2: [52, 94], bosque: [52, 86], ruta3: [78, 80], ruta4: [104, 68], tunel: [104, 60], ruta5: [87, 50], ruta6: [70, 37], ruta7: [110, 33], ruta8: [151, 30], ruta9: [174, 24], ruta10: [203, 26] };
 export async function mapScreen(fly) {
   const S = G.S, here = POS[S.map] || TOWNS[S.map] || TOWNS[S.door?.[0]] || POS[S.door?.[0]] || TOWNS.albor; const L = Object.keys(TOWNS).filter((k) => S.visited[k]); let i = Math.max(0, L.indexOf(S.door?.[0] || S.map));
   const ROADS = [["albor", "sauce"], ["sauce", "roble"], ["roble", "coral"], ["coral", "voltaje"], ["voltaje", "jacaranda"], ["jacaranda", "bruma"], ["bruma", "forja"], ["forja", "nevada"], ["nevada", "cenit"], ["cenit", "meseta"]];
   const l = push({ draw() {
-    asTop(); cover((w, h) => { rect(0, 0, w, h, "#3870b8"); ctx.fillStyle = "#4880c8"; for (let k = 0; k < 70; k++) ctx.fillRect((k * 67 + Math.floor(G.t / 6)) % w, (k * 37) % h, 8, 1); }); const blob = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, w, h, 0, 0, 7); ctx.fill(); };
-    for (const [dx, a, b] of [[2, "#285898", "#285898"], [0, "#58b058", "#e8f0f8"]]) { blob(66 + dx, 78 + dx, 46, 68, a); blob(96 + dx, 66 + dx, 34, 30, a); blob(182 + dx, 34 + dx, 48, 28, dx ? a : "#80b868"); if (!dx) { blob(160, 14, 24, 10, b); blob(180, 20, 14, 8, b); } }
-    for (const [a, b] of ROADS) { const [x, y] = TOWNS[a], [u, v] = TOWNS[b]; ctx.strokeStyle = a === "bruma" ? "#a0d0f8" : "#e8d090"; ctx.lineWidth = 3; ctx.setLineDash(a === "bruma" ? [3, 3] : []); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(u, v); ctx.stroke(); } ctx.setLineDash([]); ctx.lineWidth = 1;
-    for (const [k, [x, y]] of Object.entries(TOWNS)) { round(x - 5, y - 5, 10, 10, "#283848"); round(x - 4, y - 4, 8, 8, S.visited[k] ? "#f05840" : "#909098"); } const [hx, hy] = here; if (G.t % 40 < 28) char(S.g, hx - 8, hy - 26, 0, 1);
+    asTop(); cover(() => regionMap(V.ox, topY(l), TOWNS, ROADS));
+    for (const [k, [x, y]] of Object.entries(TOWNS)) { const on = S.visited[k]; round(x - 6, y - 5, 12, 12, "#18203480"); round(x - 6, y - 6, 12, 11, "#283848"); round(x - 5, y - 5, 10, 9, "#f8f4e8"); rect(x - 4, y - 1, 8, 4, on ? "#fff0c8" : "#c8c8cc"); for (let j = 0; j < 4; j++) rect(x - 1 - j, y - 4 + j, 2 + j * 2, 1, on ? "#e84830" : "#8890a0"); rect(x - 1, y + 1, 2, 2, "#785030"); } const [hx, hy] = here; if (G.t % 40 < 28) char(S.g, hx - 8, hy - 26, 0, 1);
     const t = L[i]; if (t) { const [x, y] = TOWNS[t]; ctx.strokeStyle = "#fff060"; ctx.strokeRect(x - 7.5, y - 7.5, 15, 15); } box(0, H - 24, W, 24); text(t ? D.maps[t].n : "Región de Liria", 10, H - 17); text(fly ? "A: volar   B: volver" : "B: volver", W - 10, H - 17, "#707078", "#d0d0c8", 2);
   }, tap(x, y) { const k = L.map((n, j) => [Math.hypot(TOWNS[n][0] - x, TOWNS[n][1] - y), j]).sort((a, b) => a[0] - b[0])[0]; if (!k || k[0] > 14) return void (y > H - 24 && press(x < 150 ? "a" : "b")); if (k[1] === i && fly) press("a"); else { i = k[1]; sfx("mover"); } } }); flush();
   for (;;) { const b = await btn(); if (["up", "right"].includes(b)) i = (i + 1) % L.length; else if (["down", "left"].includes(b)) i = (i + L.length - 1) % L.length; else if (b === "a" && fly) { sfx("ok"); drop(l); return L[i]; } else { sfx("no"); drop(l); return null; } sfx("mover"); }

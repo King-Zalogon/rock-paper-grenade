@@ -7,7 +7,7 @@ import hashlib, json, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent; PAGE = ROOT / "index.html"
-files = sorted(f for d in ("css", "src", "data", "assets") for f in (ROOT / d).glob("*") if f.is_file())
+files = sorted((f for d in ("css", "src", "data", "assets", "assets/music") for f in (ROOT / d).glob("*") if f.is_file()), key=lambda f: f.relative_to(ROOT).as_posix())
 h = hashlib.sha256()
 for f in files: h.update(f.name.encode() + b"\0" + f.read_bytes())
 v = h.hexdigest()[:10]

@@ -40,24 +40,22 @@ export const zone = (h = 112) => [-V.ox - 8, -V.oy, V.w + 16, V.oy + h];
 
 // ---------- Ambientes de combate ----------
 const mod = (a, n) => ((a % n) + n) % n, OUT = new Set("pasto bosque playa agua nieve montana desierto cielo".split(" "));
-const dots = (n, f) => { for (let i = 0; i < n; i++) f(i, i * 73 % 251, i * 41 % 113); };
+const dots = (n, f) => { for (let i = 0; i < n; i++) f(i, i * 73 % (V.w + 16), i * 41 % 113); };
 /** Detalles vivos detrás de las criaturas. */
 export function ambientBack(bg) {
-  const t = G.t; if (bg === "pasto" || bg === "playa" || bg === "montana" || bg === "cielo") { ctx.fillStyle = "#ffffff"; ctx.globalAlpha = bg === "cielo" ? 0.4 : 0.22; for (let i = 0; i < 4; i++) { const x = mod(i * 83 + t * (0.08 + i * 0.03), 320) - 50, y = 6 + i * 9; ctx.fillRect(x | 0, y, 34 + i * 6, 4); ctx.fillRect((x + 6) | 0, y - 3, 18 + i * 3, 3); ctx.fillRect((x - 5) | 0, y + 4, 44 + i * 6, 2); } }
-  if (bg === "bosque" || bg === "interior") { ctx.fillStyle = "#fff8c0"; for (let i = 0; i < 4; i++) { ctx.globalAlpha = 0.09 + Math.sin(t * 0.02 + i * 1.7) * 0.05; const x = 20 + i * 62; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 14, 0); ctx.lineTo(x - 14, 112); ctx.lineTo(x - 42, 112); ctx.fill(); } }
-  if (bg === "agua" || bg === "playa") { ctx.fillStyle = "#ffffff"; dots(14, (i, x, y) => { const k = Math.sin(t * 0.05 + i * 2.1); if (k > 0) { ctx.globalAlpha = k * 0.7; ctx.fillRect(x, (bg === "agua" ? 46 : 40) + y * (bg === "agua" ? 0.55 : 0.12) | 0, 3 + (i & 3), 1); } }); }
-  if (bg === "noche") { ctx.fillStyle = "#ffffff"; dots(16, (i, x, y) => { ctx.globalAlpha = 0.3 + 0.5 * Math.abs(Math.sin(t * 0.03 + i)); ctx.fillRect(x, y * 0.25 | 0, 1, 1); }); }
+  const t = G.t;
+  if (bg === "bosque" || bg === "interior") { ctx.fillStyle = "#fff8c0"; for (let i = 0; i < 5; i++) { ctx.globalAlpha = 0.09 + Math.sin(t * 0.02 + i * 1.7) * 0.05; const x = 20 + i * 62, y = -V.oy; ctx.beginPath(); ctx.moveTo(x - y * 0.4, y); ctx.lineTo(x + 14 - y * 0.25, y); ctx.lineTo(x - 14, 112); ctx.lineTo(x - 42, 112); ctx.fill(); } }
   ctx.globalAlpha = 1; if (OUT.has(bg)) light(phase(), 112);
 }
 /** Detalles vivos delante de las criaturas, y la luz. */
 export function ambientFront(bg) {
-  const t = G.t;
-  if (bg === "bosque" || bg === "pasto") dots(bg === "bosque" ? 9 : 5, (i, x, y) => { const X = mod(x - t * (0.25 + (i % 3) * 0.1) + Math.sin(t * 0.03 + i) * 8, 260) - 8, Y = mod(y + t * (0.18 + (i % 4) * 0.05), 122) - 6; ctx.fillStyle = bg === "bosque" ? ["#7cc048", "#c8b040", "#4c9838"][i % 3] : "#fff8d0"; ctx.fillRect(X | 0, Y | 0, bg === "bosque" ? 3 : 1, bg === "bosque" ? 1 + (t + i * 9 >> 4 & 1) : 1); });
-  else if (bg === "nieve" || bg === "hielo") { ctx.fillStyle = "#ffffff"; dots(24, (i, x, y) => { ctx.globalAlpha = bg === "hielo" ? Math.max(0, Math.sin(t * 0.06 + i * 1.3)) : 0.9; const X = bg === "hielo" ? x : mod(x + Math.sin(t * 0.02 + i) * 10 - t * 0.2, 250), Y = bg === "hielo" ? y : mod(y + t * (0.3 + (i % 3) * 0.15), 114); ctx.fillRect(X | 0, Y | 0, 1 + (i % 3 === 0), 1 + (i % 3 === 0)); }); }
-  else if (bg === "desierto" || bg === "montana") { ctx.fillStyle = bg === "desierto" ? "#ffe8b0" : "#e8dcc8"; ctx.globalAlpha = 0.55; dots(12, (i, x, y) => ctx.fillRect(mod(x + t * (1 + (i % 3) * 0.5), 260) - 10 | 0, 50 + y * 0.55 | 0, 4 + (i & 3), 1)); }
+  const t = G.t, W = V.w + 16; ctx.save(); ctx.translate(-V.ox - 8, 0); // de lado a lado de la pantalla
+  if (bg === "bosque" || bg === "pasto") dots(bg === "bosque" ? 12 : 6, (i, x, y) => { const X = mod(x - t * (0.25 + (i % 3) * 0.1) + Math.sin(t * 0.03 + i) * 8, W + 20) - 8, Y = mod(y + t * (0.18 + (i % 4) * 0.05), 122) - 6; ctx.fillStyle = bg === "bosque" ? ["#7cc048", "#c8b040", "#4c9838"][i % 3] : "#fff8d0"; ctx.fillRect(X | 0, Y | 0, bg === "bosque" ? 3 : 1, bg === "bosque" ? 1 + (t + i * 9 >> 4 & 1) : 1); });
+  else if (bg === "nieve" || bg === "hielo") { ctx.fillStyle = "#ffffff"; dots(24, (i, x, y) => { ctx.globalAlpha = bg === "hielo" ? Math.max(0, Math.sin(t * 0.06 + i * 1.3)) : 0.9; const X = bg === "hielo" ? x : mod(x + Math.sin(t * 0.02 + i) * 10 - t * 0.2, W), Y = bg === "hielo" ? y : mod(y + t * (0.3 + (i % 3) * 0.15), 114); ctx.fillRect(X | 0, Y | 0, 1 + (i % 3 === 0), 1 + (i % 3 === 0)); }); }
+  else if (bg === "desierto" || bg === "montana") { ctx.fillStyle = bg === "desierto" ? "#ffe8b0" : "#e8dcc8"; ctx.globalAlpha = 0.55; dots(12, (i, x, y) => ctx.fillRect(mod(x + t * (1 + (i % 3) * 0.5), W + 20) - 10 | 0, 50 + y * 0.55 | 0, 4 + (i & 3), 1)); }
   else if (bg === "cueva") { ctx.fillStyle = "#c8d8e8"; dots(10, (i, x, y) => { ctx.globalAlpha = 0.25 + 0.25 * Math.sin(t * 0.03 + i); ctx.fillRect(x + Math.sin(t * 0.01 + i) * 9 | 0, mod(y - t * 0.06, 112) | 0, 1, 1); }); }
   else if (bg === "noche") dots(9, (i, x, y) => { const k = Math.sin(t * 0.04 + i * 2.3); if (k < 0) return; const X = x + Math.sin(t * 0.013 + i) * 14 | 0, Y = 40 + y * 0.6 + Math.cos(t * 0.017 + i) * 7 | 0; ctx.globalAlpha = k * 0.3; ctx.fillStyle = "#d8ff70"; ctx.fillRect(X - 1, Y - 1, 3, 3); ctx.globalAlpha = k; ctx.fillStyle = "#f8ffc0"; ctx.fillRect(X, Y, 1, 1); });
-  ctx.globalAlpha = 1; if (bg === "cueva") vignette(0.45, 112);
+  ctx.restore(); if (bg === "cueva") vignette(0.45, 112);
 }
 export function vignette(a, h, x = 120, y = h / 2, r = 50) { const g = ctx.createRadialGradient(x, y, r, x, y, r + 110); g.addColorStop(0, "rgba(8,10,28,0)"); g.addColorStop(1, `rgba(8,10,28,${a})`); ctx.fillStyle = g; ctx.fillRect(...zone(h)); }
 /** Fondo que reemplaza al paisaje durante un ataque fuerte: líneas de velocidad con el color del tipo. */
