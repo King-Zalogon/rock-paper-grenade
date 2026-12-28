@@ -2,6 +2,7 @@
 
 Comportamiento de cada celda (una letra por celda):
   . piso   # sólido   g pasto alto   c piso con encuentros (cuevas)   w agua   v < > escalón que se salta   i hielo
+  1 a 8 y s: cintas, flechas y frenos de los acertijos (ver acertijos.py)
 """
 import functools, random, zlib
 from pathlib import Path
@@ -44,6 +45,7 @@ BLD = {  # hoja, x, y, ancho, alto, puerta(dx, dy)
 PROP = {  # hoja, x, y, ancho, alto, filas sólidas (desde abajo)
     "cartel": ("set pieces", 13, 5.94, 1, 1, 1), "cartel_metal": ("set pieces", 12, 5.94, 1, 1, 1), "buzon": ("set pieces", 8, 5.7, 1, 1.3, 1),
     "fuente": ("city_and_country", 22, 9, 3, 3, 2), "puesto": ("city_and_country", 18, 22, 5, 6, 3), "banco": ("city_and_country", 28, 4, 3, 2, 1), "tocon": ("outdoor_nature", 54, 2, 2, 2, 2),
+    "tocon1": ("outdoor_nature", 53, 2, 1, 1, 1), "tocon_n": ("outdoor_nature", 53, 10, 1, 1, 1), "rocan1": ("outdoor_nature", 43, 9, 1, 1, 1), "arbolito": ("outdoor_nature", 52, 0, 1, 2, 1), "cajon1": ("city_and_country", 31, 2, 1, 1, 1), "barril1": ("city_and_country", 33, 0, 1, 1.4, 1),
     "roca": ("outdoor_nature", 42, 4, 1, 1, 1), "roca2": ("outdoor_nature", 43, 5, 1, 1, 1), "rocag": ("outdoor_nature", 42, 6, 2, 2, 2), "rocam": ("outdoor_nature", 42, 2, 2, 2, 2), "rocan": ("outdoor_nature", 42, 14, 2, 2, 2),
     "tronco": ("outdoor_nature", 53, 0, 4, 1, 1), "arbusto": ("outdoor_nature", 16, 2, 1, 1, 1), "farol": ("set pieces", 8, 35.7, 1, 2.3, 1), "cajon": ("city_and_country", 30, 0, 1, 2, 1), "barril": ("city_and_country", 33, 0, 1, 2, 1),
     "estatua": ("set pieces", 6, 34, 1, 2, 1), "maceta": ("set pieces", 8, 34, 1, 1, 1), "banner": ("city_and_country", 5, 27, 1, 2, 1), "cristal": ("outdoor", 22, 68, 1, 1, 1), "cristal2": ("outdoor", 24, 68, 1, 1, 1),
@@ -74,9 +76,10 @@ class Map:
         s.id, s.name, s.w, s.h, s.base, s.music, s.bg, s.kind, s.kw = id, name, w, h, base, music, bg, kind, kw
         s.g = Image.new("RGBA", (w * T, h * T), (0, 0, 0, 255)); s.o = Image.new("RGBA", (w * T, h * T))
         s.b = [["."] * w for _ in range(h)]; s.r = random.Random(zlib.crc32(id.encode()))
-        s.warps, s.npcs, s.signs, s.trig, s.exits, s.con, s.enc = [], [], [], [], {}, {}, {}
+        s.warps, s.npcs, s.signs, s.trig, s.exits, s.con, s.enc = [], [], [], [], {}, {}, {}; s.bt, s.props = [], []
         s.pathm = set(); s.openm = None; s.keep = set(); s.spawns = {}
-        if kind == "out": s.fill(0, 0, w, h, base)
+        s.houses, s.lights = [], []
+        if kind == "out": s.fill(0, 0, w, h, base); base == "nieve" or s.patches()
         assert id not in Map.all; Map.all[id] = s
 
     # --- piezas básicas ---
@@ -209,9 +212,13 @@ class Map:
         return s
 
     def flowers(s, n=20, rows=(1, 4, 7, 10)):
-        for _ in range(n * 4):
-            x, y = s.r.randrange(s.w), s.r.randrange(s.h)
-            if n and s.at(x, y) == "." and (x, y) not in s.pathm and (x, y) not in s.keep: s.paste(s.art.get("outdoor_nature", 59, s.r.choice(rows)), x, y); s.keep.add((x, y)); n -= 1
+        """Flores en manchones de un mismo color: más tupidas en el medio y sueltas en los bordes."""
+        for _ in range(n):
+            cx, cy, row, k = s.r.randrange(s.w), s.r.randrange(s.h), s.r.choice(rows), s.r.randint(3, 7)
+            if n <= 0 or s.at(cx, cy) != "." or (cx, cy) in s.pathm: continue
+            for _ in range(k):
+                x, y = round(cx + s.r.gauss(0, 1.1)), round(cy + s.r.gauss(0, .9))
+                if s.at(x, y) == "." and (x, y) not in s.pathm and (x, y) not in s.keep: s.paste(s.art.get("outdoor_nature", 59, row + (1 if (x, y) == (cx, cy) else s.r.choice((-1, 0)))), x, y); s.keep.add((x, y)); n -= 1
         return s
 
     def pebbles(s, n=10, y0=4):
@@ -221,7 +228,7 @@ class Map:
         return s
 
     def prop(s, name, x, y):
-        sh, sx, sy, w, h, solid = PROP[name]; im = s.art.get(sh, sx, sy, w, h); H = -(-round(h * 100) // 100); oy = y + (H - h); W = -(-round(w * 100) // 100)
+        s.props.append((name, x, y)); sh, sx, sy, w, h, solid = PROP[name]; im = s.art.get(sh, sx, sy, w, h); H = -(-round(h * 100) // 100); oy = y + (H - h); W = -(-round(w * 100) // 100)
         s.paste(im, x, oy)
         if solid < H and solid: 
             top = (H - solid) * T - round((H - h) * T); s.paste(im.crop((0, 0, im.width, max(1, top))), x, oy, 0, s.o)
@@ -234,7 +241,7 @@ class Map:
 
     def bld(s, name, x, y, to=None, sign=None):
         """Edificio con su puerta. `to` es el mapa interior."""
-        sx, sy, w, h, dx, dy = BLD[name]; s.paste(s.art.get("buildings", sx, sy, w, h), x, y, 1)
+        sx, sy, w, h, dx, dy = BLD[name]; s.houses.append([x, y, w, h, dx, name]); s.paste(s.art.get("buildings", sx, sy, w, h), x, y, 1)
         for i, j in s.rect(x, y, w, h): s.set(i, j, "#")
         if to: s.warp(x + dx, y + dy, to); s.set(x + dx, y + dy, ".")
         s.keep |= s.rect(x + dx, y + dy + 1, 1, 2)
@@ -260,6 +267,76 @@ class Map:
         for i in range(2):
             s.paste(s.art.get("indoor_floors", *(s.floor if isinstance(s.floor, tuple) else s.floor[0])), x + i, s.h - 1); m = Image.new("RGBA", (16, 9), (178, 44, 52, 255)); m.paste((222, 92, 84, 255), (0, 2, 16, 7)); s.paste(m, x + i, s.h - 1); s.set(x + i, s.h - 1, "."); s.warp(x + i, s.h - 1, to or "@", at)
         s.spawns["in"] = [x, s.h - 2, "u"]; return s
+
+    # --- acertijos ---
+    def plain(s): return dict(w=s.w, h=s.h, b="".join("".join(r) for r in s.b), bt=s.bt, np=s.npcs, wp=s.warps)
+    def gate(s, x, y, col, inv=0): s.npcs.append(dict(s="*barrera", x=x, y=y, d="d", col=col, **({"inv": 1} if inv else {}), **({"no": s.kw["pf"]} if "pf" in s.kw else {}))); return s
+    def ball(s, x, y): s.npcs.append(dict(s="*bocha", x=x, y=y, d="d")); return s
+    def piece(s, k, x, y, col="f"): s.bt.append([x, y, k, col]); return s
+
+    # --- detalles automáticos ---
+    def patches(s):
+        """Manchones de pasto un poco más oscuro, para que el suelo no sea un color parejo."""
+        r = random.Random(s.w * 31 + s.h); spots = [(r.uniform(0, s.w), r.uniform(0, s.h), r.uniform(1.6, 4.2), r.uniform(1.2, 2.8)) for _ in range(s.w * s.h // 55)]
+        cells = {(x, y) for x in range(s.w) for y in range(s.h) if any(((x - a) / c) ** 2 + ((y - b) / d) ** 2 < 1 for a, b, c, d in spots)}
+        m = s.blob(cells, 7); a = np.array(s.g); f = a[..., :3].astype(float) * (.93, .945, .95); a[m, :3] = f[m].astype("uint8"); s.g = Image.fromarray(a)
+
+    def spare(s):
+        """Celdas de piso donde se puede poner un adorno sin tapar nada importante."""
+        used = set(s.keep) | {(n["x"] + i, n["y"] + j) for n in s.npcs for i in (-1, 0, 1) for j in (-1, 0, 1)} | {(w[0] + i, w[1] + j) for w in s.warps for i in (-1, 0, 1) for j in (-1, 0, 1, 2)} | {(q[0], q[1] + j) for q in s.signs for j in (0, 1)}
+        for t in s.trig: used |= s.rect(t["x"] - 1, t["y"] - 1, t["w"] + 2, t["h"] + 2)
+        for n in s.npcs:
+            if "tr" in n: dx, dy = dict(u=(0, -1), d=(0, 1), l=(-1, 0), r=(1, 0))[n["d"]]; used |= {(n["x"] + dx * i, n["y"] + dy * i) for i in range(n.get("see", 4) + 2)}
+        return used | s.pathm
+
+    def open_after(s, x, y):
+        """¿Se puede seguir pasando alrededor si (x, y) queda sólida? Mira que sus vecinas libres sigan unidas entre sí."""
+        ring = [(x + i, y + j) for i, j in ((-1, -1), (0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0))]; f = [s.at(*c) in ".gc" for c in ring]
+        if s.at(x, y) not in ".c" or not (0 < x < s.w - 1 and 0 < y < s.h - 1): return False
+        turns = sum(f[i] != f[i - 1] for i in range(8)); return all(f) or (turns == 2 and sum(f) >= 4)
+
+    def decal(s, im, x, y, dx=0, dy=0): s.paste(im, x + dx / T, y + dy / T); s.keep.add((x, y))
+
+    def adorn(s):
+        r = random.Random(zlib.crc32(s.id.encode()) + 7); used = s.spare(); nature = lambda x, y, w=1, h=1: s.art.get("outdoor_nature", x, y, w, h); snow = s.base == "nieve"
+        def solid(name, x, y):
+            _, _, _, w, h, _ = PROP[name]
+            if (x, y) in used or not s.open_after(x, y) or (h > 1 and (x, y - 1) in used and s.at(x, y - 1) != "#"): return False
+            s.prop(name, x, y - (-(-round(h * 100) // 100) - 1)); used.add((x, y)); return True
+        if s.kind == "cave":
+            lit = [(n, x, y) for n, x, y in s.props if n in ("cristal", "cristal2", "hongo")]
+            for y in range(1, s.h - 1):
+                for x in range(1, s.w - 1):
+                    if s.at(x, y) not in ("c" if "pf" in s.kw else ".c") or (x, y) in used: continue
+                    wall = sum(s.at(x + i, y + j) == "#" for i, j in ((0, -1), (-1, 0), (1, 0), (0, 1)))
+                    if wall and r.random() < .16:
+                        n = r.choice(["roca", "roca2", "roca", "cristal", "cristal2", "hongo"])
+                        if solid(n, x, y) and n[0] in "ch": lit.append((n, x, y))
+                    elif r.random() < .05: s.decal(nature(40 + r.randrange(2), 4 + r.randrange(2)), x, y)
+            s.lights = [[x, y, {"cristal": 0, "cristal2": 1, "hongo": 2}[n]] for n, x, y in lit]; return
+        if s.kind != "out": return
+        town = "fly" in s.kw
+        for x, y, w, h, dx, n in s.houses:  # canteros al frente y buzón en las casas
+            row = {"centro": 10, "tienda": 4}.get(n, r.choice((1, 4, 7, 10)))
+            for i in range(w):
+                c = x + i, y + h
+                if not snow and s.at(*c) == "." and c not in used and i != dx: s.decal(nature(59 + i % 3, row + 1), *c); used.add(c)
+            for c in ((x - 1, y + h - 1), (x + w, y + h - 1)):
+                if n not in ("centro", "tienda") and s.at(*c) == "." and c not in used and r.random() < .7: solid(r.choice(("rocan1" if snow else "arbusto", "barril1", "cajon1")) if town else "arbusto", *c)
+        if town:  # faroles al borde de los caminos
+            n = 0
+            for x, y in sorted(s.pathm, key=lambda c: (c[1], c[0])):
+                for q in ((x, y - 1), (x - 1, y)):
+                    if n < 7 and q not in used and s.at(*q) == "." and (q[0] * 3 + q[1] * 5) % 11 == 0 and not any(abs(q[0] - a) + abs(q[1] - b) < 6 for k, a, b in s.props if k == "farol") and solid("farol", *q): n += 1
+        edge = [(x, y) for y in range(1, s.h - 1) for x in range(1, s.w - 1) if s.at(x, y) == "." and (x, y) not in used]
+        for x, y in edge:
+            near = sum(s.at(x + i, y + j) == "#" for i, j in ((0, -1), (-1, 0), (1, 0), (0, 1))); q = r.random()
+            if near and q < .10: solid(r.choice(("rocan1", "tocon_n") if snow else ("arbolito", "tocon1", "roca2", "arbusto") if s.base != "arena" else ("roca", "roca2")), x, y)
+            elif near and q < .34 and not snow: s.decal(nature(53 + r.randrange(4), 16 if s.base in ("pasto", "bosque", "claro") else 18), x, y)
+            elif q > .985 and not town: s.decal(nature(40 + r.randrange(2), 5 + (8 if snow else 0)), x, y)
+        lake = [(x, y) for y in range(s.h) for x in range(s.w) if s.at(x, y) == "w"]
+        if not snow and len(lake) < 70:  # nenúfares en las lagunas
+            for x, y in lake: s.paste(s.art.get("outdoor", 24, 30), x, y) if r.random() < .12 else None
 
     # --- datos ---
     def warp(s, x, y, to, at=None): s.warps.append([x, y, to, at]); return s
@@ -291,12 +368,13 @@ def pack(root, order=None):
         return ids[k]
     tid(np.zeros((T, T, 4), "uint8"))
     for m in Map.all.values():
+        m.adorn()
         L = []
         for im in (m.g, m.o):
             a = np.array(im); a[a[..., 3] == 0] = 0
             L.append([tid(a[y * T:y * T + T, x * T:x * T + T]) for y in range(m.h) for x in range(m.w)])
         d = dict(n=m.name, w=m.w, h=m.h, k=m.kind, mu=m.music, bg=m.bg, g=L[0], o={i: t for i, t in enumerate(L[1]) if t}, b="".join("".join(r) for r in m.b), base=m.base)
-        for k, v in (("wp", m.warps), ("np", m.npcs), ("sg", m.signs), ("tg", m.trig), ("co", m.con), ("en", m.enc), ("sp", m.spawns)):
+        for k, v in (("wp", m.warps), ("np", m.npcs), ("sg", m.signs), ("tg", m.trig), ("co", m.con), ("en", m.enc), ("sp", m.spawns), ("bt", m.bt), ("li", m.lights), ("bl", [q[:4] for q in m.houses] if m.kind == "out" else 0)):
             if v: d[k] = v
         d.update(m.kw); data[m.id] = d
     cols = 64; atlas = Image.new("RGBA", (cols * T, (len(tiles) + cols - 1) // cols * T))

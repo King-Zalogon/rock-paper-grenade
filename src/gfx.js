@@ -1,6 +1,6 @@
 // Dibujo: texto, ventanas, criaturas, personajes, íconos y barras.
 import { D, ITEMS, STATUS, TYPES, sp } from "./data.js";
-import { G, H, IMG, W, canvas, ctx } from "./core.js";
+import { G, IMG, W, asTop, canvas, cover, ctx } from "./core.js";
 import { gender, maxHp, name, xpFor } from "./mon.js";
 import { PAD, RES, pose } from "./rig.js";
 
@@ -26,13 +26,19 @@ export function rect(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h
 export function round(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x + 2, y, w - 4, h); ctx.fillRect(x, y + 2, w, h - 4); ctx.fillRect(x + 1, y + 1, w - 2, h - 2); }
 export function box(x, y, w, h, fill = "#fcfcf4", edge = "#3868a8") { round(x, y, w, h, "#283848"); round(x + 1, y + 1, w - 2, h - 2, edge); round(x + 2, y + 2, w - 4, h - 4, "#c8e0f0"); if (fill === "#fcfcf4") { const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, "#ffffff"); g.addColorStop(0.6, "#fafaf4"); g.addColorStop(1, "#dfe8ee"); fill = g; } round(x + 3, y + 3, w - 6, h - 6, fill); }
 export function dark(x, y, w, h) { round(x, y, w, h, "#181c28"); round(x + 1, y + 1, w - 2, h - 2, "#606878"); round(x + 2, y + 2, w - 4, h - 4, "#303848"); }
-export function backdrop(a = "#5890c8", b = "#4880b8") { rect(0, 0, W, H, a); ctx.fillStyle = b; const o = Math.floor(G.t / 4) % 16; for (let y = -16; y < H; y += 16) for (let x = -16; x < W; x += 16) if ((x + y) / 16 & 1) ctx.fillRect(x + o, y + o, 16, 16); const g = ctx.createLinearGradient(0, 0, W * 0.4, H); g.addColorStop(0, "rgba(255,255,255,.2)"); g.addColorStop(0.5, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(0,10,40,.28)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+/** Fondo de las pantallas de menú. Con `keep` la capa sigue apoyada abajo (presentación). */
+export function backdrop(a = "#5890c8", b = "#4880b8", keep = false) {
+  if (!keep) asTop(); cover((w, h) => {
+    rect(0, 0, w, h, a); ctx.fillStyle = b; const o = Math.floor(G.t / 4) % 16; for (let y = -16; y < h; y += 16) for (let x = -16; x < w; x += 16) if ((x + y) / 16 & 1) ctx.fillRect(x + o, y + o, 16, 16);
+    const g = ctx.createLinearGradient(0, 0, w * 0.4, h); g.addColorStop(0, "rgba(255,255,255,.2)"); g.addColorStop(0.5, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(0,10,40,.28)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  });
+}
 /** Marco con un escenario del color del tipo, para mostrar una criatura. */
 export function stage(x, y, w, h, t) {
   box(x, y, w, h); const c = TYPES[t][1], X = x + 3, Y = y + 3, a = w - 6, b = h - 6; ctx.save(); ctx.beginPath(); ctx.rect(X, Y, a, b); ctx.clip(); ctx.globalAlpha = 0.45; rect(X, Y, a, b, c); ctx.globalAlpha = 0.35; ctx.fillStyle = "#fff"; const cx = x + w / 2, cy = y + h - 18; for (let i = 0; i < 10; i++) { const r = i * 0.628 + G.t * 0.004; ctx.beginPath(); ctx.moveTo(cx, cy - 24); ctx.lineTo(cx + Math.cos(r) * 90, cy - 24 + Math.sin(r) * 90); ctx.lineTo(cx + Math.cos(r + 0.3) * 90, cy - 24 + Math.sin(r + 0.3) * 90); ctx.fill(); }
   ctx.globalAlpha = 0.9; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(cx, cy + 4, w * 0.4, 9, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 0.55; ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(cx, cy + 4, w * 0.36, 7, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 0.25; ctx.fillStyle = "#000"; ctx.beginPath(); ctx.ellipse(cx, cy + 4, 18, 4, 0, 0, 7); ctx.fill(); ctx.restore(); ctx.globalAlpha = 1;
 }
-export function shade(a) { ctx.globalAlpha = a; rect(0, 0, W, H, "#000"); ctx.globalAlpha = 1; }
+export function shade(a) { cover((w, h) => { ctx.globalAlpha = a; rect(0, 0, w, h, "#000"); ctx.globalAlpha = 1; }); }
 
 export function typeTag(t, x, y, w = 45) { round(x, y, w, 10, TYPES[t][1]); white(TYPES[t][0], x + w / 2, y - 1, 1); }
 export function statusTag(st, x, y) { if (!st) return; round(x, y, 20, 9, STATUS[st][1]); white(STATUS[st][0], x + 10, y - 1, 1); }

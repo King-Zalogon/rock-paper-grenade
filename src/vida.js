@@ -6,7 +6,7 @@ import { chance, makeMon, name, pick, rnd, weighted } from "./mon.js";
 import { cry, sfx } from "./audio.js";
 import { shadow } from "./fx.js";
 import { flag } from "./state.js";
-import { DIR } from "./ruta.js";
+import { DIR, DIR8 } from "./ruta.js";
 
 const OPP = { d: "u", u: "d", l: "r", r: "l" }, MAX = 6;
 // Carácter según el cuerpo o el tipo: tranquila, huidiza o brava
@@ -18,7 +18,7 @@ export class Vida {
   ok(x, y, b) { const S = G.S, c = this.w.cell(S.map, x, y); return (c === "g" || c === "c") && !this.w.at(S.map, x, y) && !this.L.some((o) => o !== b && o.x === x && o.y === y) && !(this.w.m.wp || []).some((q) => Math.abs(q[0] - x) + Math.abs(q[1] - y) < 2) && !(this.w.m.tg || []).some((t) => x >= t.x && y >= t.y && x < t.x + t.w && y < t.y + t.h && !flag(t.no)); }
   reset() { this.L = []; this.map = G.S.map; this.t = 0; this.rel = [0, 0]; for (let i = 0; i < 40 && this.L.length < MAX - 1; i++) this.spawn(4); }
   spawn(min = 6) {
-    const S = G.S, L = this.w.m.en?.g; if (!L || !S.party.length || G.noEnc) return; const x = S.x + rnd(23) - 11, y = S.y + rnd(19) - 9, far = Math.abs(x - S.x) + Math.abs(y - S.y); if (far < min || !this.ok(x, y)) return;
+    const S = G.S, L = this.w.m.en?.g; if (!L || !S.party.length || G.noEnc) return; const x = S.x + rnd(25) - 12, y = S.y + rnd(23) - 11, far = Math.abs(x - S.x) + Math.abs(y - S.y); if (far < min || !this.ok(x, y)) return;
     const [id, , a, b] = weighted(L), alfa = badgesOk() && chance(3), lv = a + rnd(b - a + 1) + (alfa ? 4 : 0), lead = S.party.find((m) => m.hp > 0); if (S.rep > 0 && lead && lv < lead.lv) return;
     const m = makeMon(id, lv, alfa ? { iv: 26 + rnd(6), vigor: 1 } : { vigor: 1 }); if (alfa) m.alfa = 1; const t = sp(id).t[0]; const mood = alfa ? "brava" : BOLD.has(t) && chance(60) ? "brava" : SHY.has(t) && chance(45) ? "huye" : "calma";
     this.L.push({ m, x, y, x0: x, y0: y, px: 0, py: 0, d: pick(["d", "u", "l", "r"]), t: 0, n: 0, w: rnd(90), mood, alert: 0, born: G.t });
@@ -53,7 +53,7 @@ export class Vida {
   /** La primera criatura sana del equipo sale de su cápsula y camina atrás. */
   get mate() { const S = G.S; return S.surf || S.opts.sola ? null : S.party.find((m) => m.hp > 0); }
   /** Llamar al empezar un paso en d; `len` 2 si es un salto. */
-  step(d, jump) { this.old = this.rel; this.rel = [-DIR[d][0], -DIR[d][1]]; this.k = 0; this.d0 = d; if (jump) this.old = [0, 0]; const [a, b] = this.old; this.face = a === 0 && b === 0 ? d : Math.abs(a) > Math.abs(b) ? (a < 0 ? "r" : "l") : b < 0 ? "d" : "u"; }
+  step(d, jump) { this.old = this.rel; this.rel = [-DIR8[d][0], -DIR8[d][1]]; this.k = 0; this.d0 = d; if (jump) this.old = [0, 0]; const [a, b] = this.old; this.face = a === 0 && b === 0 ? d : Math.abs(a) > Math.abs(b) ? (a < 0 ? "r" : "l") : b < 0 ? "d" : "u"; }
   /** Posición en píxeles respecto de quien juega. */
   pos() { const k = 1 - this.k, r = this.rel, o = this.old || [0, 0]; return [r[0] * 16 + o[0] * 16 * k, r[1] * 16 + o[1] * 16 * k]; }
   mateSprite(Q, X, Y) {

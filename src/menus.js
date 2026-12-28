@@ -1,7 +1,7 @@
 // Pantallas: equipo, mochila, FreeDex, computadora, tienda, mapa, carnet, opciones y guardado.
 import { ABILITIES, D, NATURES, POCKETS, STATS, TYPES, itemInfo, sp } from "./data.js";
-import { G, H, W, btn, ctx, drop, flush, frame, press, push, tween, wait } from "./core.js";
-import { backdrop, box, char, hpBar, icon, item, mon, partyRow, rect, round, stage, statusTag, text, trainer, typeTag, white, wrap, xpBar } from "./gfx.js";
+import { G, H, V, W, asTop, topY, btn, cover, ctx, drop, flush, frame, press, push, tween, wait } from "./core.js";
+import { backdrop, box, char, hpBar, icon, item, mon, partyRow, rect, round, shade, stage, statusTag, text, trainer, typeTag, white, wrap, xpBar } from "./gfx.js";
 import { applyItem, learn } from "./battle.js";
 import { evolution, evolve, gender, levelUp, maxHp, movesAt, name, stats, xpFor } from "./mon.js";
 import { cry, jingle, music, resumeMusic, setVolume, sfx, Audio2 } from "./audio.js";
@@ -11,7 +11,7 @@ import { PAGES, objective, pages } from "./guia.js";
 import { BOX, BOXES, GYMS, badges, clock, exportCode, flag, give, has, importCode, picked, pocket, save, take } from "./state.js";
 
 /** Encabezado de pantalla. Tocarlo vale por B. */
-const head = (t, r) => { rect(0, 0, W, 16, "#283848"); rect(0, 16, W, 1, "#d8b048"); round(3, 2, 14, 12, "#50688c"); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.moveTo(6, 8); ctx.lineTo(12, 4); ctx.lineTo(12, 12); ctx.fill(); white(t, 22, 3); if (r) white(r, W - 6, 3, 2); };
+const head = (t, r) => { ctx.save(); ctx.translate(0, -topY()); rect(-V.ox, 0, V.w, 16, "#283848"); rect(-V.ox, 16, V.w, 1, "#d8b048"); round(3, 2, 14, 12, "#50688c"); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.moveTo(6, 8); ctx.lineTo(12, 4); ctx.lineTo(12, 12); ctx.fill(); white(t, 22, 3); if (r) white(r, W - 6, 3, 2); ctx.restore(); };
 export const uiMini = { msg: (t) => say(t), jingle, forget: (m, k) => forgetScreen(m, k) };
 
 // ---------- Equipo ----------
@@ -19,7 +19,12 @@ export const uiMini = { msg: (t) => say(t), jingle, forget: (m, k) => forgetScre
 export async function partyScreen(o = {}) {
   if (G.bot) return G.bot.party(o);
   const P = G.S.party; let i = 0, from = -1; const note = (m) => o.note ? o.note(m) : null;
-  const l = push({ draw() { backdrop(); head(o.title || "EQUIPO", o.mode === "forzado" ? "Elegí quién sigue" : from >= 0 ? "¿Con quién?" : "B: volver"); P.forEach((m, k) => partyRow(m, 4 + (k & 1) * 118, 22 + (k >> 1) * 30, 114, k === i, note(m))); if (from >= 0) { ctx.strokeStyle = "#ffe060"; ctx.strokeRect(4.5 + (from & 1) * 118, 22.5 + (from >> 1) * 30, 113, 23); } const m = P[i]; if (m) { box(4, 114, W - 8, 42); sp(m.s).t.forEach((t, k) => typeTag(t, 12 + k * 46, 121)); text(ABILITIES[sp(m.s).ab][0], 226, 120, "#404048", "#d0d0c8", 2); text(STATS.slice(1).map((n, k) => ["At", "De", "AE", "DE", "Ve"][k] + " " + stats(m)[k + 1]).join("  "), 12, 137); } }, tap(x, y) { if (y < 18) return void press("b"); const k = (x > 120 ? 1 : 0) + Math.floor((y - 20) / 30) * 2; if (y < 112 && P[k]) { i = k; press("a"); } } });
+  const gap = () => V.oy > 100 ? 48 : 30 + Math.floor(V.oy / 6); // en pantallas altas cada fila muestra también los tipos
+  const l = push({ tall: 1, draw() {
+    const g = gap(), E = (g - 30) * 3; backdrop(); head(o.title || "EQUIPO", o.mode === "forzado" ? "Elegí quién sigue" : from >= 0 ? "¿Con quién?" : "B: volver");
+    P.forEach((m, k) => { const x = 4 + (k & 1) * 118, y = 22 + (k >> 1) * g; partyRow(m, x, y, 114, k === i, note(m)); if (g > 44) { round(x, y + 25, 114, g - 29, k === i ? "#ffe8d0" : "#e4eef4"); sp(m.s).t.forEach((t, j) => typeTag(t, x + 5 + j * 53, y + 29, 50)); } }); if (from >= 0) { ctx.strokeStyle = "#ffe060"; ctx.strokeRect(4.5 + (from & 1) * 118, 22.5 + (from >> 1) * g, 113, 23); }
+    const m = P[i]; if (m) { const y = 114 + E, big = V.h - topY() - y - 6 > 92; box(4, y, W - 8, big ? 96 : 42); if (big) m.mv.forEach((v, k) => { const mv = D.moves[v.id], yy = y + 39 + k * 13; typeTag(mv.t, 12, yy + 1, 44); text(mv.n, 62, yy); text(`${v.pp}/${mv.pp}`, 226, yy, undefined, undefined, 2); }); sp(m.s).t.forEach((t, k) => typeTag(t, 12 + k * 46, 121 + E)); text(ABILITIES[sp(m.s).ab][0], 226, 120 + E, "#404048", "#d0d0c8", 2); text(STATS.slice(1).map((n, k) => ["At", "De", "AE", "DE", "Ve"][k] + " " + stats(m)[k + 1]).join("  "), 12, 137 + E); }
+  }, tap(x, y) { if (y < 18) return void press("b"); const g = gap(), k = (x > 120 ? 1 : 0) + Math.floor((y - 20) / g) * 2; if (y < 22 + g * 3 && P[k]) { i = k; press("a"); } } });
   const out = (r) => { drop(l); return r; }; flush();
   for (;;) {
     const b = await btn();
@@ -101,16 +106,16 @@ export async function diaryScreen() {
 const mem = { p: 0, i: [0, 0, 0, 0, 0] };
 /** o.battle: devuelve {id, target}. o.pick: devuelve el id elegido. o.sell: vende. */
 export async function bagScreen(o = {}) {
-  const PK = POCKETS.map((p, k) => [...p, k]).filter(([k]) => o.battle ? k === "cura" || k === "bola" : o.pick ? o.pick.includes(k) : o.sell ? k !== "clave" && k !== "disco" : true); let p = Math.max(0, PK.findIndex((x) => x[2] === mem.p)); const R = 7;
+  const PK = POCKETS.map((p, k) => [...p, k]).filter(([k]) => o.battle ? k === "cura" || k === "bola" : o.pick ? o.pick.includes(k) : o.sell ? k !== "clave" && k !== "disco" : true); let p = Math.max(0, PK.findIndex((x) => x[2] === mem.p)); const rows = () => 7 + Math.floor(V.oy / 11.5);
   const list = () => pocket(PK[p][0]), cur = () => { const L = list(), k = PK[p][2]; mem.i[k] = Math.max(0, Math.min(mem.i[k], L.length - 1)); return mem.i[k]; };
-  const l = push({ draw() {
-    backdrop("#d8a058", "#c89048"); head("MOCHILA", o.sell ? `$${G.S.money}` : null); const w = Math.floor((W - 4) / PK.length); PK.forEach(([, n], k) => { round(2 + k * w, 19, w - 2, 13, k === p ? "#f87838" : "#805838"); white(n, 2 + k * w + (w - 2) / 2, 21, 1); });
-    box(2, 34, W - 4, 90); const L = list(), i = cur(), top = Math.max(0, Math.min(i - 3, L.length - R)); if (!L.length) text("No hay nada acá.", 14, 42, "#909098"); for (let k = 0; k < R && top + k < L.length; k++) { const id = L[top + k], y = 40 + k * 11.5; text(itemInfo(id).n, 18, y); if (!["clave", "disco"].includes(itemInfo(id).k)) text("× " + G.S.bag[id], 226, y, "#404048", "#d0d0c8", 2); else if (id.startsWith("tm:")) text(TYPES[D.moves[id.slice(3)].t][0], 226, y, TYPES[D.moves[id.slice(3)].t][1], null, 2); if (top + k === i) text("▶", 9, y, "#d04030"); }
-    if (top > 0) text("▲", 230, 36, "#d04030", null, 2); if (top + R < L.length) text("▼", 230, 112, "#d04030", null, 2);
-    box(2, 124, W - 4, 35); if (L[i]) { item(L[i], 8, 129); const id = L[i], d = id.startsWith("tm:") ? `${D.moves[id.slice(3)].c === "S" ? "Estado" : "Poder " + D.moves[id.slice(3)].p}. ${moveText(id.slice(3))}` : itemInfo(id).d; wrap(o.battle && itemInfo(id).u.ball ? (o.battle.trainer ? "No se puede usar acá." : `Chance de atraparlo ahora: ${o.battle.noCatch ? 0 : Math.max(1, Math.round(o.battle.odds(id) * 100))}%.`) : d, 192).slice(0, 2).forEach((t, k) => text(t, 36, 129 + k * 12)); }
+  const l = push({ tall: 1, draw() {
+    const R = rows(), E = Math.round((R - 7) * 11.5); backdrop("#d8a058", "#c89048"); head("MOCHILA", o.sell ? `$${G.S.money}` : null); const w = Math.floor((W - 4) / PK.length); PK.forEach(([, n], k) => { round(2 + k * w, 19, w - 2, 13, k === p ? "#f87838" : "#805838"); white(n, 2 + k * w + (w - 2) / 2, 21, 1); });
+    box(2, 34, W - 4, 90 + E); const L = list(), i = cur(), top = Math.max(0, Math.min(i - 3, L.length - R)); if (!L.length) text("No hay nada acá.", 14, 42, "#909098"); for (let k = 0; k < R && top + k < L.length; k++) { const id = L[top + k], y = 40 + k * 11.5; text(itemInfo(id).n, 18, y); if (!["clave", "disco"].includes(itemInfo(id).k)) text("× " + G.S.bag[id], 226, y, "#404048", "#d0d0c8", 2); else if (id.startsWith("tm:")) text(TYPES[D.moves[id.slice(3)].t][0], 226, y, TYPES[D.moves[id.slice(3)].t][1], null, 2); if (top + k === i) text("▶", 9, y, "#d04030"); }
+    if (top > 0) text("▲", 230, 36, "#d04030", null, 2); if (top + R < L.length) text("▼", 230, 112 + E, "#d04030", null, 2);
+    box(2, 124 + E, W - 4, 35); if (L[i]) { item(L[i], 8, 129 + E); const id = L[i], d = id.startsWith("tm:") ? `${D.moves[id.slice(3)].c === "S" ? "Estado" : "Poder " + D.moves[id.slice(3)].p}. ${moveText(id.slice(3))}` : itemInfo(id).d; wrap(o.battle && itemInfo(id).u.ball ? (o.battle.trainer ? "No se puede usar acá." : `Chance de atraparlo ahora: ${o.battle.noCatch ? 0 : Math.max(1, Math.round(o.battle.odds(id) * 100))}%.`) : d, 192).slice(0, 2).forEach((t, k) => text(t, 36, 129 + E + k * 12)); }
   }, tap(x, y) {
     if (y < 18) return void press("b"); if (y < 34) { const k = Math.floor((x - 2) / Math.floor((W - 4) / PK.length)); if (PK[k]) { p = k; mem.p = PK[k][2]; sfx("mover"); } return; }
-    const L = list(), i = cur(), top = Math.max(0, Math.min(i - 3, L.length - R)); if (y > 122) return void press("a"); if (x > 220 && y < 50 && top > 0) return void press("up"); if (x > 220 && y > 108 && top + R < L.length) return void press("down"); const j = top + Math.floor((y - 39) / 11.5); if (!L[j] || y < 39) return; if (j === i) press("a"); else { mem.i[PK[p][2]] = j; sfx("mover"); }
+    const R = rows(), E = Math.round((R - 7) * 11.5), L = list(), i = cur(), top = Math.max(0, Math.min(i - 3, L.length - R)); if (y > 122 + E) return void press("a"); if (x > 220 && y < 50 && top > 0) return void press("up"); if (x > 220 && y > 108 + E && top + R < L.length) return void press("down"); const j = top + Math.floor((y - 39) / 11.5); if (!L[j] || y < 39) return; if (j === i) press("a"); else { mem.i[PK[p][2]] = j; sfx("mover"); }
   } }); const out = (r) => { drop(l); return r; }; flush();
   for (;;) {
     const b = await btn(), L = list(), k = PK[p][2]; mem.p = k;
@@ -142,9 +147,9 @@ async function fieldUse(id) {
 
 // ---------- FreeDex ----------
 export async function dexScreen() {
-  const S = G.S, N = D.species.length; let i = 0; const own = Object.keys(S.dex.own).length, seen = Object.keys(S.dex.seen).length; const R = 9;
-  const l = push({ draw() { backdrop("#c04838", "#b04030"); head("FREEDEX", `Vistos ${seen}   Atrapados ${own}`); box(2, 20, 140, 136); const top = Math.max(0, Math.min(i - 4, N - R)); for (let k = 0; k < R; k++) { const s = D.species[top + k], y = 26 + k * 14; if (top + k === i) round(6, y - 2, 132, 14, "#f8d878"); text(String(s.no).padStart(3, "0"), 12, y); text(S.dex.seen[s.id] ? s.n : "- - - - -", 38, y); if (S.dex.own[s.id]) item("capsula", 121, y - 2, 14); } box(144, 20, 94, 90); const s = D.species[i]; if (S.dex.seen[s.id]) { mon(s.id, 159, 30, { dark: false }); } else text("?", 188, 58, "#a0a0a0"); box(144, 112, 94, 44); if (S.dex.own[s.id]) { s.t.forEach((t, k) => typeTag(t, 150, 119 + k * 12, 60)); text("A: ver ficha", 150, 142, "#707078"); } else text(S.dex.seen[s.id] ? "Sin atrapar" : "Desconocido", 152, 128, "#707078"); }, tap(x, y) { if (y < 18) return void press("b"); if (x > 142) return void press("a"); const top = Math.max(0, Math.min(i - 4, N - R)), j = top + Math.floor((y - 24) / 14); if (y < 24 || j >= N) return; if (y < 36 && top > 0) return void press("left"); if (y > 136 && top + R < N) return void press("right"); if (j === i) press("a"); else { i = j; sfx("mover"); } } });
-  flush(); for (;;) { const b = await btn(); if (b === "up") i = (i + N - 1) % N; else if (b === "down") i = (i + 1) % N; else if (b === "left") i = Math.max(0, i - 9); else if (b === "right") i = Math.min(N - 1, i + 9); else if (b === "a") { if (S.dex.seen[D.species[i].id]) await dexEntry(D.species[i].id); } else { sfx("no"); drop(l); return; } sfx("mover"); }
+  const S = G.S, N = D.species.length; let i = 0; const own = Object.keys(S.dex.own).length, seen = Object.keys(S.dex.seen).length; const rows = () => 9 + Math.floor(V.oy / 14);
+  const l = push({ tall: 1, draw() { const R = rows(), E = (R - 9) * 14; backdrop("#c04838", "#b04030"); head("FREEDEX", `Vistos ${seen}   Atrapados ${own}`); box(2, 20, 140, 136 + E); const top = Math.max(0, Math.min(i - 4, N - R)); for (let k = 0; k < R; k++) { const s = D.species[top + k], y = 26 + k * 14; if (top + k === i) round(6, y - 2, 132, 14, "#f8d878"); text(String(s.no).padStart(3, "0"), 12, y); text(S.dex.seen[s.id] ? s.n : "- - - - -", 38, y); if (S.dex.own[s.id]) item("capsula", 121, y - 2, 14); } box(144, 20, 94, 90); const s = D.species[i]; if (S.dex.seen[s.id]) { mon(s.id, 159, 30, { dark: false }); } else text("?", 188, 58, "#a0a0a0"); box(144, 112, 94, 44); if (S.dex.own[s.id]) { s.t.forEach((t, k) => typeTag(t, 150, 119 + k * 12, 60)); text("A: ver ficha", 150, 142, "#707078"); } else text(S.dex.seen[s.id] ? "Sin atrapar" : "Desconocido", 152, 128, "#707078"); }, tap(x, y) { if (y < 18) return void press("b"); if (x > 142) return void press("a"); const R = rows(), top = Math.max(0, Math.min(i - 4, N - R)), j = top + Math.floor((y - 24) / 14); if (y < 24 || j >= N) return; if (y < 36 && top > 0) return void press("left"); if (y > R * 14 + 10 && top + R < N) return void press("right"); if (j === i) press("a"); else { i = j; sfx("mover"); } } });
+  flush(); for (;;) { const b = await btn(); if (b === "up") i = (i + N - 1) % N; else if (b === "down") i = (i + 1) % N; else if (b === "left") i = Math.max(0, i - rows()); else if (b === "right") i = Math.min(N - 1, i + rows()); else if (b === "a") { if (S.dex.seen[D.species[i].id]) await dexEntry(D.species[i].id); } else { sfx("no"); drop(l); return; } sfx("mover"); }
 }
 const PLACES = new Map();
 function places(id) { if (!PLACES.size) for (const m of Object.values(D.maps)) for (const L of Object.values(m.en || {})) for (const [s] of L) { if (!PLACES.has(s)) PLACES.set(s, new Set()); PLACES.get(s).add(m.n); } return [...(PLACES.get(id) || [])]; }
@@ -200,7 +205,7 @@ export async function mapScreen(fly) {
   const S = G.S, here = POS[S.map] || TOWNS[S.map] || TOWNS[S.door?.[0]] || POS[S.door?.[0]] || TOWNS.albor; const L = Object.keys(TOWNS).filter((k) => S.visited[k]); let i = Math.max(0, L.indexOf(S.door?.[0] || S.map));
   const ROADS = [["albor", "sauce"], ["sauce", "roble"], ["roble", "coral"], ["coral", "voltaje"], ["voltaje", "jacaranda"], ["jacaranda", "bruma"], ["bruma", "forja"], ["forja", "nevada"], ["nevada", "cenit"], ["cenit", "meseta"]];
   const l = push({ draw() {
-    rect(0, 0, W, H, "#3870b8"); ctx.fillStyle = "#4880c8"; for (let k = 0; k < 40; k++) ctx.fillRect((k * 67 + Math.floor(G.t / 6)) % W, (k * 37) % H, 8, 1); const blob = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, w, h, 0, 0, 7); ctx.fill(); };
+    asTop(); cover((w, h) => { rect(0, 0, w, h, "#3870b8"); ctx.fillStyle = "#4880c8"; for (let k = 0; k < 70; k++) ctx.fillRect((k * 67 + Math.floor(G.t / 6)) % w, (k * 37) % h, 8, 1); }); const blob = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, w, h, 0, 0, 7); ctx.fill(); };
     for (const [dx, a, b] of [[2, "#285898", "#285898"], [0, "#58b058", "#e8f0f8"]]) { blob(66 + dx, 78 + dx, 46, 68, a); blob(96 + dx, 66 + dx, 34, 30, a); blob(182 + dx, 34 + dx, 48, 28, dx ? a : "#80b868"); if (!dx) { blob(160, 14, 24, 10, b); blob(180, 20, 14, 8, b); } }
     for (const [a, b] of ROADS) { const [x, y] = TOWNS[a], [u, v] = TOWNS[b]; ctx.strokeStyle = a === "bruma" ? "#a0d0f8" : "#e8d090"; ctx.lineWidth = 3; ctx.setLineDash(a === "bruma" ? [3, 3] : []); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(u, v); ctx.stroke(); } ctx.setLineDash([]); ctx.lineWidth = 1;
     for (const [k, [x, y]] of Object.entries(TOWNS)) { round(x - 5, y - 5, 10, 10, "#283848"); round(x - 4, y - 4, 8, 8, S.visited[k] ? "#f05840" : "#909098"); } const [hx, hy] = here; if (G.t % 40 < 28) char(S.g, hx - 8, hy - 26, 0, 1);
@@ -228,12 +233,33 @@ export async function optionsScreen() {
 export function codeBox(title, val) { return new Promise((res) => { const f = document.getElementById("codigo"), t = f.querySelector("textarea"); f.querySelector("label").textContent = title; t.value = val; t.readOnly = !!val; f.hidden = false; t.focus(); t.select(); const c = f.querySelector("[data-copiar]"); c.hidden = !val; c.onclick = () => { t.select(); navigator.clipboard?.writeText(val).then(() => { c.textContent = "¡Copiado!"; }).catch(() => document.execCommand("copy")); }; f.onsubmit = (e) => { e.preventDefault(); f.hidden = true; c.textContent = "Copiar"; flush(); res(val ? null : t.value.trim()); }; }); }
 export async function saveScreen() { const S = G.S; const l = push({ draw() { box(4, 4, 128, 64); text(D.maps[S.map].n, 14, 11, "#3868a8"); text(`${S.name}   Medallas: ${badges()}`, 14, 25); text(`FreeDex: ${Object.keys(S.dex.own).length}`, 14, 38); text(`Tiempo: ${clock()}`, 14, 51); } }); if (await yes("¿Guardar la partida?")) { const ok = save(); sfx("guardar"); await say(ok ? "¡Partida guardada!" : "Este navegador no deja guardar. Usá «Copiar partida» en Opciones."); } drop(l); }
 
+/** Dibujitos de los botones del menú, de unos 16x14 puntos. */
+const GLYPH = {
+  FREEDEX: (x, y) => { round(x, y, 16, 14, "#fff"); round(x + 1, y + 1, 14, 12, "#d83830"); rect(x + 3, y + 3, 6, 6, "#a0f0ff"); rect(x + 11, y + 3, 2, 2, "#ffe060"); rect(x + 11, y + 7, 2, 4, "#fff"); },
+  EQUIPO: (x, y) => { const m = G.S.party[0]; if (m) icon(m, x - 4, y - 7, true); },
+  MOCHILA: (x, y) => { round(x + 4, y - 1, 8, 5, "#7a4a20"); round(x + 1, y + 2, 14, 12, "#fff"); round(x + 2, y + 3, 12, 10, "#e08830"); rect(x + 2, y + 7, 12, 1, "#7a4a20"); rect(x + 7, y + 6, 2, 3, "#ffe8a0"); },
+  DIARIO: (x, y) => { round(x + 1, y, 14, 14, "#fff"); round(x + 2, y + 1, 12, 12, "#8a5a38"); rect(x + 4, y + 1, 1, 12, "#5a3820"); rect(x + 7, y + 4, 5, 1, "#ffe8c0"); rect(x + 7, y + 7, 5, 1, "#ffe8c0"); },
+  MAPA: (x, y) => { round(x, y + 1, 16, 12, "#fff"); rect(x + 1, y + 2, 14, 10, "#58a8e0"); round(x + 3, y + 3, 6, 7, "#68c060"); round(x + 10, y + 5, 4, 4, "#68c060"); rect(x + 5, y + 5, 2, 2, "#e84030"); },
+  CARNET: (x, y) => { round(x, y + 1, 16, 12, "#fff"); round(x + 1, y + 2, 14, 10, "#5870c8"); rect(x + 3, y + 4, 4, 5, "#ffe0c0"); rect(x + 9, y + 4, 5, 1, "#fff"); rect(x + 9, y + 7, 4, 1, "#fff"); },
+  GUARDAR: (x, y) => { round(x + 1, y, 14, 14, "#fff"); round(x + 2, y + 1, 12, 12, "#3868b8"); rect(x + 5, y + 1, 6, 4, "#d0d8e8"); rect(x + 4, y + 8, 8, 5, "#f8f8f8"); },
+  OPCIONES: (x, y) => { for (let i = 0; i < 3; i++) { rect(x + 1, y + 2 + i * 5, 14, 1.5, "#fff"); round(x + [3, 9, 5][i], y + i * 5, 5, 5, "#ffd040"); } },
+  SALIR: (x, y) => { round(x + 3, y, 10, 14, "#fff"); rect(x + 4, y + 1, 8, 12, "#805030"); rect(x + 10, y + 6, 1, 2, "#ffe060"); },
+};
 /** Menú principal (START). Devuelve una acción para el mapa o null. */
 let mi = 0;
 export async function startMenu() {
-  const S = G.S; for (;;) {
-    const L = []; if (flag("dex")) L.push(["FREEDEX", dexScreen]); if (S.party.length) L.push(["EQUIPO", partyScreen]); L.push(["MOCHILA", () => bagScreen({})]); if (flag("dex")) L.push(["DIARIO", diaryScreen]); if (has("mapa")) L.push(["MAPA", () => mapScreen(false)]); L.push([names("{J}").toUpperCase(), cardScreen], ["GUARDAR", saveScreen], ["OPCIONES", optionsScreen], ["SALIR", null]);
-    mi = await menu(L.map((x) => x[0]), { i: Math.min(mi, L.length - 1), start: true }); if (mi < 0) { mi = 0; return null; } const f = L[mi][1]; if (!f) { mi = 0; return null; } const r = await f({}); if (r?.act) return r;
+  const S = G.S, L = [["FREEDEX", dexScreen, flag("dex"), "#c84038"], ["EQUIPO", partyScreen, S.party.length, "#3f9850"], ["MOCHILA", () => bagScreen({}), 1, "#c07828"], ["DIARIO", diaryScreen, flag("dex"), "#8a6040"], ["MAPA", () => mapScreen(false), has("mapa"), "#3080b8"], ["CARNET", cardScreen, 1, "#5868b8"], ["GUARDAR", saveScreen, 1, "#30589c"], ["OPCIONES", optionsScreen, 1, "#606c80"], ["SALIR", null, 1, "#484e60"]].filter((x) => x[2]);
+  const rowsN = Math.ceil(L.length / 3), top = 157 - rowsN * 34; let k = 0; const at = (j) => [6 + (j % 3) * 77, top + Math.floor(j / 3) * 34]; mi = Math.min(mi, L.length - 1);
+  const l = push({ draw() {
+    shade(0.45 * k); ctx.save(); ctx.translate(0, Math.round((1 - k) * 40)); ctx.globalAlpha = k; const a = top - 50; round(2, a, W - 4, 159 - a, "#182038"); round(3, a + 1, W - 6, 157 - a, "#2c3a60"); rect(5, a + 15, W - 10, 1, "#d8b048");
+    white(S.name, 10, a + 3); white(`$${S.money}`, 120, a + 3, 1); white(clock(), W - 10, a + 3, 2);
+    for (let j = 0; j < 6; j++) { const m = S.party[j], x = 7 + j * 38; round(x, a + 19, 36, 27, m ? "#48608c" : "#24304e"); if (m) { icon(m, x + 6, a + 17, true); hpBar(x + 4, a + 40, 28, m.hp / maxHp(m)); } }
+    L.forEach(([n, , , c], j) => { const [x, y] = at(j), on = j === mi; round(x, y, 74, 31, on ? "#ffe060" : "#182038"); round(x + 1, y + 1, 72, 29, c); ctx.globalAlpha = k * 0.18; rect(x + 3, y + 2, 68, 10, "#fff"); ctx.globalAlpha = k; GLYPH[n](x + 29, y + 4 - (on ? Math.round(Math.abs(Math.sin(G.t * 0.1)) * 2) : 0)); white(n, x + 37, y + 18, 1); }); ctx.restore(); ctx.globalAlpha = 1;
+  }, tap(x, y) { const j = L.findIndex((_, q) => { const [a, b] = at(q); return x >= a - 1 && x < a + 76 && y >= b - 1 && y < b + 33; }); if (j >= 0) { mi = j; press("a"); } else if (y < top - 50) press("b"); else if (y < top - 4 && S.party.length) { mi = L.findIndex((q) => q[0] === "EQUIPO"); press("a"); } } });
+  await tween(8, (t) => { k = t; }); flush(); const out = (r) => { drop(l); return r; };
+  for (;;) {
+    const b = await btn(), n = L.length; if (b === "left") mi = (mi + n - 1) % n; else if (b === "right") mi = (mi + 1) % n; else if (b === "up") mi = mi >= 3 ? mi - 3 : Math.min(n - 1, mi + (rowsN - 1) * 3); else if (b === "down") mi = mi + 3 < n ? mi + 3 : mi % 3;
+    else if (b === "a") { sfx("ok"); const f = L[mi][1]; if (!f) { mi = 0; return out(null); } l.hidden = L[mi][0] !== "GUARDAR"; const r = await f({}); l.hidden = false; flush(); if (r?.act) return out(r); continue; } else { sfx("no"); return out(null); } sfx("mover");
   }
 }
 /** Muestra una criatura grande en el centro mientras corre f. */

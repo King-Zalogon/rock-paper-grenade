@@ -1,4 +1,5 @@
 """La región de Liria: ciudades, rutas, cuevas, interiores, entrenadores y encuentros."""
+from acertijos import arrows, rooms
 from mapkit import Map, connect
 
 WOOD, WOOD2, STONE, TILE = (0, 7), (2, 7), (20, 14), [(8, 14), (11, 16)]
@@ -300,6 +301,7 @@ stair(h1, 18, 4, "hq2", [17, 5, "l"]); stair(h2, 18, 4, "hq1", [17, 5, "l"], Fal
 h1.prop("mostrador", 9, 10).prop("planta", 3, 4).prop("computadora", 5, 3).prop("computadora", 6, 3).prop("arcade", 14, 4); h2.prop("silo", 13, 1).prop("tambores", 7, 13).prop("libros", 5, 3).prop("computadora", 15, 12); h3.prop("computadora", 8, 3).prop("computadora", 9, 3).prop("tuberia", 15, 3).prop("computadora", 12, 3).prop("columna", 5, 7).prop("columna", 16, 7)
 h1.tr("Recluta Umbra", "", "umbra", 5, 12, "r", [("dracune", 36), ("criniotherme", 36)], "¡Sin credencial no se pasa!", "¡Pasá, pasá!", "El ascensor no anda. Hay que subir por la escalera.", 4).tr("Científico", "Klaus", "cientifico", 16, 7, "l", [("exclawvate", 36), ("voltala", 37)], "¡Mis cálculos dicen que perdés!", "Error de redondeo.", "El generador de eclipses funciona con FreeMon encerrados. No estoy orgulloso.", 4)
 h2.tr("Recluta Umbra", "", "umbra", 15, 8, "u", [("abisal", 37), ("noctalo", 37)], "¡Alarma! ¡Intruso!", "¡Falsa alarma! ¡No hay nadie!", "Nox está en el último piso.", 3).tr("Recluta Umbra", "", "umbra", 10, 12, "r", [("noctalo", 37), ("cavernal", 37)], "¡De acá no pasás!", "Bueno, un poquito.", "Me hubiera dedicado a la panadería.", 3).tr("Científica", "Ada", "cientifica", 5, 9, "u", [("tronarca", 38), ("exclawvate", 38)], "¡Probá mi último experimento!", "Vuelta al pizarrón.", "Liberá a los FreeMon, por favor. Yo no me animo.", 3).item("tm:bomba_lodo", 13, 10).item("hiperpocion", 17, 13)
+h2.kw["pf"] = "p_hq2"
 h3.npc("jefe", 11, 6, "d", sc="nox1", no="hq_ok", id="nox1").npc("admin", 9, 7, "d", sc="nox1", no="hq_ok", id="nv").trig_(6, 9, 13, 1, "nox1", no="hq_ok").trig_(6, 5, 1, 4, "nox1", no="hq_ok").item("capsula_maestra", 17, 5)
 
 # ==================== Ruta 8 y Monte Brasa ====================
@@ -376,7 +378,10 @@ EV = [["monolito", 14, 49, 52], ["granitojo", 12, 49, 52], ["minabismo", 12, 49,
 v = cave("victoria1", "Calle Victoria", 38, 36, [(16, 28, 6, 6), (4, 24, 30, 5), (4, 14, 5, 10), (4, 12, 18, 4), (28, 10, 6, 14), (18, 16, 6, 5), (18, 4, 16, 4), (28, 6, 6, 5)], base="gris", music="mazmorra", bg="cueva", enc=dict(g=EV))
 puerta(v, 18, 33, "ruta10", [14, 6, "d"]); stair(v, 19, 4, "victoria2", [5, 26, "u"])
 v.obst("piedra", 28, 9).obst("piedra", 29, 9).obst("piedra", 30, 9).obst("piedra", 31, 9).obst("piedra", 32, 9).obst("piedra", 33, 9).prop("cristal", 6, 25).prop("cristal2", 30, 14).prop("cristal", 21, 13).pebbles(20)
-v.tr("Entrenador", "Dorian", "caballero", 24, 27, "u", [("ferricran", 51), ("selmatek", 50)], "¡En guardia!", "¡Qué honor!", "Los cuatro de la Liga no descansan entre combate y combate. Vos tampoco.", 3).tr("Entrenadora", "Lena", "modelo", 32, 17, "l", [("cardinale", 50), ("novaquarius", 51)], "¿Llegaste hasta acá con esos zapatos?", "Tus zapatos son geniales.", "Uso tacos hasta en la montaña.", 3).tr("Monje", "Tenzin", "monje", 7, 18, "l", [("granitojo", 51), ("cardon", 51)], "La victoria está dentro tuyo.", "Y la derrota, dentro mío.", "Respirá hondo. Falta poco.", 2)
+v.tr("Entrenador", "Dorian", "caballero", 20, 27, "u", [("ferricran", 51), ("selmatek", 50)], "¡En guardia!", "¡Qué honor!", "Los cuatro de la Liga no descansan entre combate y combate. Vos tampoco.", 3).tr("Entrenadora", "Lena", "modelo", 32, 17, "l", [("cardinale", 50), ("novaquarius", 51)], "¿Llegaste hasta acá con esos zapatos?", "Tus zapatos son geniales.", "Uso tacos hasta en la montaña.", 3).tr("Monje", "Tenzin", "monje", 7, 18, "l", [("granitojo", 51), ("cardon", 51)], "La victoria está dentro tuyo.", "Y la derrota, dentro mío.", "Respirá hondo. Falta poco.", 2)
+v.kw.update(pf="p_victoria1", gs="piedra"); [v.prop("rocag" if x == 29 else "rocam", x, 21) for x in (28, 32)]; v.gate(30, 22, "a").gate(31, 22, "a")
+for x, y in ((25, 24), (25, 25), (28, 26), (28, 27), (31, 28), (32, 28), (33, 28), (22, 26), (22, 27)): v.prop("roca", x, y)
+[v.set(x, y, ".") for x in range(21, 34) for y in range(24, 29) if v.at(x, y) == "c"]; v.ball(24, 26).ball(30, 26).piece("p", 26, 28, "a").piece("p", 33, 25, "a").look(29, 22, "Dos placas, dos piedras. Quien llega hasta acá sabe empujar.")
 v.item("tm:terremoto", 20, 18).item("revivir_max", 20, 13).item("ultracapsula", 5, 13, 3)
 for y in (15, 16): v.fill(19, y, 2, 1, "gris"); [v.set(x, y, "c") for x in (19, 20)]
 v2 = cave("victoria2", "Calle Victoria 2P", 36, 32, [(4, 22, 8, 7), (12, 24, 16, 4), (24, 14, 6, 10), (6, 12, 24, 4), (6, 5, 6, 8), (12, 5, 18, 4), (14, 17, 6, 4)], base="gris", music="mazmorra", bg="cueva", enc=dict(g=EV))
@@ -405,42 +410,73 @@ o = cave("origen", "Cueva del Origen", 24, 26, [(9, 19, 6, 5), (6, 6, 12, 12), (
 puerta(o, 11, 23, "ruta7", [29, 10, "d"]); o.npc("#albaluna", 11, 8, "d", sc="yiinaang", no="yiinaang_ok", id="leg4"); o.spawns["in"] = [11, 22, "u"]; [o.prop("columna", x, y) for x in (7, 16) for y in (6, 11)]; [o.prop(p, x, y) for p, x, y in (("cristal", 9, 6), ("cristal2", 14, 6), ("cristal", 9, 15), ("cristal2", 14, 15))]
 
 # ==================== Gimnasios ====================
-SNAKE = ["XXXX.....XXXX", "XX....L....XX", "XX.........XX", "XXXXXX.XXXXXX", ".............", "XXXXXXXXXXXX.", ".............", ".............", ".XXXXXXXXXXXX", ".............", ".............", "XXXXX...XXXXX", ".............", "............."]
-ZIG = ["XXXX.....XXXX", "X.....L.....X", "X...........X", "XXXXXX.XXXXXX", "X...........X", "X.XXXXXXXXX.X", "X.X.......X.X", "X.X.XXXXX.X.X", "X...........X", "XXXXX...XXXXX", "X...........X", "X...........X", "X...XX.XX...X", "............."]
-OPEN = ["XX.........XX", "X.....L.....X", "X...........X", "XX..X...X..XX", "............X", "XXXXXXXX....X", "X...........X", "X....XXXXXXXX", "X............", "XXXXXXXX....X", "X...........X", "X...........X", "............X", "............."]
+TOP = ["XXXX.....XXXX", "XX....L....XX", "XX.........XX"]
+# X obstáculo   L líder   A B C barreras (D E F, las que empiezan abiertas)   a b c botones   p placa   o piedra que se empuja   * flor   ^ v < > cintas
+BOCHAS = TOP + ["XXXXXXAXXXXXX", ".............", ".p...XXX.....", ".....XXX.....", "X.Xo.....oX.X", "..X.......Xp.", "..X.......XXX", "XXXXXX.XXXXXX", ".............", ".............", "............."]
+CORRIENTE = ["XXXX.....XXXX", "X.....L.....X", "X...........X", "X^XXXXXXXXXvX", "X^Xv<<<<<<<vX", "X^XvXXXXXX^vX", "X...X...>...X", "X...X...X...X", "XXvXXv^XXXvXX", "X...........X", "X...........X", "X...XX.XX...X", "............."]
+FLORES = TOP + ["XXXXXXZXXXXXX", ".............", "XXXX.....XXXX", "XXXX**X**XXXX", "XXXX*****XXXX", "XXXXX****XXXX", "XXXX*****XXXX", "XXXX.....XXXX", ".............", ".............", "............."]
+FLECHAS = TOP + ["XXXXXX.XXXXXX"] + ["............."] * 10
 
 
-def gym(id, name, wall, floor, plan, block, leader, sc, helper="canchero", bg="interior", water=False):
-    m = Map(id, name, 13, 18, kind="in", music="gimnasio", bg=bg).room(WALLS[wall], floor); cells = set()
-    for y, row in enumerate(plan):
+def salas(cols, seed, want):
+    """Plano de un gimnasio con nueve salas y barreras de colores."""
+    door, btn = rooms(cols, seed, want); g = [list("X" * 13) for _ in range(14)]
+    for y, row in enumerate(TOP): g[y] = list(row)
+    for i in range(9):
+        cx, y0, h = 2 + i % 3 * 4, (4, 8, 12)[i // 3], (3, 3, 2)[i // 3]
+        for x in (cx - 1, cx, cx + 1):
+            for y in range(y0, y0 + h): g[y][x] = "."
+        if i in btn: g[y0][cx + 1] = btn[i]
+    for (a, b), k in door.items():
+        if k == "#": continue
+        cx, y0 = 2 + a % 3 * 4, (4, 8, 12)[a // 3]; x, y = (cx + 2, y0 + 1) if b == a + 1 else (cx, y0 + 3); g[y][x] = "." if k is None else {"a": "A", "b": "B", "c": "C", "A": "D", "B": "E", "C": "F"}[k]
+    g[3][6] = "."; return ["".join(r) for r in g]
+
+
+def gym(id, name, wall, floor, plan, block, leader, sc, helper="canchero", bg="interior", water=False, hx=9, hy=16, **kw):
+    m = Map(id, name, 13, 18, kind="in", music="gimnasio", bg=bg, pf="m" + id[3:], **kw).room(WALLS[wall], floor); cells = set()
+    for y, row in enumerate(plan, 3):
         for x, ch in enumerate(row):
-            if ch == "X": cells.add((x, y + 3))
-            if ch == "L": m.npc(leader, x, y + 3, "d", sc=sc, id=sc)
+            if ch == "X": cells.add((x, y))
+            elif ch == "L": m.npc(leader, x, y, "d", sc=sc, id=sc)
+            elif ch in "ABCDEF": m.gate(x, y, "abcabc"["ABCDEF".index(ch)], ch in "DEF")
+            elif ch == "Z": m.gate(x, y, "f")
+            elif ch in "abc": m.piece("b", x, y, ch)
+            elif ch == "p": m.piece("p", x, y, "a")
+            elif ch == "o": m.ball(x, y)
+            elif ch == "*": m.piece("f", x, y)
+            elif ch in "^v<>": m.set(x, y, str("^v<>".index(ch) + 1))
     if water: m.water(cells, "gris"); [m.set(x, y, "#") for x, y in cells]
-    else: [m.prop(block, x, y - (1 if block in ("tambores_",) else 0)) for x, y in sorted(cells, key=lambda c: c[1])]
-    m.mat(6); m.npc(helper, 4 if plan is not OPEN else 9, 16, "r", sc="consejo_" + id, id="cj"); return m
+    else: [m.prop(block, x, y) for x, y in sorted(cells, key=lambda c: c[1])]
+    m.mat(6); m.npc(helper, hx, hy, "l" if hx > 6 else "r", sc="consejo_" + id, id="cj"); return m
 
 
-g1 = gym("gim1", "Gimnasio Roble", "ladrillo", (18, 13), SNAKE, "roca", "capataz", "lider1")
-g1.tr("Minero", "Pepe", "minero", 9, 13, "l", [("grintot", 10), ("rockitten", 10)], "¡Acá se viene a sudar!", "¡Me quedé sin pico!", "Roco usa FreeMon de tierra. El agua los deja hechos barro.", 4).tr("Joven", "Fito", "nene", 3, 10, "r", [("guijin", 11), ("pual", 11)], "¡Te hago puré!", "Puré de mí.", "Un día voy a ser líder.", 4)
-g2 = gym("gim2", "Gimnasio Coral", "agua", (12, 14), ZIG, "", "capitan", "lider2", "playero", water=True)
-g2.tr("Nadador", "Gastón", "nadador", 6, 14, "d", [("velin", 16), ("nebufin", 16)], "¡Al agua, patos!", "Me hundí.", "Cuidado con el piso mojado.", 2).tr("Marinera", "Azul", "nadador", 3, 5, "r", [("mechin", 17), ("squink", 17)], "¡A estribor!", "¡A pique!", "El capitán tiene un Shrab durísimo.", 3).tr("Nadador", "Lisandro", "nadador", 9, 5, "l", [("brumol", 17), ("dollfin", 17)], "¡Hombre al agua!", "Ese era yo.", "Los eléctricos le hacen cosquillas de más al capitán.", 3)
-g3 = gym("gim3", "Gimnasio Voltaje", "rayas", (15, 14), OPEN, "tambores", "cientifico", "lider3")
-g3.tr("Científica", "Nora", "cientifica", 3, 13, "r", [("zumil", 23), ("chispana", 23)], "¡No toques los cables!", "Te dije que no los tocaras.", "Todo es cuestión de polos opuestos.", 4).tr("Guitarrista", "Ringo", "canchero", 9, 9, "l", [("grillin", 24), ("nimbel", 24)], "¡Uno, dos, tres, va!", "Desafiné.", "El doctor pone música clásica mientras entrena.", 4).tr("Científico", "Tomás", "cientifico", 8, 5, "d", [("voltala", 25)], "¡Alto voltaje!", "Cortocircuito.", "El doctor te espera.", 3)
-g4 = gym("gim4", "Gimnasio Jacarandá", "hojas", (10, 24), SNAKE, "arbusto", "florista", "lider4", "abuela")
-g4.tr("Florista", "Violeta", "florista", 9, 13, "l", [("catedralga", 28), ("catedralga", 28)], "¡No pises las flores!", "Las pisaste.", "El perfume de este lugar da sueño. En serio.", 4).tr("Florista", "Jazmín", "florista", 3, 10, "r", [("floraculo", 29), ("floraculo", 29)], "¡Mis plantas tienen hambre!", "Se quedaron sin postre.", "Flora habla con las plantas y las plantas le contestan.", 4).tr("Florista", "Margarita", "florista", 9, 5, "l", [("cervarrecife", 30), ("cardon", 30)], "Me quiere, no me quiere...", "No me quiere.", "¡Fuego no! Bueno, un poquito.", 3)
+def flechas(m, cells, start, goal, rock, *n, **k):
+    """Pone en el mapa las flechas, los frenos y las piedras que encontró la semilla."""
+    taken = {(q["x"], q["y"]) for q in m.npcs}
+    for (x, y), c in sorted(arrows(m, set(cells) - taken, start, goal, *n, **k).items(), key=lambda q: q[0][1]): m.prop(rock, x, y) if c == "#" else m.set(x, y, c)
+
+
+g1 = gym("gim1", "Gimnasio Roble", "ladrillo", (18, 13), BOCHAS, "roca", "capataz", "lider1", gs="piedra")
+g1.tr("Minero", "Pepe", "minero", 10, 14, "l", [("grintot", 10), ("rockitten", 10)], "¡Acá se viene a sudar!", "¡Me quedé sin pico!", "Roco usa FreeMon de tierra. El agua los deja hechos barro.", 4).tr("Joven", "Fito", "nene", 1, 7, "r", [("guijin", 11), ("pual", 11)], "¡Te hago puré!", "Puré de mí.", "Un día voy a ser líder.", 4)
+g2 = gym("gim2", "Gimnasio Coral", "agua", (12, 14), CORRIENTE, "", "capitan", "lider2", "playero", water=True, sl="agua")
+g2.tr("Nadador", "Gastón", "nadador", 7, 10, "l", [("velin", 16), ("nebufin", 16)], "¡Al agua, patos!", "Me hundí.", "Cuidado con el piso mojado.", 2).tr("Marinera", "Azul", "nadador", 9, 10, "r", [("mechin", 17), ("squink", 17)], "¡A estribor!", "¡A pique!", "El capitán tiene un Shrab durísimo.", 3).tr("Nadador", "Lisandro", "nadador", 9, 5, "l", [("brumol", 17), ("dollfin", 17)], "¡Hombre al agua!", "Ese era yo.", "Los eléctricos le hacen cosquillas de más al capitán.", 3)
+g3 = gym("gim3", "Gimnasio Voltaje", "rayas", (15, 14), salas("ab", 0, 11), "tambores", "cientifico", "lider3", gs="luz", hx=7, hy=15)
+g3.tr("Científica", "Nora", "cientifica", 1, 13, "r", [("zumil", 23), ("chispana", 23)], "¡No toques los cables!", "Te dije que no los tocaras.", "Todo es cuestión de polos opuestos.", 4).tr("Guitarrista", "Ringo", "canchero", 11, 13, "l", [("grillin", 24), ("nimbel", 24)], "¡Uno, dos, tres, va!", "Desafiné.", "El doctor pone música clásica mientras entrena.", 4).tr("Científico", "Tomás", "cientifico", 5, 9, "r", [("voltala", 25)], "¡Alto voltaje!", "Cortocircuito.", "El doctor te espera.", 3)
+g4 = gym("gim4", "Gimnasio Jacarandá", "hojas", (10, 24), FLORES, "arbusto", "florista", "lider4", "abuela", gs="planta")
+g4.tr("Florista", "Violeta", "florista", 11, 14, "l", [("catedralga", 28), ("catedralga", 28)], "¡No pises las flores!", "Las pisaste.", "El perfume de este lugar da sueño. En serio.", 4).tr("Florista", "Jazmín", "florista", 2, 7, "r", [("floraculo", 29), ("floraculo", 29)], "¡Mis plantas tienen hambre!", "Se quedaron sin postre.", "Flora habla con las plantas y las plantas le contestan.", 4).tr("Florista", "Margarita", "florista", 9, 5, "l", [("cervarrecife", 30), ("cardon", 30)], "Me quiere, no me quiere...", "No me quiere.", "¡Fuego no! Bueno, un poquito.", 3)
 g5 = Map("gim5", "Gimnasio Bruma", 19, 18, kind="in", music="gimnasio", bg="noche").room(WALLS["sombra"], (14, 15)); [g5.prop("maceta" if (x + y) % 2 else "maceta", x, y) for x in range(19) for y in range(3, 17) if x in (6, 12) or y in (7, 12)]; g5.mat(9)
 PADS = [((7, 13), (1, 13)), ((11, 13), (17, 3)), ((5, 16), (13, 8)), ((17, 11), (1, 3)), ((5, 6), (17, 16)), ((13, 16), (5, 8)), ((1, 11), (11, 8)), ((7, 11), (7, 6)), ((13, 3), (7, 16)), ((11, 11), (11, 16))]
 for a, b in PADS:
     for p, q in ((a, b), (b, a)): g5.paste(g5.art.get("indoor_floors", 36, 22), *p); g5.warp(*p, "gim5", [*q, "="])
 g5.npc("bruja", 9, 4, "d", sc="lider5", id="lider5").npc("discipulo", 8, 15, "r", sc="consejo_gim5", id="cj")
 g5.tr("Médium", "Úrsula", "bruja", 3, 14, "d", [("noctula", 33), ("brumol", 33)], "¡Apareciste de la nada!", "Y yo desaparezco.", "Los cuadros flechados te llevan a otra sala.", 2).tr("Bruja", "Hécate", "bruja", 15, 10, "d", [("cavernal", 34), ("dracune", 34)], "¡Abracadabra!", "Pata de palo.", "Elvira se ríe hasta dormida.", 2).tr("Médium", "Ramiro", "mago", 3, 9, "d", [("abisal", 35), ("noctula", 34)], "Sabía que ibas a venir.", "Eso no lo sabía.", "Estás cerca. O lejos. Depende.", 2)
-g6 = gym("gim6", "Gimnasio Forja", "metal", (8, 15), OPEN, "roca2", "caballero", "lider6", "minero")
-g6.tr("Herrero", "Vulcano", "minero", 3, 13, "r", [("exclawvate", 38), ("boltnu", 38)], "¡Al yunque!", "¡Me martillé el dedo!", "El metal le teme al fuego. Yo también.", 4).tr("Caballera", "Juana", "caballero", 9, 9, "l", [("grimachin", 39), ("grimachin", 39)], "¡Por el honor de Forja!", "¡Con honor!", "Acerina pulió su armadura con lágrimas ajenas.", 4).tr("Paladín", "Rodrigo", "paladin", 8, 5, "d", [("tigrock", 39), ("allagon", 40)], "¡Mi escudo no se rompe!", "Tenía una rajadura.", "Pasá, la dama te espera.", 3)
+g6 = gym("gim6", "Gimnasio Forja", "metal", (8, 15), FLECHAS, "roca2", "caballero", "lider6", "minero")
+g6.tr("Herrero", "Vulcano", "minero", 2, 15, "r", [("exclawvate", 38), ("boltnu", 38)], "¡Al yunque!", "¡Me martillé el dedo!", "El metal le teme al fuego. Yo también.", 4).tr("Caballera", "Juana", "caballero", 10, 15, "l", [("grimachin", 39), ("grimachin", 39)], "¡Por el honor de Forja!", "¡Con honor!", "Acerina pulió su armadura con lágrimas ajenas.", 4).tr("Paladín", "Rodrigo", "paladin", 9, 5, "l", [("tigrock", 39), ("allagon", 40)], "¡Mi escudo no se rompe!", "Tenía una rajadura.", "Pasá, la dama te espera.", 3)
 g7 = Map("gim7", "Gimnasio Nevada", 13, 18, kind="in", music="gimnasio", bg="hielo").room(WALLS["hielo"], (22, 13)).mat(6); g7.ice = (0, 7, 13, 8); g7.npc("helada", 6, 4, "d", sc="lider7", id="lider7").npc("nene", 9, 16, "l", sc="consejo_gim7", id="cj")
 g7.tr("Patinadora", "Nina", "helada", 3, 5, "r", [("houndice", 42), ("fribbit", 42)], "¡Cuidado que patina!", "Patiné.", "Pensá en los rebotes.", 2).tr("Esquiador", "Lars", "canchero", 9, 6, "l", [("snowrilla", 43), ("heronquak", 42)], "¡Slalom!", "Me salí de la pista.", "Nieves toma mate frío. Mate. Frío.", 2)
-g8 = gym("gim8", "Gimnasio Cenit", "negro", (15, 15), SNAKE, "cristal2", "mago", "lider8", "discipulo", bg="cielo")
-g8.tr("Astrónoma", "Selene", "cientifica", 9, 13, "l", [("monolito", 46), ("miaownolith", 46)], "¡Las estrellas te delatan!", "Estaba nublado.", "Lo cósmico le teme a la sombra.", 4).tr("Mago", "Nebulón", "mago", 3, 10, "r", [("noctalo", 47), ("pyraminx", 47)], "¡Desafiá la gravedad!", "Me caí.", "El maestro ve tres jugadas adelante.", 4).tr("Astrónomo", "Galo", "cientifico", 9, 5, "l", [("angesnow", 48), ("jemuar", 48)], "¡Big bang!", "Pequeño puf.", "Dale, que te espera el infinito.", 3)
+g8 = gym("gim8", "Gimnasio Cenit", "negro", (15, 15), salas("abc", 0, 20), "cristal2", "mago", "lider8", "discipulo", bg="cielo", gs="luz", hx=7, hy=15)
+g8.tr("Astrónoma", "Selene", "cientifica", 9, 13, "r", [("monolito", 46), ("miaownolith", 46)], "¡Las estrellas te delatan!", "Estaba nublado.", "Lo cósmico le teme a la sombra.", 4).tr("Mago", "Nebulón", "mago", 1, 9, "r", [("noctalo", 47), ("pyraminx", 47)], "¡Desafiá la gravedad!", "Me caí.", "El maestro ve tres jugadas adelante.", 4).tr("Astrónomo", "Galo", "cientifico", 9, 5, "l", [("angesnow", 48), ("jemuar", 48)], "¡Big bang!", "Pequeño puf.", "Dale, que te espera el infinito.", 3)
 
 
 def ice(m, x0, y0, w, h, start, goal, rocks, rock="roca2"):
@@ -470,6 +506,8 @@ def ice(m, x0, y0, w, h, start, goal, rocks, rock="roca2"):
     m.steps = best[0]
 
 
+flechas(g6, g6.rect(0, 7, 13, 7), (6, 16), (6, 6), "roca2", 20, 18, 7)
+flechas(h2, h2.rect(12, 6, 7, 5), (17, 5), (15, 11), "tambores", 9, 9, 4, least=2)
 ice(g7, 0, 7, 13, 8, (6, 15), (6, 6), 13)
 ice(g, 4, 10, 26, 15, (16, 26), (16, 9), 48, "roca2")
 
