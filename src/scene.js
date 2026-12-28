@@ -3,10 +3,11 @@ import { ABILITIES, D, STATS, TYPE_IDS, effect, sp } from "./data.js";
 import { Battle } from "./battle.js";
 import { G, IMG, V, W, btn, cover, ctx, drop, flush, frame, held, press, pressed, push, tween, wait } from "./core.js";
 import { box, hpBar, item, mon, rect, round, shade, statusTag, text, textW, trainer, typeTag, white, wrap, xpBar } from "./gfx.js";
-import { HUES, Parts, ambientBack, ambientFront, speedLines, typeColor, zone } from "./fx.js";
+import { HUES, Parts, ambientBack, ambientFront, phase, speedLines, typeColor, zone } from "./fx.js";
+import { pad, rain, sceneBack, sceneLive } from "./paisaje.js";
 import { emitters, hasPart, traits } from "./rig.js";
 import { gender, maxHp, name, stats } from "./mon.js";
-import { cry, jingle, music, sfx } from "./audio.js";
+import { cry, jingle, music, sfx, side as pan } from "./audio.js";
 import { menu, names } from "./ui.js";
 import { bagScreen, forgetScreen, partyScreen } from "./menus.js";
 
@@ -17,7 +18,7 @@ const calm = () => ({ sq: 0, lean: 0, open: 0, flap: 0, lash: 0 });
 
 class Scene {
   constructor(o) { Object.assign(this, { bg: "pasto", msgL: [""], n: 0, off: 1, e: null, p: null, fx: null, wx: null, shake: 0, tr: 0, mask: 0, balls: null, parts: new Parts(), lines: null, flash: 0, ring: null, stop: 0 }, o); }
-  update() { this.parts.update(); if (this.shake > 0) this.shake = Math.max(0, this.shake - 0.22); if (this.flash > 0) this.flash = Math.max(0, this.flash - 0.09); if (this.ring && ++this.ring.t > this.ring.n) this.ring = null; for (const v of [this.e, this.p]) if (v?.m && v.show) this.aura(v); }
+  update() { this.parts.update(); if (this.p?.show && this.p.m?.hp > 0 && this.p.m.hp < maxHp(this.p.m) * 0.2 && G.t % 70 === 0 && !G.bot) sfx("latido"); if (this.shake > 0) this.shake = Math.max(0, this.shake - 0.22); if (this.flash > 0) this.flash = Math.max(0, this.flash - 0.09); if (this.ring && ++this.ring.t > this.ring.n) this.ring = null; for (const v of [this.e, this.p]) if (v?.m && v.show) this.aura(v); }
   /** Partículas que una criatura larga sola: llamas, chispas y estados. */
   aura(v) {
     const back = v === this.p, x = (back ? PX : EX) + (v.dx || 0), y = (back ? PY : EY) + (v.dy || 0) - (v.up || 0); if (v.sc < 1 || (v.al ?? 1) < 0.6) return;
@@ -27,13 +28,13 @@ class Scene {
     if (st === "psn" || st === "tox") this.parts.emit(X, Y, "veneno"); else if (st === "brn") this.parts.emit(X, Y, "fuego"); else if (st === "par") { this.parts.emit(X, Y, "electrico"); this.parts.emit(X, Y, "electrico"); } else if (st === "frz") this.parts.add({ x: X, y: Y, c: "#ffffff", s: 1, n: 12 });
   }
   draw() {
-    UP = Math.round(V.oy * 0.42); EY = 6 - UP; const [zx, zy, zw, zh] = zone(), bk = Math.max(zh / 112, zw / 256); const i = Math.max(0, D.meta.bg.indexOf(this.bg)), s = Math.round(this.off * 240), q = Math.ceil(this.shake), sx = q ? Math.round((Math.random() * 2 - 1) * q) : 0, sy = q ? Math.round((Math.random() * 2 - 1) * q * 0.6) : 0;
-    ctx.save(); ctx.translate(sx, sy); ctx.drawImage(IMG.fondos, 0, i * 112, 256, 112, Math.round(120 - 128 * bk - this.off * 8), Math.round(112 - 112 * bk), Math.round(256 * bk), Math.round(112 * bk)); ambientBack(this.bg);
+    UP = Math.round(V.oy * 0.42); EY = 6 - UP; const [zx, zy, zw, zh] = zone(), s = Math.round(this.off * 240), q = Math.ceil(this.shake), sx = q ? Math.round((Math.random() * 2 - 1) * q) : 0, sy = q ? Math.round((Math.random() * 2 - 1) * q * 0.6) : 0;
+    const hy = 46 - UP; ctx.save(); ctx.translate(sx, sy); sceneBack(this.bg, zx, zy - 4, zw, zh + 8, hy); sceneLive(this.bg, zx, zy, zw, hy, phase() === 0); const pads = () => { pad(this.bg, EX + 32 - s, EY + FLOOR_E, 46, 11); pad(this.bg, PX + 32 + s, 112, 62, 13); }; pads(); ambientBack(this.bg);
     if (this.wx) { ctx.globalAlpha = 0.16; rect(zx, zy, zw, zh, { sun: "#ffc020", rain: "#203880", hail: "#d0f0ff" }[this.wx]); ctx.globalAlpha = 1; } if (this.lines) speedLines(...this.lines);
-    ctx.drawImage(IMG.islas, 0, i * 57, 96, 57, EX - 16 - s, 38 - UP, 96, 57); ctx.drawImage(IMG.islas, 96, i * 57, 96, 57, PX - 20 + s, 84, 96, 57);
+    if (this.lines) pads();
     this.shadow(this.e, EX - s, EY + FLOOR_E, 21); const eFront = this.e?.front; if (!eFront) this.side(this.e, EX - s, EY, false); this.side(this.p, PX + s, PY, true); if (eFront) this.side(this.e, EX, EY, false);
     if (this.wx && this.wx !== "sun") { ctx.fillStyle = this.wx === "rain" ? "#a8c8ff" : "#ffffff"; for (let k = 0; k < 36; k++) { const t = G.t * (this.wx === "rain" ? 5 : 2) + k * 53; const x = (k * 71 - t * 0.4) % zw, y = zy + t % zh; ctx.fillRect(Math.round(zx + (x < 0 ? x + zw : x)), y, this.wx === "rain" ? 1 : 2, this.wx === "rain" ? 6 : 2); } }
-    ambientFront(this.bg); this.parts.draw();
+    ambientFront(this.bg); if (this.wet) { ctx.save(); ctx.beginPath(); ctx.rect(zx, zy, zw, zh); ctx.clip(); ctx.translate(-V.ox, -V.oy); rain(0, 0); ctx.restore(); } this.parts.draw();
     if (this.ring) { const { x, y, t, n, c, r } = this.ring; ctx.globalAlpha = 1 - t / n; ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, 4 + r * t / n, (4 + r * t / n) * 0.7, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
     if (this.fx) { const [y, fw, fh, n] = D.meta.anims[this.fx.an], k = Math.min(n - 1, Math.floor(this.fx.t / this.fx.sp)); ctx.drawImage(IMG.anims, k * fw, y, fw, fh, Math.round(this.fx.x - fw / 2), Math.round(this.fx.y - fh / 2), fw, fh); }
     if (this.flash) { ctx.globalAlpha = Math.min(0.75, this.flash); rect(zx, zy, zw, zh, "#fff"); ctx.globalAlpha = 1; } ctx.restore();
@@ -126,7 +127,7 @@ class Scene {
   async anim(s, f, mv) {
     if (G.S?.opts?.fx === 0) return; const self = mv.c === "S" && !mv.e.some((e) => /^(foe|psn|tox|par|slp|brn|frz|cnf|leech)/.test(e)), t = this.me(self ? s : f), u = this.me(s), foe = t === this.e, x = (foe ? EX : PX) + 32, y = (foe ? EY : PY) + 34, big = mv.c !== "S" && mv.p >= 85;
     if (big) { this.lines = [mv.t, 0, s.id ? -1 : 1]; tween(10, (k) => { if (this.lines) this.lines[1] = k; }); } u.front = true;
-    const n = D.meta.anims[mv.an][3], sp2 = n > 11 ? 2 : n > 7 ? 3 : 4, go = async () => { this.fx = { an: mv.an, x, y, t: 0, sp: sp2 }; sfx({ fuego: "romper", agua: "agua", electrico: "evo", hielo: "clic", tierra: "romper" }[mv.t] || (mv.c === "S" ? "evo" : "debil")); while (this.fx.t < n * sp2) { this.fx.t++; await frame(); } this.fx = null; };
+    const n = D.meta.anims[mv.an][3], sp2 = n > 11 ? 2 : n > 7 ? 3 : 4, go = async () => { this.fx = { an: mv.an, x, y, t: 0, sp: sp2 }; pan(x > 120 ? 0.4 : -0.4); sfx(mv.c === "S" ? "evo" : "t_" + mv.t); pan(0); while (this.fx.t < n * sp2) { this.fx.t++; await frame(); } this.fx = null; };
     if (!u.m || !u.show) await go(); else if (mv.c === "F") await this.strike(u, s.id ? -1 : 1, mv, go); else if (mv.c === "E") await this.cast(u, s.id ? -1 : 1, mv, [x, y], go); else await this.trick(u, mv, self, [x, y], go);
     u.front = false; u.trail = null; Object.assign(u, { dx: 0, dy: 0, rot: 0, al: 1, tint: null }); u.a = calm(); if (this.lines) { const L = this.lines; tween(8, (k) => { L[1] = 1 - k; }).then(() => { if (this.lines === L) this.lines = null; }); }
   }
@@ -242,7 +243,7 @@ class Scene {
   }
   async ran() { sfx("puerta"); }
   async end(b) {
-    if (b.trainer && b.result === "win") { music("victoria"); this.e.show = false; this.e.tr = b.trainer.sprite; this.tr = 1; await tween(18, (t) => { this.tr = 1 - t; }); await this.msg(`¡Le ganaste a ${b.trainer.full}!`); for (const p of (b.trainer.lose || "").split("|")) if (p) await this.say(p); }
+    if (b.trainer && b.result === "win") { music(b.trainer.boss ? "gloria" : "victoria"); this.e.show = false; this.e.tr = b.trainer.sprite; this.tr = 1; await tween(18, (t) => { this.tr = 1 - t; }); await this.msg(`¡Le ganaste a ${b.trainer.full}!`); for (const p of (b.trainer.lose || "").split("|")) if (p) await this.say(p); }
     if (b.result === "lose") await this.msg("¡No te quedan FreeMon para pelear!");
   }
   async say(p) { await this.msg(p); await this.key(30); }
@@ -256,7 +257,7 @@ async function wipe(boss) {
 }
 /** Corre un combate completo en pantalla y devuelve el objeto Battle ya terminado. */
 export async function fight(o) {
-  music(o.music || "batalla"); const w = await wipe(o.trainer?.boss || o.legend); const ui = new Scene({ bg: o.bg || "pasto" }), b = new Battle({ ...o, ui }); ui.lastXp = new Map(o.party.map((m) => [m, m.xp])); for (const m of o.party) delete m.showXp;
+  music(o.music || (o.trainer ? "batalla" : "salvaje")); const w = await wipe(o.trainer?.boss || o.legend); const ui = new Scene({ bg: o.bg || "pasto", wet: o.wet }), b = new Battle({ ...o, ui }); ui.lastXp = new Map(o.party.map((m) => [m, m.xp])); for (const m of o.party) delete m.showXp;
   G.fast = G.S?.opts?.vel ? 1.8 : 1; try { const pr = b.run(); drop(w); await pr; await ui.close(); } finally { G.fast = 1; } return b;
 }
 

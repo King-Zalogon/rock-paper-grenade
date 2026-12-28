@@ -11,9 +11,6 @@ import world  # noqa: E402,F401
 
 atlas, data = pack(ROOT)
 atlas.save(ROOT / "assets/tiles.png", optimize=True)
-A = Map.art; fx = Image.new("RGBA", (16 * 16, 16))
-for i, (sh, x, y) in enumerate([("outdoor", 11, 34), ("outdoor", 12, 34), ("outdoor", 13, 34), ("outdoor_nature", 17, 3), ("outdoor_nature", 9, 3), ("outdoor_nature", 25, 3), ("outdoor_nature", 25, 35)]): fx.paste(A.get(sh, x, y), (i * 16, 0))
-fx.save(ROOT / "assets/fx.png")
 (ROOT / "data/maps.json").write_text("{\n" + ",\n".join(json.dumps(k) + ":" + json.dumps(v, ensure_ascii=False, separators=(",", ":")) for k, v in data.items()) + "\n}\n")
 print(len(data), "mapas, atlas", atlas.size, (ROOT / "data/maps.json").stat().st_size // 1024, "KB")
 if "--vista" in sys.argv:

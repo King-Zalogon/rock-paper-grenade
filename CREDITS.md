@@ -20,8 +20,12 @@ Los sprites de las otras 102 criaturas, y los de entrenadores, personajes, escen
 - [JRPG Collection](https://opengameart.org/content/jrpg-collection)
 - [JRPG Collection 2](https://opengameart.org/content/jrpg-collection-2)
 
-Cambios: convertida a MP3 y, en las piezas que estaban en MIDI, sintetizada con sonido de 8 bits. Los efectos de sonido se generan por código.
+Cambios: las partituras MIDI de esas colecciones se orquestaron de nuevo y se grabaron en estéreo con `tools/musica.py`. Esa versión se distribuye también bajo CC BY 4.0.
+
+Once temas son originales, escritos por Claude para este juego: `albor`, `marcha`, `costa`, `bosque`, `jacaranda`, `forja`, `voltaje`, `salvaje`, `umbra_c`, `alba` y `encuentro`.
+
+Los instrumentos son del banco FluidR3 GM, de Frank Wen, con licencia MIT ([licencias/fluidr3-MIT.txt](licencias/fluidr3-MIT.txt)). Los efectos de sonido y el ambiente se generan por código.
 
 ## Código, guion y mapas
 
-Escritos por Claude para este proyecto, por encargo de Zalo.
+Escritos por Claude para este proyecto, por encargo de Zalo. Los paisajes de los combates, el agua, el pasto alto y el mapa de la región también se dibujan por código (`src/paisaje.js`).

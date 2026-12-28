@@ -3,7 +3,7 @@ import { D, itemInfo, sp } from "./data.js";
 import { G, IMG, V, canvas, ctx, flush, frame, held, press, pressed, push, tween, wait, stick } from "./core.js";
 import { box, char, icon, mon, rect, round, shade, text, textW, white, wrap } from "./gfx.js";
 import { chance, makeMon, name, rnd, weighted, xpFor, levelUp } from "./mon.js";
-import { jingle, music, sfx } from "./audio.js";
+import { ambient, jingle, music, preload, sfx, space } from "./audio.js";
 import { fight } from "./scene.js";
 import { Parts, air, clouds, darkness, fireflies, phase, shadow } from "./fx.js";
 import { checkEvolutions, mapScreen, nameMon, startMenu } from "./menus.js";
@@ -11,13 +11,14 @@ import { addMon, flag, give, has, healAll, setFlag } from "./state.js";
 import { say, yes } from "./ui.js";
 import { DIAG, DIR, DIR8, SPIN, diagonal, drift, closed, next, opens, press as step, puzzling, rolls, route } from "./ruta.js";
 import { gate, tile } from "./piezas.js";
+import { grass, paint, rain, rainy, sea, shafts } from "./paisaje.js";
 import { Vida } from "./vida.js";
 import { count, mark, talk as errand } from "./encargos.js";
 import { objective, objectiveTarget } from "./guia.js";
 
 const m0 = { pasto: ["#a8f060", "#58c040"], bosque: ["#80c850", "#388838"], nieve: ["#ffffff", "#c0e0f0"], tierra: ["#e8c878", "#a88848"], menta: ["#b0f8d8", "#48b890"], claro: ["#d0f878", "#78c040"], gris: ["#d0d0d8", "#888898"] };
 export { DIR }; const IDX = "dlru", OPP = { d: "u", u: "d", l: "r", r: "l" }, SIDE = { u: "n", d: "s", l: "w", r: "e" }, KEY = { up: "u", down: "d", left: "l", right: "r" };
-const FXG = { pasto: 3, arena: 3, tierra: 3, bosque: 4, gris: 4, menta: 4, claro: 5, nieve: 6 }, MX = 13, MY = 12;
+const MX = 13, MY = 12;
 const OFF = [0, 0], CX = () => V.w / 2 - 8 + OFF[0], CY = () => V.h / 2 - 8 + OFF[1]; // dónde queda quien juega en la pantalla: en el centro, salvo adentro, donde la cámara no se sale de la sala
 const hold = (pos, size, view) => { const c = pos - view / 2 + 8, max = size - view + 8; return Math.round(c - (max < -8 ? (size - view) / 2 : Math.max(-8, Math.min(max, c)))); };
 export class Lost extends Error {}
@@ -56,27 +57,26 @@ export class World {
     const m = D.maps[id], w = m.w + MX * 2, h = m.h + MY * 2, [a, g] = canvas(w * 16, h * 16), [b, o] = canvas(w * 16, h * 16), T = (c, t, x, y) => t && c.drawImage(IMG.tiles, t % 64 * 16, (t >> 6) * 16, 16, 16, x * 16, y * 16, 16, 16), e = (v, n) => v < 0 ? ((v % 2) + 2) % 2 : v >= n ? n - 2 + ((v - n) % 2) : v;
     for (let y = -MY; y < m.h + MY; y++) for (let x = -MX; x < m.w + MX; x++) { const out = x < 0 || y < 0 || x >= m.w || y >= m.h; if (out && m.k === "in") { g.fillStyle = "#000"; g.fillRect((x + MX) * 16, (y + MY) * 16, 16, 16); continue; } const i = e(y, m.h) * m.w + e(x, m.w); T(g, m.g[i], x + MX, y + MY); T(o, m.o[i], x + MX, y + MY); }
     if (m.bl) { g.fillStyle = "#10204038"; for (const [x, y, w, h] of m.bl) { const X = (x + w + MX) * 16, Y = (y + MY) * 16, B = Y + h * 16; g.beginPath(); g.moveTo(X, Y + 22); g.lineTo(X + 11, Y + 33); g.lineTo(X + 11, B + 5); g.lineTo((x + MX) * 16 + 6, B + 5); g.lineTo((x + MX) * 16, B); g.lineTo(X, B); g.fill(); } } // sombra de los edificios
-    if (this.cache.size > 9) this.cache.delete(this.cache.keys().next().value); this.cache.set(id, [a, b]); return [a, b];
+    if (this.cache.size > 9) this.cache.delete(this.cache.keys().next().value); const im = [a, b, paint(m, a, g, MX, MY)]; this.cache.set(id, im); return im;
   }
   near() { const m = this.m, L = [[this.S.map, 0, 0]]; for (const [s, [t, o]] of Object.entries(m.co || {})) { const b = D.maps[t]; L.push([t, s === "n" || s === "s" ? o : s === "w" ? -b.w : m.w, s === "w" || s === "e" ? o : s === "n" ? -b.h : m.h]); } return L; }
   draw() {
     if (!this.S) return; const S = this.S, p = this.p, m = this.m, room = m.k === "in"; OFF[0] = room ? hold(S.x * 16 + p.px, m.w * 16, V.w) : 0; OFF[1] = room ? hold(S.y * 16 + p.py, m.h * 16, V.h) : 0; let cx = S.x * 16 + p.px - CX(), cy = S.y * 16 + p.py - CY(); if (this.cam) { cx += this.cam[0]; cy += this.cam[1]; } cx = Math.round(cx); cy = Math.round(cy);
-    const wf = [0, 1, 2, 1][Math.floor(G.t / 16) % 4], ox = ((cx % 16) + 16) % 16, oy = ((cy % 16) + 16) % 16; for (let y = -oy; y < V.h; y += 16) for (let x = -ox; x < V.w; x += 16) ctx.drawImage(IMG.fx, wf * 16, 0, 16, 16, x, y, 16, 16);
-    const L = this.near(), blit = (k) => { for (const [i, [id, x, y]] of L.entries()) { const im = this.image(id)[k], b = D.maps[id]; if (!i) { ctx.drawImage(im, cx + MX * 16, cy + MY * 16, V.w, V.h, 0, 0, V.w, V.h); continue; } const X = x * 16 - cx, Y = y * 16 - cy; if (X > V.w || Y > V.h || X + b.w * 16 < 0 || Y + b.h * 16 < 0) continue; if (k === 0) { ctx.save(); ctx.beginPath(); ctx.rect(X, Y, b.w * 16, b.h * 16); ctx.clip(); for (let yy = -oy; yy < V.h; yy += 16) for (let xx = -ox; xx < V.w; xx += 16) ctx.drawImage(IMG.fx, wf * 16, 0, 16, 16, xx, yy, 16, 16); ctx.restore(); } ctx.drawImage(im, MX * 16, MY * 16, b.w * 16, b.h * 16, X, Y, b.w * 16, b.h * 16); } };
-    blit(0); this.pieces(cx, cy); this.glints(L, cx, cy); const Q = [];
+    sea(cx, cy); const L = this.near(), blit = (k) => { for (const [i, [id, x, y]] of L.entries()) { const im = this.image(id)[k], b = D.maps[id]; if (!im) continue; if (!i) { ctx.drawImage(im, cx + MX * 16, cy + MY * 16, V.w, V.h, 0, 0, V.w, V.h); continue; } const X = x * 16 - cx, Y = y * 16 - cy; if (X > V.w || Y > V.h || X + b.w * 16 < 0 || Y + b.h * 16 < 0) continue; if (k === 0) { ctx.save(); ctx.beginPath(); ctx.rect(X, Y, b.w * 16, b.h * 16); ctx.clip(); sea(cx, cy); ctx.restore(); } ctx.drawImage(im, MX * 16, MY * 16, b.w * 16, b.h * 16, X, Y, b.w * 16, b.h * 16); } };
+    blit(0); ctx.globalAlpha = 0.6 + 0.35 * Math.sin(G.t * 0.045); blit(2); ctx.globalAlpha = 1; this.pieces(cx, cy); this.glints(L, cx, cy); this.meadow(L, cx, cy); const Q = [];
     for (const [id, x, y] of L) for (const e of this.list(id)) if (this.vis(e)) Q.push([(y + e.y) * 16 + e.py, (x + e.x) * 16 + e.px - cx, (y + e.y) * 16 + e.py - cy, e, id]);
     Q.push([S.y * 16 + p.py + 0.5, CX(), CY(), null, S.map]); this.vida.sprites(Q, cx, cy); if (!p.hide) { Q.py = S.y * 16 + p.py; this.vida.mateSprite(Q, CX() - (this.cam?.[0] || 0), CY() - (this.cam?.[1] || 0)); } Q.sort((a, b) => a[0] - b[0]);
     for (const [, x, y, e, id] of Q) {
       if (x < -48 || x > V.w + 32 || y < -48 || y > V.h + 48) continue; if (e?.vida) { e.vida(x, y); continue; } const c = this.cell(id, e ? e.x : S.x, e ? e.y : S.y);
-      if (e) { if (e.n.s[0] !== "*") shadow(x + 8, y + 13, e.n.s[0] === "#" ? 18 : 6); this.sprite(e, x, y); } else { const X = CX() - (this.cam?.[0] || 0), Y = CY() - (this.cam?.[1] || 0); if (p.hide) continue; if (!S.surf) shadow(X + 8, Y + 13, p.h ? 5 : 6, p.h ? 0.35 : 0.24); if (S.surf) { const b = Math.round(Math.sin(G.t / 16)); ctx.fillStyle = "#785030"; ctx.beginPath(); ctx.ellipse(X + 8, Y + 11 + b, 12, 5, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#e8b868"; ctx.beginPath(); ctx.ellipse(X + 8, Y + 9 + b, 12, 5, 0, 0, 7); ctx.fill(); char(S.g, X, Y - 21 + b, S.d, 1); } else char(S.g, X, Y - 18 - p.h, S.d, p.f); }
-      if (c === "g" && !(e ? e.px || e.py : p.px || p.py || p.h) && (!e || e.n.s[0] !== "*")) ctx.drawImage(IMG.fx, FXG[D.maps[id].base] * 16, 0, 16, 16, x + (!e && G.t - this.stepT < 14 ? G.t >> 2 & 1 : 0), y, 16, 16);
+      if (e) { if (/^\w/.test(e.n.s)) this.mirror(id, e.x, e.y, x, y, () => char(e.n.s, 0, -18, IDX.indexOf(e.d), e.f)); if (e.n.s[0] !== "*") shadow(x + 8, y + 13, e.n.s[0] === "#" ? 18 : 6); this.sprite(e, x, y); } else { const X = CX() - (this.cam?.[0] || 0), Y = CY() - (this.cam?.[1] || 0); if (p.hide) continue; if (!S.surf) { this.mirror(S.map, S.x, S.y, X, Y, () => char(S.g, 0, -18, S.d, p.f)); shadow(X + 8, Y + 13, p.h ? 5 : 6, p.h ? 0.35 : 0.24); } if (S.surf) { const b = Math.round(Math.sin(G.t / 16)); ctx.fillStyle = "#785030"; ctx.beginPath(); ctx.ellipse(X + 8, Y + 11 + b, 12, 5, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#e8b868"; ctx.beginPath(); ctx.ellipse(X + 8, Y + 9 + b, 12, 5, 0, 0, 7); ctx.fill(); char(S.g, X, Y - 21 + b, S.d, 1); } else char(S.g, X, Y - 18 - p.h, S.d, p.f); }
+      if ((!e || e.n.s[0] !== "*") && !p.h) this.wade(L, x + cx, y + cy, cx, cy, !e);
     }
     this.parts.draw(-cx, -cy); blit(1); for (const [, x, y, e] of Q) if (e?.n?.dy) ctx.drawImage(IMG.objetos, 0, 0, 16, 16, x, y + e.n.dy, 16, 16);
     for (const [, x, y, e] of Q) { const k = e?.n && mark(e.n.sc); if (k) { const b = Math.round(Math.sin(G.t * 0.08) * 1.5); round(x + 2, y - 31 + b, 12, 13, "#283848"); round(x + 3, y - 30 + b, 10, 11, k === "!" ? "#ffd040" : "#70e080"); text(k, x + 8, y - 30 + b, "#283848", null, 1); } }
     this.trail(cx, cy); if (this.fly) this.fly(cx, cy); if (this.bub) { const [e, k, t] = this.bub, X = e ? (e.x * 16 + e.px - cx) : CX(), Y = (e ? e.y * 16 + e.py - cy : CY()) - 30 - Math.min(6, (G.t - t) * 1.5); box(X - 1, Y - 2, 18, 16); text(k, X + 8, Y, "#d03020", null, 1); }
     if (m.nieva) { ctx.fillStyle = "#fff"; const a = V.w + 10, b = V.h + 10; for (let i = 0; i < 70; i++) ctx.fillRect(((i * 73 + G.t * 0.5 - cx) % a + a) % a, ((i * 41 + G.t * 0.9 - cy) % b + b) % b, 2, 2); }
     if (m.tint) { ctx.globalAlpha = 0.2; rect(0, 0, V.w, V.h, "#7080b0"); ctx.globalAlpha = 0.08; ctx.fillStyle = "#fff"; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.ellipse(((i * 97 + G.t * 0.3) % (V.w + 100)) - 50, 20 + i * V.h / 6, 70, 16, 0, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }
-    this.lights(m, L, cx, cy); if (this.eclipse) shade(this.eclipse);
+    if (this.wet) rain(cx, cy); this.lights(m, L, cx, cy); if (this.eclipse) shade(this.eclipse);
     if (this.banner) { const t = G.t - this.banner[1], y = t < 12 ? -22 + t * 2 : t > 110 ? 2 - (t - 110) * 2 : 2; if (t > 124) this.banner = null; else { const w = textW(this.banner[0]) + 24; box(4, y, w, 20); text(this.banner[0], 4 + w / 2, y + 5, "#404048", "#d0d0c8", 1); } }
     this.hud(); if (this.fade) shade(this.fade);
   }
@@ -130,6 +130,16 @@ export class World {
     const m = this.m, id = this.S.map; if ((m.piezas ??= !!m.bt || /[1-8]/.test(m.b)) === false) return; const st = this.puzzle(); for (let y = Math.max(0, Math.floor(cy / 16)); y < Math.min(m.h, (cy + V.h) / 16); y++) for (let x = Math.max(0, Math.floor(cx / 16)); x < Math.min(m.w, (cx + V.w) / 16); x++) { const c = this.cell(id, x, y); if (/[1-8s]/.test(c)) tile(c, x * 16 - cx, y * 16 - cy, m.sl); }
     for (const [x, y, k, c] of m.bt || []) tile(k, x * 16 - cx, y * 16 - cy, c, k === "f" ? st.f.includes(`${x},${y}`) : k === "p" ? st.b.includes(`${x},${y}`) : st.t.includes(c));
   }
+  /** Pasto alto movido por el viento, en las celdas que se ven. */
+  meadow(L, cx, cy) {
+    for (const [id, a, b] of L) { const m = D.maps[id]; if (m.gr ??= m.b.includes("g")) for (let y = Math.max(0, Math.floor(cy / 16) - b); y < Math.min(m.h, Math.ceil((cy + V.h) / 16) + 1 - b); y++) for (let x = Math.max(0, Math.floor(cx / 16) - a); x < Math.min(m.w, Math.ceil((cx + V.w) / 16) + 1 - a); x++) if (m.b[y * m.w + x] === "g") grass(m.base, (x + a) * 16 - cx, (y + b) * 16 - cy, x + a, y + b); }
+  }
+  /** Las matas del frente tapan los pies de quien está parado en (x, y), en píxeles del mapa. */
+  wade(L, x, y, cx, cy, me) {
+    for (const X of new Set([Math.floor(x / 16), Math.ceil(x / 16)])) for (const Y of new Set([Math.floor(y / 16), Math.ceil(y / 16)])) { const z = L.find(([id, a, b]) => X >= a && Y >= b && X < a + D.maps[id].w && Y < b + D.maps[id].h); if (z && this.cell(z[0], X - z[1], Y - z[2]) === "g") grass(D.maps[z[0]].base, X * 16 - cx, Y * 16 - cy, X, Y, 1, me && G.t - this.stepT < 14 ? 1 + (G.t >> 2 & 1) : 0); }
+  }
+  /** Reflejo en el agua de quien está parado en la orilla. f lo dibuja derecho en (0, 0). */
+  mirror(id, X, Y, x, y, f) { if (this.cell(id, X, Y + 1) !== "w") return; ctx.save(); ctx.beginPath(); ctx.rect(x - 8, y + 17, 32, 22); ctx.clip(); ctx.globalAlpha = 0.3; ctx.translate(x + Math.sin(G.t * 0.07) * 0.8, y + 32); ctx.scale(1, -0.9); f(); ctx.restore(); ctx.globalAlpha = 1; }
   /** Destellos del agua. */
   glints(L, cx, cy) {
     const x0 = Math.floor(cx / 16), y0 = Math.floor(cy / 16); ctx.fillStyle = "#ffffff";
@@ -139,14 +149,14 @@ export class World {
   /** Luz de la hora, puertas encendidas de noche, cuevas a oscuras y lo que flota en el aire. */
   lights(m, L, cx, cy) {
     if (m.k === "cave") return darkness(m.base === "nieve" ? "#98a8cc" : "#686884", [[CX() + 8 - (this.cam?.[0] || 0), CY() + 4 - (this.cam?.[1] || 0), 100 + Math.sin(G.t * 0.07) * 2, "#a89c88"], ...(m.li || []).map(([x, y, k]) => [x * 16 + 8 - cx, y * 16 + 6 - cy, 34 + Math.sin(G.t * 0.04 + x * 2) * 4, ["#805890", "#408898", "#588850"][k]]).filter(([x, y]) => x > -40 && y > -40 && x < V.w + 40 && y < V.h + 40)]);
-    if (m.k !== "out") return; const h = phase(); if (!m.nieva) { if (h) clouds(cx, cy); if (!m.tint) air(m.base, cx, cy); } if (h === 2) return; if (h !== 0) return darkness(h === 1 ? "#fae0e4" : "#ffd6b0", []);
-    const S = []; for (const [id, x, y] of L) for (const w of D.maps[id].wp || []) if (D.maps[w[2]]?.k === "in") { const X = (x + w[0]) * 16 - cx + 8, Y = (y + w[1]) * 16 - cy; S.push([X, Y + 4, 44, "#a88848"], [X, Y - 12, 26, "#604c20"]); }
-    darkness("#7484c8", [...S, [CX() + 8, CY() + 4, 48, "#383430"]]); if (!m.nieva) fireflies(cx, cy);
+    if (m.k !== "out") return; const h = phase(); if (!m.nieva && !this.wet) { if (h) clouds(cx, cy); if (h && m.base === "bosque" && !m.tint) shafts(cx, cy, h !== 2); if (!m.tint) air(m.base, cx, cy); } if (h === 2) return; if (h !== 0) return darkness(h === 1 ? "#fae0e4" : "#ffd6b0", []);
+    const S = []; for (const [id, x, y] of L) for (const w of D.maps[id].wp || []) if (D.maps[w[2]]?.k === "in") { const X = (x + w[0]) * 16 - cx + 8, Y = (y + w[1]) * 16 - cy; S.push([X, Y + 4, 44, "#a88848"], [X, Y - 12, 26, "#604c20"]); } for (const [id, x, y] of L) for (const [a, b] of D.maps[id].fa || []) { const X = (x + a) * 16 - cx + 8, Y = (y + b) * 16 - cy; S.push([X, Y + 42, 40 + Math.sin(G.t * 0.05 + a) * 1.5, "#a08a50"], [X, Y + 17, 20, "#c8b070"]); }
+    darkness("#7484c8", [...S, [CX() + 8, CY() + 4, 48, "#383430"]]); if (!m.nieva && !this.wet) fireflies(cx, cy);
   }
   /** Hojas al pisar pasto alto y polvo al correr. */
   steps() {
     const S = this.S, k = `${S.map},${S.x},${S.y}`; if (k === this.stepK) return; const first = !this.stepK || !this.stepK.startsWith(S.map + ","); this.stepK = k; if (first) { this.parts.L.length = 0; return; }
-    const c = this.cell(S.map, S.x, S.y), x = S.x * 16 + 8, y = S.y * 16 + 12; if (c === "g") { this.stepT = G.t; for (let i = 0; i < 6; i++) this.parts.add({ x: x + rnd(12) - 6, y, vx: (rnd(100) - 50) / 70, vy: -0.6 - rnd(60) / 80, g: 0.07, c: m0[this.m.base] || m0.pasto, s: 2, gr: 1, n: 22 }); } else if (held.b && !S.surf) this.parts.dust(x, y, ["#ffffff", "#e0d8c0"], 3, 0.5);
+    const c = this.cell(S.map, S.x, S.y), x = S.x * 16 + 8, y = S.y * 16 + 12; if (c !== "g" && !S.surf) sfx(this.m.base === "nieve" && this.m.k === "out" ? "nieve" : this.m.k === "cave" ? "piedra" : ""); if (c === "g") { this.stepT = G.t; sfx("pasto"); for (let i = 0; i < 6; i++) this.parts.add({ x: x + rnd(12) - 6, y, vx: (rnd(100) - 50) / 70, vy: -0.6 - rnd(60) / 80, g: 0.07, c: m0[this.m.base] || m0.pasto, s: 2, gr: 1, n: 22 }); } else if (held.b && !S.surf) this.parts.dust(x, y, ["#ffffff", "#e0d8c0"], 3, 0.5);
   }
   sprite(e, x, y) {
     const s = e.n.s; if (s === "*barrera") return gate(e.n, x, y, D.maps[e.map].gs); if (s === "*bocha") return tile("bocha", x, y);
@@ -154,7 +164,7 @@ export class World {
     if (s[0] === "#") return void mon(s.slice(1), x - 24, y - 48 + Math.round(Math.sin(G.t / 20) * 2)); if (s[0] === "~") return void icon(s.slice(1), x - 4, y - 8); char(s, x, y - 18, IDX.indexOf(e.d), e.f);
   }
   update() {
-    if (!this.S) return; this.S.time += 1 / 60; this.parts.update(); this.steps(); if (this.busy) { this.idle = 0; return; } this.vida.update(); if (this.p.px || this.p.py || this.plan) { this.idle = 0; this.hint = null; } else if (++this.idle === 60 && S0(this.S)) { const o = objective(); this.hint = o ? route(this, objectiveTarget(o).goal) : null; } if (G.t % 600 === 0) { const h = new Date().getHours(); this.night = h >= 20 || h < 6; }
+    if (!this.S) return; this.S.time += 1 / 60; if (G.t % 90 === 0 && !G.bot) { this.wet = rainy(this.S.map, this.m); this.hear(); } if (this.wet && G.t % 1500 === 30) sfx("trueno"); this.parts.update(); this.steps(); if (this.busy) { this.idle = 0; return; } this.vida.update(); if (this.p.px || this.p.py || this.plan) { this.idle = 0; this.hint = null; } else if (++this.idle === 60 && S0(this.S)) { const o = objective(); this.hint = o ? route(this, objectiveTarget(o).goal) : null; } if (G.t % 600 === 0) { const h = new Date().getHours(); this.night = h >= 20 || h < 6; }
     for (const e of this.list(this.S.map)) if (e.n.mv && !e.mov && this.vis(e) && rnd(140) === 0) { const d = "udlr"[rnd(4)], [dx, dy] = DIR[d], X = e.x + dx, Y = e.y + dy; e.d = d; if (Math.abs(X - e.n.x) <= 2 && Math.abs(Y - e.n.y) <= 2 && ".g".includes(this.cell(e.map, X, Y) || "#") && this.free(e.map, X, Y, d, true) && !(this.m.wp || []).some((w) => w[0] === X && w[1] === Y)) this.walk(e, d); }
   }
 
@@ -166,7 +176,15 @@ export class World {
     const S = this.S, p = this.p, [dx, dy] = DIR8[d]; const q = this.norm(S.map, S.x + dx * (o.jump ? 2 : 1), S.y + dy * (o.jump ? 2 : 1)); if (!q) return; const len = o.jump ? 32 : 16; if (q[0] !== S.map) { S.map = q[0]; this.entered(true); } S.x = q[1]; S.y = q[2]; if (d.length === 1) S.d = IDX.indexOf(d); p.alt = !p.alt; this.vida.step(d, o.jump);
     for (let i = 1; i <= n; i++) { const r = len - Math.round(i * len / n); p.px = -dx * r; p.py = -dy * r; p.f = o.slide ? 1 : i < n * 0.6 ? (p.alt ? 0 : 2) : 1; if (o.jump) p.h = Math.round(Math.sin(i / n * Math.PI) * 10); this.vida.k = i / n; await frame(); } p.px = p.py = p.h = 0; p.f = 1;
   }
-  entered(quiet) { const S = this.S, m = this.m; if (m.k === "out") { S.visited[S.map] = 1; } if (this.lastName !== m.n) { this.lastName = m.n; if (m.k !== "in") this.banner = [m.n, G.t]; } music(m.mu); if (!quiet) { this.ents = {}; this.vida.rel = [0, 0]; this.vida.L = []; this.vida.map = null; this.pz = { t: [], f: [] }; } this.hint = null; }
+  /** Música, eco y clima del lugar. Las casas siguen con la música del pueblo. */
+  tune() { const S = this.S, m = this.m, out = m.k === "in" && m.mu === "pueblo" && S.door && D.maps[S.door[0]]; music((out || m).mu); space(m.k === "cave" ? 0.5 : /^(liga|fama)/.test(S.map) ? 0.35 : 0.06); this.wet = rainy(S.map, m); this.hear(); if (m.en || m.k === "cave") preload("salvaje"); }
+  /** Ambiente: mar si hay agua cerca, pájaros de día, grillos de noche, gotas en las cuevas. */
+  hear() {
+    const S = this.S, m = this.m, h = phase(), o = {}; if (m.k === "in") { if (this.wet = rainy(S.door?.[0] || "", D.maps[S.door?.[0]] || m)) o.lluvia = 0.3; this.wet = false; return ambient(o); }
+    let n = 0; for (let y = -7; y < 8; y++) for (let x = -7; x < 8; x++) if (this.cell(S.map, S.x + x, S.y + y) === "w") n++; if (n > 3) o.mar = Math.min(0.75, n / 90); if (m.k === "cave") return ambient(/volcan/.test(S.map) ? { lava: 0.8 } : m.mu === "umbra" ? { maquinas: 0.6 } : m.base === "nieve" ? { viento: 0.7, goteo: 0.4 } : { ...o, goteo: 1 });
+    if (this.wet) o.lluvia = 1; else if (m.nieva) o.viento = 0.8; else if (m.base === "tierra") o.viento = 0.6; else if (h) { o.pajaros = m.base === "bosque" ? 1 : 0.6; if (n > 40) { o.gaviotas = 1; o.pajaros = 0.2; } } else { o.grillos = 0.8; if (m.base === "bosque") o.buhos = 1; } ambient(o);
+  }
+  entered(quiet) { const S = this.S, m = this.m; if (m.k === "out") { S.visited[S.map] = 1; } if (this.lastName !== m.n) { this.lastName = m.n; if (m.k !== "in") this.banner = [m.n, G.t]; } this.tune(); if (!quiet) { this.ents = {}; this.vida.rel = [0, 0]; this.vida.L = []; this.vida.map = null; this.pz = { t: [], f: [] }; } this.hint = null; }
   /** Cuadros que tarda un paso: con la palanca depende de cuánto se la mueva. */
   pace() { return this.S.surf || held.b || this.S.opts.run || this.plan?.far ? 8 : stick.on ? Math.round(22 - 14 * stick.m) : this.plan ? 11 : 16; }
   /** Próximo paso hacia donde apunta la palanca. Combina pasos rectos y diagonales para seguir cualquier ángulo. */
@@ -225,7 +243,7 @@ export class World {
     const S = this.S; for (const e of this.list(S.map)) {
       if (!e.n.tr || flag(e.n.id) || !this.vis(e) || !e.n.see || e.mov) continue; const [dx, dy] = DIR[e.d]; let k = 0;
       for (let i = 1; i <= e.n.see; i++) { const x = e.x + dx * i, y = e.y + dy * i; if (x === S.x && y === S.y) { k = i; break; } const c = this.cell(S.map, x, y); if (c === "#" || c === null || this.at(S.map, x, y)) break; }
-      if (!k) continue; await this.script(async () => { music(null); sfx("alerta"); await this.emote(e); const d0 = e.d; let n = 0; for (; n < k - 1; n++) { const c = this.cell(e.map, e.x + dx, e.y + dy); if (c === "w" && e.n.s !== "nadador") break; await this.walk(e, d0, 10); } this.dir = OPP[e.d]; await this.trainer(e); while (n-- > 0) await this.walk(e, OPP[d0], 10); e.d = d0; }); return true;
+      if (!k) continue; await this.script(async () => { music("encuentro"); sfx("alerta"); await this.emote(e); const d0 = e.d; let n = 0; for (; n < k - 1; n++) { const c = this.cell(e.map, e.x + dx, e.y + dy); if (c === "w" && e.n.s !== "nadador") break; await this.walk(e, d0, 10); } this.dir = OPP[e.d]; await this.trainer(e); while (n-- > 0) await this.walk(e, OPP[d0], 10); e.d = d0; }); return true;
     } return false;
   }
   async emote(e, k = "!") { this.bub = [e, k, G.t]; await wait(36); this.bub = null; }
@@ -245,15 +263,15 @@ export class World {
   bg() { return this.S.surf ? "agua" : this.m.bg; }
   /** o: {foes, trainer?, soft?, legend?, ai?, potions?, music?}. Si se pierde (y no es soft) lanza Lost. */
   async battle(o) {
-    const S = this.S; S.party.forEach((m) => delete m.evoReady); const b = await fight({ party: S.party, bg: this.bg(), cave: this.m.k === "cave", share: has("repartir") && !!S.opts.share, ...o }); S.dex.seen[b.e.m.s] = 2; this.fought = true; this.plan = null;
+    const S = this.S; S.party.forEach((m) => delete m.evoReady); const b = await fight({ party: S.party, bg: this.bg(), wet: this.wet, cave: this.m.k === "cave", share: has("repartir") && !!S.opts.share, ...o }); S.dex.seen[b.e.m.s] = 2; this.fought = true; this.plan = null;
     if (b.result === "win" || b.result === "catch") { for (const m of b.e.party) count("vencer", sp(m.s).t, 1); if (b.e.m.alfa) { count("alfa"); const it = chance(50) ? "caramelo" : "pepita"; give(it); jingle("objeto"); await say(`El alfa cuidaba algo. ¡{J} encontró ${itemInfo(it).n}!`); } } if (b.imps) count("impulso", null, b.imps); if (b.guards) count("guardia", null, b.guards);
     if (b.result === "lose" && !o.soft) throw new Lost(); if (b.result === "lose") healAll();
     if (b.caught) { const m = b.caught, fresh = !S.dex.own[m.s]; if (fresh) { sfx("sube"); await say(`¡Los datos de ${sp(m.s).n} se registraron en la FreeDex!`); } await nameMon(m); const k = addMon(m); if (k > 0) await say(`${name(m)} fue enviado a la caja ${k}.`); else if (k < 0) await say("¡No hay más lugar! Lo dejaste ir."); }
     if (b.trainer && b.result === "win") { const n = Math.floor((b.trainer.pay || 30) * b.e.party[b.e.party.length - 1].lv * (has("medallon") ? 2 : 1)); S.money = Math.min(999999, S.money + n); sfx("dinero"); await say(`Recibiste $${n} por ganar.`); }
-    await checkEvolutions(S.party); music(this.m.mu); return b;
+    await checkEvolutions(S.party); this.tune(); return b;
   }
   /** Combate contra un personaje entrenador: {c, n, p, l, i} + opciones de jefe. */
-  async duel(t, sprite, o = {}) { return this.battle({ foes: t.p.map(([id, lv, mv]) => makeMon(id, lv, { iv: o.iv ?? 10, sh: 0, na: 0, mv })), trainer: { name: t.n || t.c, full: [t.c, t.n].filter(Boolean).join(" "), sprite, lose: t.l, pay: t.pay, boss: o.boss }, ai: o.ai ?? 1, potions: o.potions || 0, music: o.music, soft: o.soft }); }
+  async duel(t, sprite, o = {}) { return this.battle({ foes: t.p.map(([id, lv, mv]) => makeMon(id, lv, { iv: o.iv ?? 10, sh: 0, na: 0, mv })), trainer: { name: t.n || t.c, full: [t.c, t.n].filter(Boolean).join(" "), sprite, lose: t.l, pay: t.pay, boss: o.boss }, ai: o.ai ?? 1, potions: o.potions || 0, music: o.music || (/Umbra/.test(t.c) ? "umbra_c" : undefined), soft: o.soft }); }
   async trainer(e) { const t = e.n.tr; await say(t.i); await this.duel(t, e.n.s, { ai: 1 }); setFlag(e.n.id); }
   async script(f) {
     this.busy++; this.busyN = (this.busyN || 0) + 1; this.fought = false; try { return await f(); } catch (x) { if (!(x instanceof Lost)) throw x; await this.whiteout(); } finally { this.busy--; flush(); }

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Empaqueta criaturas, personajes, fondos, animaciones, íconos, fuente y música en assets/.
+"""Empaqueta criaturas, personajes, animaciones, íconos y fuente en assets/.
 
-Uso: python3 tools/build_assets.py RUTA_A_TUXEMON [--sin-musica]
-Requiere pillow, numpy, pyyaml, mido y ffmpeg.
+Uso: python3 tools/build_assets.py RUTA_A_TUXEMON
+Requiere pillow, numpy y pyyaml.
 """
-import json, subprocess, sys, tempfile
+import json, sys
 from pathlib import Path
 import numpy as np
 import yaml
@@ -65,18 +65,6 @@ backs = Image.new("RGBA", (128, 128))
 for i, n in enumerate(("adventurer", "heroine")):
     backs.paste(rgba(TUX / f"gfx/sprites/player/{n}.png").crop((0, 0, 64, 128)), (i * 64, 0))
 save(backs, "backs.png", 0)
-
-# ---------- Fondos y plataformas de combate ----------
-BG = dict(pasto=("grass", "grass"), bosque=("forest", "woodland"), cueva=("cave", "cave"), playa=("beach", "sand"), agua=("sea", "water"),
-          nieve=("snow", "snow"), montana=("canyon", "granite"), desierto=("desert", "sand"), interior=("stadium", "stadium"),
-          noche=("night_forest", "night_grass"), hielo=("snowplain", "snow"), cielo=("clouds", "sky"))
-bg = Image.new("RGBA", (256, 112 * len(BG))); isl = Image.new("RGBA", (192, 57 * len(BG)))
-for i, (b, s) in enumerate(BG.values()):
-    im = rgba(TUX / f"gfx/ui/combat/{b}_background.png"); im = im.resize((256, 112), 0) if im.size[1] != 112 else im
-    bg.paste(im.crop((0, 0, 256, 112)), (0, i * 112))
-    im = rgba(TUX / f"gfx/ui/island_sheet/{s}_island_sheet.png"); isl.paste(im, (0, i * 57))
-save(bg, "fondos.png", 0); save(isl, "islas.png", 0)
-META["bg"] = list(BG)
 
 # ---------- Animaciones de ataques ----------
 defs = {}
@@ -154,50 +142,3 @@ for ch, g in glyph.items():
 fnt.save(OUT / "font.png")
 
 (ROOT / "data/meta.json").write_text(json.dumps(META, ensure_ascii=False, separators=(",", ":")) + "\n")
-
-
-# ---------- Música (Yubatake, CC-BY 4.0) ----------
-def chip(mid, wav, limit=None):
-    """Sintetiza un MIDI con ondas cuadradas, triangulares y ruido, como en un chip de 8 bits."""
-    import mido, wave
-    sr = 32000; mf = mido.MidiFile(mid); names = {}
-    for t in mf.tracks:
-        for m in t:
-            if m.type == "note_on": names[m.channel] = t.name.lower(); break
-    n = int((mf.length + .1) * sr); buf = np.zeros(n); on = {}; now = 0; rng = np.random.default_rng(1)
-    for m in mf:
-        now += m.time
-        if m.type == "note_on" and m.velocity: on[(m.channel, m.note)] = (now, m.velocity)
-        elif m.type in ("note_off", "note_on") and (m.channel, m.note) in on:
-            t0, v = on.pop((m.channel, m.note)); nm = names.get(m.channel, ""); a = int(t0 * sr); d = now - t0
-            drum = "noise" in nm or "percussion" in nm; L = int((min(d, .18) if drum else d) * sr); t = np.arange(L) / sr
-            if not L: continue
-            f = 440 * 2 ** ((m.note - 69) / 12); ph = t * f % 1
-            if drum: w = rng.uniform(-1, 1, L) * np.exp(-t * (14 if "ring" in nm else 28)) * .5
-            elif "tri" in nm: w = (4 * abs(ph - .5) - 1) * .9
-            elif "bass" in nm: w = np.where(ph < .5, .5, -.5) * .8
-            elif "pulse" in nm: w = np.where(ph < .25, .5, -.5) * np.exp(-t * 3) * .8
-            else: w = np.where(ph < .5, .5, -.5) * (.55 + .45 * np.exp(-t * 5)) * .7
-            e = np.minimum(1, np.minimum((np.arange(L) + 1) / 60, (L - np.arange(L)) / 200)); w = w * e * v / 127
-            buf[a:a + L] += w[:max(0, n - a)]
-    buf = np.convolve(buf, np.ones(3) / 3, "same"); buf = buf / abs(buf).max() * .8
-    with wave.open(str(wav), "wb") as o:
-        o.setnchannels(1); o.setsampwidth(2); o.setframerate(sr); o.writeframes((buf * 32767).astype("<i2").tobytes())
-
-
-if "--sin-musica" not in sys.argv:
-    M = TUX / "music"; A, B = M / "JRPGCollection", M / "JRPGCollection2"; mus = OUT / "music"; mus.mkdir(exist_ok=True)
-    T = dict(titulo=A / "ogg/JRPG_mainTheme.ogg", pueblo=M / "JRPG_town_loop.ogg", puerto=M / "JRPG_docks_loop.ogg", ruta=A / "ogg/JRPG_fields_loop.ogg",
-             nieve=M / "JRPG_mysticIsle.ogg", gimnasio=M / "JRPG_royalCourt_loop.ogg", princesa=M / "JRPG_princess.ogg", batalla=A / "ogg/JRPG_battle_loop.ogg",
-             cueva=A / "ogg/JRPG_labyrinth_loop.ogg", mazmorra=A / "ogg/JRPG_dungeon_loop.ogg", templo=A / "ogg/JRPG_temple.ogg", centro=B / "ogg/JRPG_inn_loop.ogg",
-             tienda=B / "ogg/JRPG_shop_loop.ogg", umbra=B / "ogg/JRPG_machineRoom_loop.ogg", final=M / "JRPG_winBattleFinal.ogg", victoria=M / "JRPG_winBattle.ogg",
-             medalla=M / "JRPG_winBattleBig.ogg", nivel=B / "ogg/JRPG_levelUp.ogg", objeto=B / "ogg/JRPG_discovery.ogg", captura=B / "ogg/JRPG_joinParty.ogg",
-             curar=B / "ogg/JRPG_characterRevived.ogg", derrota=A / "ogg/JRPG_gameOver.ogg", lider=B / "midi/JRPG_battleBoss.mid", campeon=B / "midi/JRPG_battleFinal.mid")
-    with tempfile.TemporaryDirectory() as td:
-        jobs = []
-        for k, src in T.items():
-            if src.suffix == ".mid":
-                w = Path(td) / f"{k}.wav"; chip(src, w); src = w
-            jobs.append(subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-vn", "-map_metadata", "-1", "-ac", "1", "-ar", "32000", "-af", "loudnorm=I=-18", "-b:a", "56k", str(mus / f"{k}.mp3")]))
-            if len(jobs) >= 4: jobs.pop(0).wait()
-        for j in jobs: j.wait()

@@ -374,7 +374,7 @@ def pack(root, order=None):
             a = np.array(im); a[a[..., 3] == 0] = 0
             L.append([tid(a[y * T:y * T + T, x * T:x * T + T]) for y in range(m.h) for x in range(m.w)])
         d = dict(n=m.name, w=m.w, h=m.h, k=m.kind, mu=m.music, bg=m.bg, g=L[0], o={i: t for i, t in enumerate(L[1]) if t}, b="".join("".join(r) for r in m.b), base=m.base)
-        for k, v in (("wp", m.warps), ("np", m.npcs), ("sg", m.signs), ("tg", m.trig), ("co", m.con), ("en", m.enc), ("sp", m.spawns), ("bt", m.bt), ("li", m.lights), ("bl", [q[:4] for q in m.houses] if m.kind == "out" else 0)):
+        for k, v in (("wp", m.warps), ("np", m.npcs), ("sg", m.signs), ("tg", m.trig), ("co", m.con), ("en", m.enc), ("sp", m.spawns), ("bt", m.bt), ("li", m.lights), ("fa", [[x, y] for n, x, y in m.props if n == "farol"]), ("bl", [q[:4] for q in m.houses] if m.kind == "out" else 0)):
             if v: d[k] = v
         d.update(m.kw); data[m.id] = d
     cols = 64; atlas = Image.new("RGBA", (cols * T, (len(tiles) + cols - 1) // cols * T))

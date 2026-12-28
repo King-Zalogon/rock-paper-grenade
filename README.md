@@ -52,7 +52,7 @@ MAX=45 node tests/partida.mjs rizal 3  # un jugador automático termina el juego
 
 ## Estructura
 
-- `src/`: motor y juego en JavaScript, sin dependencias. `battle.js` son las reglas, `scene.js` la pantalla de combate, `world.js` el mundo y `story.js` la historia. `ruta.js` busca caminos, `vida.js` maneja las criaturas del mapa, `guia.js` el objetivo y el Diario, y `encargos.js` las misiones secundarias. `piezas.js` dibuja las piezas de los acertijos. `rig.js` anima a cada criatura y `fx.js` hace las partículas, los ambientes y la luz.
+- `src/`: motor y juego en JavaScript, sin dependencias. `battle.js` son las reglas, `scene.js` la pantalla de combate, `world.js` el mundo y `story.js` la historia. `ruta.js` busca caminos, `vida.js` maneja las criaturas del mapa, `guia.js` el objetivo y el Diario, y `encargos.js` las misiones secundarias. `piezas.js` dibuja las piezas de los acertijos. `rig.js` anima a cada criatura y `fx.js` hace las partículas, los ambientes y la luz. `paisaje.js` dibuja el agua, el pasto alto, la lluvia, los fondos de los combates y el mapa de la región. `audio.js` maneja la música, el ambiente y los efectos.
 - `tools/rigs.txt`: qué partes se mueven en cada criatura (alas, cola, llamas, ojos) y cómo descansa y ataca. Se edita a mano.
 - `tools/arte/`: dibujos propios de las criaturas de Cala Lumbre.
 - `data/` y `assets/`: generados por las herramientas; no se editan a mano.
@@ -62,12 +62,13 @@ Para regenerar los datos hace falta una copia de [Tuxemon](https://github.com/Tu
 
 ```sh
 python3 tools/build_species.py ../tuxemon
-python3 tools/build_assets.py ../tuxemon --sin-musica
+python3 tools/build_assets.py ../tuxemon
 python3 tools/build_monsters.py ../tuxemon
 python3 tools/build_maps.py ../tuxemon
 python3 tools/build_rigs.py
+python3 tools/musica.py ../tuxemon     # graba la música; pide fluidsynth, el banco FluidR3_GM.sf2, ffmpeg y mido
 ```
 
 ## Créditos
 
-Los gráficos son de la comunidad de Tuxemon (CC BY-SA 4.0) y de Cala Lumbre, otro proyecto de Zalo, y la música es de Yubatake (CC BY 4.0). El detalle está en [CREDITS.md](CREDITS.md).
+Los gráficos son de la comunidad de Tuxemon (CC BY-SA 4.0) y de Cala Lumbre, otro proyecto de Zalo, y la música es de Yubatake (CC BY 4.0), con arreglos nuevos y once temas propios. El detalle está en [CREDITS.md](CREDITS.md).

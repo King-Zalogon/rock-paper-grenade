@@ -33,7 +33,7 @@ t.npc("vendedor", 1, 3, "d", sc="tienda"); t.look(1, 5, "!tienda").look(0, 5, "!
 t.npc("campista", 9, 6, "l", "Las cápsulas funcionan mejor si el FreeMon está cansado, dormido o paralizado.|¡Bajale la vida antes de tirar!")
 
 # ==================== Pueblo Albor ====================
-m = out("albor", "Pueblo Albor", 24, 20, music="pueblo", fly=[6, 9])
+m = out("albor", "Pueblo Albor", 24, 20, music="albor", fly=[6, 9])
 m.open((2, 2, 20, 16), (12, 0, 2, 2)).path([(12, 0), (12, 8)]).path([(5, 9), (19, 9)]).path([(16, 9), (16, 15), (11, 15)]).finish_ground().woods("redondo", "pino")
 m.water(m.rect(3, 13, 5, 3)).bld("cabana", 3, 3, "casa_j").bld("cabana_roja", 16, 3, "casa_r").bld("lab", 10, 11, "lab")
 m.sign(9, 8, "PUEBLO ALBOR|Donde empieza cada día.").sign(15, 14, "Laboratorio FreeMon de la profesora Ceibo.").flowers(26)
@@ -83,7 +83,7 @@ m.item("capsula", 21, 3, 3).item("antidoto", 4, 31).npc("tenista", 16, 6, "d", "
 m.enc = dict(g=[["elofly", 18, 3, 6], ["bambu", 16, 3, 6], ["copin", 18, 3, 6], ["pual", 14, 3, 6], ["eco", 12, 3, 6], ["mechin", 12, 3, 6], ["vivipere", 10, 3, 6]]); m.exit("s", 12).exit("n", 12)
 
 # ==================== Bosque Susurro ====================
-m = out("bosque", "Bosque Susurro", 38, 40, base="bosque", music="mazmorra", bg="bosque", dark=0)
+m = out("bosque", "Bosque Susurro", 38, 40, base="bosque", music="bosque", bg="bosque", dark=0)
 m.open((18, 34, 4, 6), (4, 30, 30, 5), (4, 22, 6, 8), (4, 18, 20, 5), (28, 8, 6, 22), (18, 10, 6, 8), (4, 8, 16, 4), (4, 4, 6, 6), (8, 3, 14, 4), (16, 0, 4, 4), (22, 24, 6, 4), (12, 12, 4, 4))
 m.path([(18, 39), (18, 32), (6, 32), (6, 20), (20, 20), (20, 10), (10, 10)], name="tierra").path([(18, 0), (18, 4)]).finish_ground().woods("pinazul", "redondo", .15)
 m.grass((22, 30, 12, 5), (4, 22, 2, 8), (8, 24, 2, 6), (8, 18, 10, 2), (28, 8, 6, 8), (28, 18, 6, 8), (12, 12, 4, 4), (4, 4, 6, 4), (10, 3, 6, 3), (22, 24, 6, 4), (4, 11, 6, 1)).prop("tocon", 30, 16).prop("hongo", 5, 31).prop("hongo", 23, 11).prop("hongo", 9, 9).flowers(14)
@@ -132,10 +132,10 @@ m.npc("soldado", 18, 2, "d", sc="guardia_coral", no="m2", id="gc").npc("soldado"
 m.enc = dict(f=[["velin", 26, 12, 20], ["nebufin", 20, 12, 20], ["squink", 20, 12, 20], ["rizal", 6, 12, 20], ["fosilin", 14, 12, 20], ["kroki", 14, 12, 20]], w=[["brumol", 34, 19, 27], ["nebufin", 28, 19, 27], ["dollfin", 24, 19, 27], ["velin", 14, 19, 27]]); m.item("perla", 31, 25).exit("w", 14).exit("n", 18)
 casa("coral1", "Casa del marinero", [("capitan", 5, 5, "l", "Navegué por los siete mares y perdí las llaves en los siete.|El Alba salió de este puerto. La capitana era la mejor de todas. Nadie entiende cómo no volvió.")], style=3)
 casa("coral2", "Casa", [(("abuela", 6, 5, "l"), dict(sc="cambio1")), ("nene", 2, 6, "r", "¡La abuela cambia FreeMon con todo el mundo!")], style=0)
-casa("coral3", "Café del Puerto", [("moza", 6, 4, "d", "¡Bienvenido al Café del Puerto! Hoy hay medialunas."), (("coleccionista", 2, 6, "u"), dict(sc="regalo_piedra")), ("empresario", 5, 6, "u", "Las noches son cada vez más largas y Umbra Energía vende cada vez más lámparas. Qué casualidad, ¿no?")], wall="ladrillo", style=0, music="tienda")
+casa("coral3", "Café del Puerto", [("moza", 6, 4, "d", "¡Bienvenido al Café del Puerto! Hoy hay medialunas."), (("coleccionista", 2, 6, "u"), dict(sc="regalo_piedra")), ("empresario", 5, 6, "u", "Las noches son cada vez más largas y Umbra Energía vende cada vez más lámparas. Qué casualidad, ¿no?")], wall="ladrillo", style=0, music="taberna")
 
 # ==================== Ruta 4 y Túnel Eco ====================
-m = out("ruta4", "Ruta 4", 26, 34, bg="montana")
+m = out("ruta4", "Ruta 4", 26, 34, music="marcha", bg="montana")
 m.open((4, 6, 18, 26), (12, 32, 2, 2), (10, 4, 8, 2)).path([(12, 33), (12, 26), (18, 26), (18, 16), (8, 16), (8, 9), (13, 9), (13, 5)]).finish_ground(); m.openm |= m.rect(0, 0, 26, 6); m.woods("pino", "redondo")
 m.cliff(m.rect(0, 0, 26, 6) - m.rect(10, 5, 8, 1)).cavedoor(13, 4, "tunel", [20, 32, "u"]).tree(4, 20).tree(6, 20).tree(8, 20).tree(10, 20).tree(12, 20).tree(12, 12).tree(14, 12).tree(16, 12)
 m.grass((4, 24, 7, 7), (14, 28, 8, 4), (4, 10, 3, 6), (10, 13, 8, 3), (16, 6, 6, 5)).pebbles(10).flowers(10).ledge(14, 22, 3).ledge(20, 22, 2).sign(14, 31, "RUTA 4|Al norte: Túnel Eco.").sign(15, 6, "TÚNEL ECO|Cuidado con las piedras y con el eco... eco... eco...")
@@ -177,7 +177,7 @@ m.npc("admin", 27, 5, "l", sc="vera1", no="tunel_ok", id="vera1").npc("umbra", 2
 m.trig_(26, 4, 1, 4, "vera1", no="tunel_ok")
 
 # ==================== Ciudad Voltaje (gimnasio 3) ====================
-m = out("voltaje", "Ciudad Voltaje", 38, 32, base="pasto", music="pueblo", fly=[9, 19])
+m = out("voltaje", "Ciudad Voltaje", 38, 32, base="pasto", music="voltaje", fly=[9, 19])
 m.open((2, 2, 34, 26), (0, 14, 2, 2)); m.path([(0, 14), (33, 14)], 3, "gris").path([(18, 14), (18, 27)], 2, "gris").path([(8, 19), (30, 19)], 2, "gris").path([(8, 9), (31, 9)], 2, "gris").path([(8, 9), (8, 14)], 2, "gris").finish_ground(); m.openm |= m.rect(0, 28, 38, 4); m.woods("pinazul", "redondo")
 m.cliff(m.rect(0, 25, 38, 7) - m.rect(12, 25, 14, 3) - m.rect(2, 25, 10, 1) - m.rect(26, 25, 10, 1)); m.cliff(m.rect(12, 27, 14, 5) - m.rect(16, 27, 6, 1), "marron")
 # la puerta del túnel mira al norte: se usa una boca en el piso
@@ -189,7 +189,7 @@ m.sign(20, 12, "CIUDAD VOLTAJE|La ciudad que nunca duerme (y se le nota).").sign
 m.npc("nilo", 24, 14, "d", "Nilo: ¡Se cortó la luz y mi antena quedó muda! Algo pasa en la usina.|Justo ahora, que había captado una señal rarísima.", si=None, no="usina_ok", mv="r").npc("nilo", 24, 13, "d", sc="enc_nilo", si="usina_ok", mv="r").npc("canchero", 12, 17, "d", "Dicen que Umbra compró la usina por dos pesos.", mv="r").npc("nena", 5, 16, "r", sc="enc_luz", mv="r")
 m.npc("soldado", 18, 9, "d", "Gimnasio cerrado: no hay electricidad para abrir la puerta.|Alguien tendría que revisar la usina, al sureste.", no="usina_ok", id="gv").npc("bombero", 2, 15, "r", sc="guardia_volt", no="m3", id="gv2").npc("bombero", 2, 14, "r", sc="guardia_volt", no="m3", id="gv3").npc("bombero", 2, 16, "r", sc="guardia_volt", no="m3", id="gv4").exit("w", 14)
 casa("volt1", "Casa", [("cientifica", 6, 4, "l", "Zumil, Chispana, Grillín... La Ruta 5 está llena de FreeMon eléctricos.")], style=3, wall="verde")
-casa("volt2", "Sala de juegos", [(("empresario", 2, 4, "d"), dict(sc="tragamonedas")), (("coleccionista", 6, 6, "u"), dict(sc="enc_beto"))], style=9, wall="rayas", floor=[(9, 18), (12, 18)], w=11, music="tienda").prop("arcade", 4, 2).prop("arcade", 5, 2).prop("arcade", 6, 2).prop("arcade", 8, 2).prop("arcade", 9, 2)
+casa("volt2", "Sala de juegos", [(("empresario", 2, 4, "d"), dict(sc="tragamonedas")), (("coleccionista", 6, 6, "u"), dict(sc="enc_beto"))], style=9, wall="rayas", floor=[(9, 18), (12, 18)], w=11, music="taberna").prop("arcade", 4, 2).prop("arcade", 5, 2).prop("arcade", 6, 2).prop("arcade", 8, 2).prop("arcade", 9, 2)
 casa("volt3", "Casa del recordador", [(("mago", 5, 5, "l"), dict(sc="recordador"))], style=1, wall="violeta")
 u = cave("usina", "Usina de Voltaje", 26, 24, [(10, 18, 6, 5), (4, 14, 18, 4), (4, 8, 4, 6), (18, 8, 4, 6), (4, 4, 18, 4), (10, 8, 6, 3)], base="gris", music="umbra", bg="interior", dark=.3,
          enc=None); puerta(u, 12, 23); u.spawns["in"] = [12, 21, "u"]
@@ -216,7 +216,7 @@ m.enc = dict(g=[["chispana", 14, 24, 27], ["ajito", 12, 24, 27], ["zumil", 12, 2
              w=[["brumol", 40, 22, 28], ["axolightl", 35, 22, 28], ["squink", 25, 22, 28]], f=[["axolightl", 40, 18, 26], ["kroki", 30, 18, 26], ["fluoresfin", 30, 18, 26]]); m.exit("e", 14).exit("w", 10)
 
 # ==================== Villa Jacarandá (gimnasio 4) ====================
-m = out("jacaranda", "Villa Jacarandá", 34, 32, base="claro", music="pueblo", fly=[9, 19])
+m = out("jacaranda", "Villa Jacarandá", 34, 32, base="claro", music="jacaranda", fly=[9, 19])
 m.open((2, 2, 30, 28), (32, 14, 2, 2), (16, 0, 2, 2)).path([(33, 14), (6, 14)]).path([(16, 0), (16, 25)]).path([(7, 20), (27, 20)]).path([(8, 25), (26, 25)]).finish_ground().woods("redondo:lila", "redondo", .12)
 m.bld("verde", 20, 9, "gim4").bld("centro", 6, 15, "centro").bld("tienda", 23, 15, "tienda").bld("cabana", 5, 7, "jaca1").bld("teja", 9, 21, "jaca2").bld("madera", 20, 21, "jaca3")
 m.tree(4, 3, "redondo:lila").tree(10, 3, "redondo:lila").tree(24, 4, "redondo:lila").tree(28, 7, "redondo:lila").tree(5, 27, "redondo:lila").tree(28, 25, "redondo:lila").prop("fuente", 19, 3).prop("banco", 12, 17).flowers(60)
@@ -228,7 +228,7 @@ casa("jaca2", "Guardería", [(("abuela", 5, 5, "l"), dict(sc="guarderia")), ("ma
 casa("jaca3", "Casa", [(("nena", 6, 5, "l"), dict(sc="cambio2"))], style=2, wall="violeta")
 
 # ==================== Ruta 6 ====================
-m = out("ruta6", "Ruta 6", 28, 38, base="pasto")
+m = out("ruta6", "Ruta 6", 28, 38, music="marcha", base="pasto")
 m.open((4, 2, 20, 34), (14, 36, 2, 2), (14, 0, 2, 2)).path([(14, 37), (14, 30), (7, 30), (7, 22), (20, 22), (20, 12), (10, 12), (10, 6), (14, 6), (14, 0)]).finish_ground().woods("redondo:otono", "dorado", .4)
 for x in (10, 12, 14, 16, 18, 20, 22): m.tree(x, 26, "dorado")
 for x in (4, 6, 8, 10, 12, 14): m.tree(x, 16, "redondo:otono")
@@ -266,7 +266,7 @@ b.tr("Médium", "Olga", "bruja", 8, 13, "r", [("abisal", 33)], "¿Quién anda ah
 d.npc("umbra", 9, 7, "d", sc="torre", no="torre_ok", id="tu1").npc("umbra", 11, 7, "d", sc="torre", no="torre_ok", id="tu2").npc("bruja", 10, 5, "d", sc="torre", no="torre_ok", id="tel").trig_(8, 9, 6, 1, "torre", no="torre_ok").trig_(7, 5, 1, 5, "torre", no="torre_ok").trig_(13, 5, 1, 5, "torre", no="torre_ok")
 
 # ==================== Ruta 7 (mar) ====================
-m = out("ruta7", "Ruta 7", 56, 28, base="pasto", music="puerto", bg="agua")
+m = out("ruta7", "Ruta 7", 56, 28, base="pasto", music="costa", bg="agua")
 isl = m.rect(24, 6, 10, 8) | m.rect(26, 14, 6, 2); isl2 = m.rect(40, 19, 6, 4); isl3 = m.rect(12, 20, 4, 3); land = isl | isl2 | isl3
 m._paths = {"arena": isl2 | isl3 | (isl - m.rect(26, 7, 6, 5))}; m.finish_ground().water(m.rect(0, 0, 56, 28) - land)
 m.cliff(m.rect(26, 6, 6, 3), "marron").cavedoor(29, 8, "origen", None).grass((26, 9, 6, 3)); m.set(29, 9, "."); m.paste(m.art.get("outdoor_nature", 16, 0), 29, 9)
@@ -279,7 +279,7 @@ m.tr("Marinero", "Popi", "capitan", 43, 20, "u", [("squink", 33), ("hectapod", 3
 m.enc = dict(g=[["brotopo", 18, 28, 32], ["fosquin", 18, 28, 32], ["rizal", 18, 28, 32], ["chloragon", 20, 28, 32], ["wrougon", 14, 28, 32], ["agnite", 12, 28, 32]], w=[["dollfin", 34, 30, 35], ["galasces", 30, 30, 35], ["abisal", 20, 30, 35], ["tajamar", 16, 30, 35]], f=[["fosilin", 34, 28, 34], ["incandesfin", 33, 28, 34], ["kroki", 33, 28, 34]]); m.exit("w", 13).exit("e", 13)
 
 # ==================== Ciudad Forja (gimnasio 6) y Umbra ====================
-m = out("forja", "Ciudad Forja", 40, 34, base="pasto", music="umbra", fly=[12, 21])
+m = out("forja", "Ciudad Forja", 40, 34, base="pasto", music="forja", fly=[12, 21])
 m.open((0, 2, 38, 30), (18, 0, 2, 2)); m._paths = {"arena": m.rect(3, 2, 3, 30)}; m.path([(4, 15), (34, 15)], 2, "gris").path([(18, 0), (18, 27)], 2, "gris").path([(8, 21), (32, 21)], 2, "gris").finish_ground().woods("pino", "pinazul").water(m.rect(0, 2, 3, 30))
 m.bld("gim_gris", 8, 9, "gim6").bld("centro", 10, 17, "centro").bld("tienda", 23, 17, "tienda").bld("gim_oro", 23, 8, "hq1").bld("vino", 9, 24, "forja1").bld("pizarra", 24, 24, "forja2")
 m.prop("maquina", 31, 22).prop("silo", 33, 7).prop("tuberia", 32, 3).prop("farol", 16, 11).prop("farol", 21, 11).prop("cajon", 7, 27).prop("cajon", 8, 27).prop("barril", 15, 27)
@@ -305,7 +305,7 @@ h2.kw["pf"] = "p_hq2"
 h3.npc("jefe", 11, 6, "d", sc="nox1", no="hq_ok", id="nox1").npc("admin", 9, 7, "d", sc="nox1", no="hq_ok", id="nv").trig_(6, 9, 13, 1, "nox1", no="hq_ok").trig_(6, 5, 1, 4, "nox1", no="hq_ok").item("capsula_maestra", 17, 5)
 
 # ==================== Ruta 8 y Monte Brasa ====================
-m = out("ruta8", "Ruta 8", 30, 40, base="tierra", music="ruta", bg="montana")
+m = out("ruta8", "Ruta 8", 30, 40, base="tierra", music="marcha", bg="montana")
 m.open((4, 20, 22, 18), (18, 38, 2, 2), (8, 4, 18, 16), (14, 0, 2, 4)).path([(18, 39), (18, 33), (8, 33), (8, 25), (20, 25), (20, 14), (12, 14), (12, 6), (14, 6), (14, 0)], name="arena").finish_ground()
 m.cliff({(x, y) for x in range(30) for y in range(40)} - m.openm).cliff(m.rect(11, 28, 15, 3)).cliff(m.rect(4, 19, 14, 4)).cliff(m.rect(16, 8, 10, 3))
 m.cavedoor(6, 22, "volcan", [12, 28, "u"]); m.grass((4, 34, 10, 4), (20, 31, 6, 6), (4, 27, 4, 5), (22, 14, 4, 9), (8, 12, 4, 7), (16, 4, 10, 4)).pebbles(24).prop("rocam", 22, 26).prop("rocam", 14, 17).prop("rocam", 9, 8).sign(21, 36, "RUTA 8|Al norte: Villa Nevada. ¡Abrigate!").sign(8, 24, "MONTE BRASA|Prohibido asar malvaviscos.")
@@ -366,7 +366,7 @@ t.npc("admin", 14, 9, "d", sc="vera3", no="vera3", id="v3").trig_(8, 6, 1, 5, "v
 for y in (13, 14, 15): t.fill(14, y, 2, 1, "menta"); t.set(14, y, "."); t.set(15, y, ".")
 
 # ==================== Ruta 10, Calle Victoria y Meseta ====================
-m = out("ruta10", "Ruta 10", 30, 36, base="menta", bg="montana")
+m = out("ruta10", "Ruta 10", 30, 36, music="marcha", base="menta", bg="montana")
 m.open((4, 6, 22, 28), (14, 34, 2, 2)); m.path([(14, 35), (14, 28), (22, 28), (22, 18), (6, 18), (6, 10), (14, 10), (14, 6)], 2, "gris").finish_ground(); m.openm |= m.rect(0, 0, 30, 6); m.woods("pinazul", "redondo", .2)
 m.cliff(m.rect(0, 0, 30, 6), "menta").cavedoor(14, 5, "victoria1", [18, 32, "u"], "menta"); [m.tree(x, 22, "pinazul") for x in range(4, 20, 2)]; [m.tree(x, 14, "pinazul") for x in range(10, 26, 2)]
 m.grass((4, 24, 9, 8), (17, 30, 8, 4), (8, 20, 12, 2), (4, 10, 2, 8), (17, 7, 9, 6)).flowers(16).sign(17, 32, "RUTA 10|Al norte: Calle Victoria.").npc("rival", 14, 8, "d", sc="rival4", no="rival4", id="r4").trig_(13, 9, 4, 1, "rival4", no="rival4").trig_(4, 8, 22, 1, "rival4", no="rival4")
@@ -406,7 +406,7 @@ for i, (id, nm, sp, sc, wl, fl, pr) in enumerate(ELITE):
 F = Map("fama", "Salón de la Fama", 9, 9, kind="in", music="templo", bg="interior").room(WALLS["negro"], (12, 15)).prop("columna", 0, 3).prop("columna", 8, 3).prop("curadora", 3, 2).npc("profe", 5, 5, "l", sc="fama", id="pf").trig_(0, 6, 9, 1, "fama")
 
 # ==================== Isla del Origen ====================
-o = cave("origen", "Cueva del Origen", 24, 26, [(9, 19, 6, 5), (6, 6, 12, 12), (11, 18, 2, 2)], base="gris", style="gris", dark=.25, music="templo", bg="cueva", enc=None)
+o = cave("origen", "Cueva del Origen", 24, 26, [(9, 19, 6, 5), (6, 6, 12, 12), (11, 18, 2, 2)], base="gris", style="gris", dark=.25, music="alba", bg="cueva", enc=None)
 puerta(o, 11, 23, "ruta7", [29, 10, "d"]); o.npc("#albaluna", 11, 8, "d", sc="yiinaang", no="yiinaang_ok", id="leg4"); o.spawns["in"] = [11, 22, "u"]; [o.prop("columna", x, y) for x in (7, 16) for y in (6, 11)]; [o.prop(p, x, y) for p, x, y in (("cristal", 9, 6), ("cristal2", 14, 6), ("cristal", 9, 15), ("cristal2", 14, 15))]
 
 # ==================== Gimnasios ====================
