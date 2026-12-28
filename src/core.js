@@ -2,12 +2,27 @@
 import { D, setData } from "./data.js";
 
 export const W = 240, H = 160;
+/**
+ * Lo que se ve de verdad. Los menús y los combates se arman en 240x160; el resto de la pantalla lo completan el mapa y los fondos.
+ * ox es lo que sobra a cada lado y oy lo que sobra arriba.
+ */
+export const V = { w: W, h: H, ox: 0, oy: 0 };
 export const IMG = {};
 export const G = { layers: [], t: 0, turbo: 0, S: null };
 export let ctx = null;
 let scale = 2; // puntos reales por píxel del juego: el escenario es de 240x160, pero las criaturas tienen el doble de detalle
 /** Ajusta la nitidez al tamaño real de la pantalla. */
-function fit(cv) { const k = Math.max(2, Math.min(4, Math.round(cv.clientWidth * (globalThis.devicePixelRatio || 1) / W))) || 2; if (cv.width !== W * k) { cv.width = W * k; cv.height = H * k; } scale = k; }
+function fit(cv) {
+  const a = (cv.clientWidth || 3) / (cv.clientHeight || 2); V.w = a > 1.5 ? Math.min(360, Math.round(H * a / 2) * 2) : W; V.h = a > 1.5 ? H : Math.min(320, Math.round(W / a / 2) * 2); V.ox = (V.w - W) / 2; V.oy = V.h - H;
+  const k = Math.max(2, Math.min(4, Math.round(cv.clientWidth * (globalThis.devicePixelRatio || 1) / V.w))) || 2; if (cv.width !== V.w * k || cv.height !== V.h * k) { cv.width = V.w * k; cv.height = V.h * k; } scale = k;
+}
+/** Desde dónde dibuja cada capa: el mapa (full) usa toda la pantalla, las pantallas de menú (top) van arriba (las `tall` se estiran solas) y lo demás, abajo. */
+export const topY = (l = G.cur) => l.top && !l.tall ? Math.round(V.oy * 0.3) : 0;
+export const origin = (l) => l.full ? [0, 0] : [V.ox, l.top ? topY(l) : V.oy];
+/** Pinta la pantalla entera, sin importar la capa. f recibe el ancho y el alto. */
+export function cover(f) { ctx.save(); ctx.setTransform(scale, 0, 0, scale, 0, 0); if (typeof f === "string") { ctx.fillStyle = f; ctx.fillRect(0, 0, V.w, V.h); } else f(V.w, V.h); ctx.restore(); }
+/** La capa que se está dibujando pasa a ser una pantalla completa de menú. */
+export function asTop() { const l = G.cur; if (!l || l.top || l.full) return; l.top = 1; ctx.translate(0, topY(l) - V.oy); }
 
 // ---------- Cuadros ----------
 let waiters = [];
@@ -19,10 +34,10 @@ function tick() {
   G.t++; for (const l of [...G.layers]) l.update?.();
   const w = waiters; waiters = []; for (const r of w) r();
 }
-export function draw() { ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = 1; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H); for (const l of G.layers) if (!l.hidden) l.draw?.(ctx); }
+export function draw() { ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = 1; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, V.w, V.h); for (const l of G.layers) if (!l.hidden) { G.cur = l; const [x, y] = origin(l); ctx.setTransform(scale, 0, 0, scale, x * scale, y * scale); l.draw?.(ctx); } }
 
 export function start(canvas) {
-  ctx = canvas.getContext("2d"); fit(canvas); addEventListener("resize", () => fit(canvas)); let last = performance.now(), acc = 0; const ch = new MessageChannel(); let wake;
+  ctx = canvas.getContext("2d"); fit(canvas); new ResizeObserver(() => fit(canvas)).observe(canvas); let last = performance.now(), acc = 0; const ch = new MessageChannel(); let wake;
   ch.port1.onmessage = () => wake?.(); const macro = () => new Promise((r) => { wake = r; ch.port2.postMessage(0); });
   const loop = async (now) => {
     acc = Math.min(acc + (now - last), 100); last = now;
@@ -63,17 +78,19 @@ export function bindInput(root) {
     const b = el.dataset.b; const on = (e) => { e.preventDefault(); el.setPointerCapture?.(e.pointerId); el.classList.add("on"); down(b); }, off = () => { el.classList.remove("on"); up(b); };
     el.addEventListener("pointerdown", on); for (const n of ["pointerup", "pointercancel", "lostpointercapture"]) el.addEventListener(n, off);
   }
-  const pad = root.querySelector("#pad"); let cur = null; const DIR = ["right", "down", "left", "up"];
+  // Palanca: ocho direcciones para caminar. En los menús cuenta solo la principal.
+  const pad = root.querySelector("#pad"), knob = pad.querySelector("b"); let main = null, side = null; const DIR = ["right", "down", "left", "up"];
   const move = (e) => {
-    const r = pad.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2; let d = null;
-    if (Math.hypot(x, y) > r.width * 0.1) d = DIR[(Math.round(Math.atan2(y, x) / (Math.PI / 2)) + 4) % 4];
-    if (d !== cur) { if (cur) up(cur); cur = d; if (d) down(d); pad.dataset.d = d || ""; }
+    const r = pad.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2, far = Math.hypot(x, y), R = r.width * 0.3; let d = null, s = null;
+    if (far > r.width * 0.09) { const a = Math.atan2(y, x) / (Math.PI / 4), k = (Math.round(a) + 8) % 8, q = (Math.round(a / 2) + 4) % 4; d = DIR[q]; if (k & 1) { const u = DIR[(k - 1) / 2], v = DIR[(k + 1) / 2 % 4]; s = u === d ? v : u; } }
+    knob.style.transform = `translate(${x * Math.min(1, R / far) || 0}px, ${y * Math.min(1, R / far) || 0}px)`; pad.classList.add("on");
+    if (d === main && s === side) return; for (const o of [main, side]) if (o && o !== d && o !== s) up(o); if (d && !held[d]) down(d); if (s && !held[s]) held[s] = G.t || 1; main = d; side = s;
   };
-  const end = () => { if (cur) up(cur); cur = null; pad.dataset.d = ""; };
+  const end = () => { for (const o of [main, side]) if (o) up(o); main = side = null; knob.style.transform = ""; pad.classList.remove("on"); };
   pad.addEventListener("pointerdown", (e) => { e.preventDefault(); pad.setPointerCapture(e.pointerId); move(e); }); pad.addEventListener("pointermove", (e) => { if (e.buttons || e.pointerType === "touch") move(e); });
   for (const n of ["pointerup", "pointercancel", "lostpointercapture"]) pad.addEventListener(n, end);
   // Toques en la pantalla: los atiende la capa de más arriba (`tap(x, y)`); si no sabe qué hacer, valen por A.
-  const cv = root.querySelector("#screen"), at = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }, top = () => G.layers.findLast((l) => !l.hidden); let drag = null, hold = false;
+  const cv = root.querySelector("#screen"), at = (e) => { const r = cv.getBoundingClientRect(); const l = top(), [x, y] = l ? origin(l) : [0, 0]; return [(e.clientX - r.left) / r.width * V.w - x, (e.clientY - r.top) / r.height * V.h - y]; }, top = () => G.layers.findLast((l) => !l.hidden); let drag = null, hold = false;
   cv.addEventListener("pointerdown", (e) => { e.preventDefault(); cv.setPointerCapture?.(e.pointerId); G.onInput?.(); const l = top(); if (l?.tap && l.tap(...at(e)) !== false) { drag = l.drag ? l : null; return; } hold = true; down("a"); });
   cv.addEventListener("pointermove", (e) => { if (drag && drag === top()) drag.drag(...at(e)); });
   for (const n of ["pointerup", "pointercancel"]) cv.addEventListener(n, () => { drag = null; if (hold) setTimeout(() => up("a"), 40); hold = false; });

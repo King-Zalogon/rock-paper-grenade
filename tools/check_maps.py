@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Revisa los datos del mundo: que todo exista, que todo se pueda alcanzar y que cada especie se pueda conseguir."""
 import json, sys
+from acertijos import BELT, SPIN, Puzzle
 from collections import deque
 from pathlib import Path
 
@@ -41,9 +42,14 @@ def step(id, x, y, d):
     if c in "v<>":
         if dict(v="d", **{"<": "l", ">": "r"})[c] != d: return None
         return step(id, X, Y, d)
-    while c == "i":
+    kind = "i" if c == "i" else None
+    for _ in range(200):
+        if c in BELT: (dx, dy), kind = D[BELT[c]], None
+        elif c in SPIN: (dx, dy), kind = D[SPIN[c]], "g"
+        elif c == "i" and kind: kind = "i"
+        elif kind != "g" or c == "s": break
         n = at(m, X + dx, Y + dy)
-        if n in ("#", None) or (id, X + dx, Y + dy) in block: break
+        if n in ("#", "w", None) or (id, X + dx, Y + dy) in block: break
         X, Y, c = X + dx, Y + dy, n
     return id, X, Y
 
@@ -69,6 +75,14 @@ for id, m in M.items():
         if (id, x, y) not in seen: err(id, "no se llega a la puerta", x, y, to)
     for x, y, t in m.get("sg", []):
         if not any((id, x + dx, y + dy) in seen for dx, dy in D.values()): err(id, "no se lee el cartel", x, y)
+
+# Acertijos: desde la entrada se tiene que poder llegar a la meta
+GOALS = {**{f"gim{i}": ((6, 16), (6, 5)) for i in (1, 2, 3, 4, 6, 8)}, "hq2": ((17, 5), (4, 5)), "victoria1": ((18, 32), (30, 20))}
+for id, m in M.items():
+    if (m.get("bt") or set(m["b"]) & set("12345678")) and id not in GOALS: err(id, "acertijo sin meta declarada")
+for id, (a, b) in GOALS.items():
+    n = Puzzle(M[id]).solve(a, b); print(id, "se resuelve en", n, "pasos")
+    if not n: err(id, "acertijo sin solución")
 
 GIFT = set((R / "src/regalos.txt").read_text().split()) if (R / "src/regalos.txt").exists() else set()
 got = {e[0] for m in M.values() for L in m.get("en", {}).values() for e in L} | {n["s"][1:] for m in M.values() for n in m.get("np", []) if n["s"][0] == "#"} | {"brotopo", "fosquin", "rizal"} | GIFT

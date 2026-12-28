@@ -1,16 +1,16 @@
 // Pantalla de combate: implementa la interfaz que usa el motor de battle.js.
 import { ABILITIES, D, STATS, TYPE_IDS, effect, sp } from "./data.js";
 import { Battle } from "./battle.js";
-import { G, H, IMG, W, btn, ctx, drop, flush, frame, held, press, pressed, push, tween, wait } from "./core.js";
+import { G, IMG, V, W, btn, cover, ctx, drop, flush, frame, held, press, pressed, push, tween, wait } from "./core.js";
 import { box, hpBar, item, mon, rect, round, shade, statusTag, text, textW, trainer, typeTag, white, wrap, xpBar } from "./gfx.js";
-import { HUES, Parts, ambientBack, ambientFront, speedLines, typeColor } from "./fx.js";
+import { HUES, Parts, ambientBack, ambientFront, speedLines, typeColor, zone } from "./fx.js";
 import { emitters, hasPart, traits } from "./rig.js";
 import { gender, maxHp, name, stats } from "./mon.js";
 import { cry, jingle, music, sfx } from "./audio.js";
 import { menu, names } from "./ui.js";
 import { bagScreen, forgetScreen, partyScreen } from "./menus.js";
 
-const PI2 = Math.PI; const EX = 156, EY = 6, PX = 22, PY = 50;
+const PI2 = Math.PI, EX = 156, PX = 22, PY = 50; let UP = 0, EY = 6; // en pantallas altas el rival sube UP puntos
 
 const FLOOR_E = 62;
 const calm = () => ({ sq: 0, lean: 0, open: 0, flap: 0, lash: 0 });
@@ -27,25 +27,25 @@ class Scene {
     if (st === "psn" || st === "tox") this.parts.emit(X, Y, "veneno"); else if (st === "brn") this.parts.emit(X, Y, "fuego"); else if (st === "par") { this.parts.emit(X, Y, "electrico"); this.parts.emit(X, Y, "electrico"); } else if (st === "frz") this.parts.add({ x: X, y: Y, c: "#ffffff", s: 1, n: 12 });
   }
   draw() {
-    const i = Math.max(0, D.meta.bg.indexOf(this.bg)), s = Math.round(this.off * 240), q = Math.ceil(this.shake), sx = q ? Math.round((Math.random() * 2 - 1) * q) : 0, sy = q ? Math.round((Math.random() * 2 - 1) * q * 0.6) : 0;
-    ctx.save(); ctx.translate(sx, sy); ctx.drawImage(IMG.fondos, 0, i * 112, 256, 112, -8 - Math.round(this.off * 8), 0, 256, 112); ambientBack(this.bg);
-    if (this.wx) { ctx.globalAlpha = 0.16; rect(-8, 0, W + 16, 112, { sun: "#ffc020", rain: "#203880", hail: "#d0f0ff" }[this.wx]); ctx.globalAlpha = 1; } if (this.lines) speedLines(...this.lines);
-    ctx.drawImage(IMG.islas, 0, i * 57, 96, 57, EX - 16 - s, 38, 96, 57); ctx.drawImage(IMG.islas, 96, i * 57, 96, 57, PX - 20 + s, 84, 96, 57);
+    UP = Math.round(V.oy * 0.42); EY = 6 - UP; const [zx, zy, zw, zh] = zone(), bk = Math.max(zh / 112, zw / 256); const i = Math.max(0, D.meta.bg.indexOf(this.bg)), s = Math.round(this.off * 240), q = Math.ceil(this.shake), sx = q ? Math.round((Math.random() * 2 - 1) * q) : 0, sy = q ? Math.round((Math.random() * 2 - 1) * q * 0.6) : 0;
+    ctx.save(); ctx.translate(sx, sy); ctx.drawImage(IMG.fondos, 0, i * 112, 256, 112, Math.round(120 - 128 * bk - this.off * 8), Math.round(112 - 112 * bk), Math.round(256 * bk), Math.round(112 * bk)); ambientBack(this.bg);
+    if (this.wx) { ctx.globalAlpha = 0.16; rect(zx, zy, zw, zh, { sun: "#ffc020", rain: "#203880", hail: "#d0f0ff" }[this.wx]); ctx.globalAlpha = 1; } if (this.lines) speedLines(...this.lines);
+    ctx.drawImage(IMG.islas, 0, i * 57, 96, 57, EX - 16 - s, 38 - UP, 96, 57); ctx.drawImage(IMG.islas, 96, i * 57, 96, 57, PX - 20 + s, 84, 96, 57);
     this.shadow(this.e, EX - s, EY + FLOOR_E, 21); const eFront = this.e?.front; if (!eFront) this.side(this.e, EX - s, EY, false); this.side(this.p, PX + s, PY, true); if (eFront) this.side(this.e, EX, EY, false);
-    if (this.wx && this.wx !== "sun") { ctx.fillStyle = this.wx === "rain" ? "#a8c8ff" : "#ffffff"; for (let k = 0; k < 36; k++) { const t = G.t * (this.wx === "rain" ? 5 : 2) + k * 53; const x = (k * 71 - t * 0.4) % 260, y = t % 112; ctx.fillRect(Math.round(x < 0 ? x + 260 : x), y, this.wx === "rain" ? 1 : 2, this.wx === "rain" ? 6 : 2); } }
+    if (this.wx && this.wx !== "sun") { ctx.fillStyle = this.wx === "rain" ? "#a8c8ff" : "#ffffff"; for (let k = 0; k < 36; k++) { const t = G.t * (this.wx === "rain" ? 5 : 2) + k * 53; const x = (k * 71 - t * 0.4) % zw, y = zy + t % zh; ctx.fillRect(Math.round(zx + (x < 0 ? x + zw : x)), y, this.wx === "rain" ? 1 : 2, this.wx === "rain" ? 6 : 2); } }
     ambientFront(this.bg); this.parts.draw();
     if (this.ring) { const { x, y, t, n, c, r } = this.ring; ctx.globalAlpha = 1 - t / n; ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, 4 + r * t / n, (4 + r * t / n) * 0.7, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
     if (this.fx) { const [y, fw, fh, n] = D.meta.anims[this.fx.an], k = Math.min(n - 1, Math.floor(this.fx.t / this.fx.sp)); ctx.drawImage(IMG.anims, k * fw, y, fw, fh, Math.round(this.fx.x - fw / 2), Math.round(this.fx.y - fh / 2), fw, fh); }
-    if (this.flash) { ctx.globalAlpha = Math.min(0.75, this.flash); rect(-8, 0, W + 16, 112, "#fff"); ctx.globalAlpha = 1; } ctx.restore();
+    if (this.flash) { ctx.globalAlpha = Math.min(0.75, this.flash); rect(zx, zy, zw, zh, "#fff"); ctx.globalAlpha = 1; } ctx.restore();
     this.plate(this.e, false); this.plate(this.p, true); this.pips();
     if (this.balls) for (const [L, x, d, y] of this.balls) { rect(x - 6, y + 9, 74, 1, "#181c28"); L.forEach((m, k) => { const X = x + k * d; round(X, y, 7, 7, "#202830"); round(X + 1, y + 1, 5, 5, m.hp > 0 ? "#e84838" : "#707880"); rect(X + 1, y + 3, 5, 1, "#202830"); rect(X + 3, y + 3, 1, 1, "#fff"); }); }
-    this.fly?.(); rect(0, 112, W, 48, "#283848"); box(0, 112, W, 48, "#305878", "#d8b048"); let k = this.n; this.msgL.forEach((l, j) => { white(l.slice(0, Math.max(0, k)), 12, 119 + j * 15); k -= l.length; });
+    this.fly?.(); rect(-V.ox, 112, V.w, 48, "#283848"); box(0, 112, W, 48, "#305878", "#d8b048"); let k = this.n; this.msgL.forEach((l, j) => { white(l.slice(0, Math.max(0, k)), 12, 119 + j * 15); k -= l.length; });
     this.over?.(); if (this.mask) shade(this.mask);
   }
   /** Cartel con nombre, nivel y vida. Entra deslizándose desde su lado. */
   plate(v, mine) {
     if (!v) return; const to = v.m && v.bar ? 1 : 0; v.pl = (v.pl ?? 0) + (to - (v.pl ?? 0)) * 0.22; if (Math.abs(to - v.pl) < 0.02) v.pl = to; if (v.pl < 0.02 || !v.m) return;
-    const m = v.m, T = sp(m.s).t, w = mine ? 112 : 108, o = Math.round((1 - v.pl) * 124), x = mine ? 126 + o : 4 - o, y = mine ? 71 : 6, h = mine ? 38 : 28, low = v.hp / maxHp(m) <= 0.2 && v.hp > 0, jig = low && G.t % 50 < 4 ? 1 : 0;
+    const m = v.m, T = sp(m.s).t, w = mine ? 112 : 108, o = Math.round((1 - v.pl) * 124), x = mine ? 126 + o : 4 - o, y = mine ? 71 : 6 - UP, h = mine ? 38 : 28, low = v.hp / maxHp(m) <= 0.2 && v.hp > 0, jig = low && G.t % 50 < 4 ? 1 : 0;
     ctx.globalAlpha = 0.3; round(x + 2, y + 3, w, h, "#000"); ctx.globalAlpha = 1; round(x, y + jig, w, h, "#283040"); const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, "#fffdf0"); g.addColorStop(1, "#dcd8c0"); round(x + 1, y + 1 + jig, w - 2, h - 2, g); T.forEach((t, k) => rect(x + 1 + (mine ? w - 5 : 0), y + 3 + jig + Math.round(k * (h - 6) / T.length), 3, Math.round((h - 6) / T.length), typeColor(t)));
     const L = x + (mine ? 6 : 8), Q = x + w - (mine ? 8 : 5), Y = y + jig, gn = gender(m), nm = name(m); text(nm, L, Y + 3); text(gn, L + 3 + textW(nm), Y + 3, gn === "♀" ? "#d84878" : "#3878d0", null); text("Nv" + m.lv, Q, Y + 3, "#404048", "#d0d0c8", 2);
     const bx = L + 25, bw = Q - bx - 2; round(bx - 14, Y + 16, bw + 17, 8, "#384050"); round(bx - 14, Y + 15, 14, 10, "#384050"); text("PS", bx - 12, Y + 14, "#f8b030", null); hpBar(bx + 1, Y + 18, bw, v.hp / maxHp(m)); if (!mine && this.fc?.[1] && v.hp > 0) { const M = maxHp(m), a = Math.max(0, v.hp - this.fc[1]) / M, b = Math.max(0, v.hp - this.fc[0]) / M, q = v.hp / M; ctx.globalAlpha = 0.45 + 0.35 * Math.sin(G.t * 0.14); rect(bx + 1 + Math.round(bw * a), Y + 18, Math.max(1, Math.round(bw * (q - a))), 4, "#ffffff"); ctx.globalAlpha = 1; rect(bx + 1 + Math.round(bw * b), Y + 17, 1, 6, "#ffffff"); } if (m.st) statusTag(m.st, L - 1, mine ? Y + 25 : Y + 15);
@@ -80,7 +80,7 @@ class Scene {
     this.b = b; push(this); this.e = { m: null, id: 0 }; this.p = { m: null, tr: 1 }; this.tr = 0; this.msgL = [""];
     const w = b.e.party[0]; if (b.trainer) this.e.tr = b.trainer.sprite; else { Object.assign(this.e, { m: w, id: w.s, hp: w.hp, show: true, dark: true, a: calm() }); }
     await tween(40, (t) => { this.off = (1 - t) ** 1.6; }); this.off = 0;
-    if (b.trainer) { this.balls = [[b.p.party, 176, 9, 100], [b.e.party, 10, 9, 14]]; await this.msg(`¡${b.trainer.full} te desafía!`); this.balls = null; await tween(18, (t) => { this.tr = t; }); this.e.tr = null; this.tr = 0; }
+    if (b.trainer) { this.balls = [[b.p.party, 176, 9, 100], [b.e.party, 10, 9, 14 - UP]]; await this.msg(`¡${b.trainer.full} te desafía!`); this.balls = null; await tween(18, (t) => { this.tr = t; }); this.e.tr = null; this.tr = 0; }
     else { await wait(6); this.e.dark = false; await tween(10, (t) => { this.e.fl = 1 - t; }); this.e.fl = 0; if (b.legend) { this.lines = [sp(w.s).t[0], 0, -1]; await tween(16, (t) => { this.lines[1] = t; }); } await this.roar(this.e); if (w.sh) await this.sparkle(EX + 32, EY + 36); if (this.lines) { await tween(16, (t) => { this.lines[1] = 1 - t; }); this.lines = null; } await this.msg(b.legend ? `¡${sp(w.s).n} te mira fijo!` : w.alfa ? `¡Un ${sp(w.s).n} alfa! ¡Es enorme!` : w.vg ? `¡Apareció un ${sp(w.s).n} con mucho vigor!` : `¡Apareció un ${sp(w.s).n} salvaje!`); }
   }
   async sparkle(x, y) { this.fx = { an: "starfall", x, y, t: 0, sp: 5 }; sfx("sube"); for (let i = 0; i < 26; i++) { this.fx.t++; await frame(); } this.fx = null; }
@@ -132,7 +132,7 @@ class Scene {
   }
   /** Golpe físico: ocho maneras de llegar hasta el rival, según la criatura. */
   async strike(u, d, mv, go) {
-    const { hit, heavy, tempo } = traits(u.id), a = u.a = calm(), tx = d * 92, ty = -d * 34, q = (n) => Math.max(3, Math.round(n / tempo * (1 + heavy * 0.25))), S = Math.sin, PI = Math.PI, c = HUES[mv.t], to = (k, h = 0) => { u.dx = Math.round(tx * k); u.dy = Math.round(ty * k - h); }, [x, y] = this.at(u);
+    const { hit, heavy, tempo } = traits(u.id), a = u.a = calm(), tx = d * 92, ty = -d * (34 + UP), q = (n) => Math.max(3, Math.round(n / tempo * (1 + heavy * 0.25))), S = Math.sin, PI = Math.PI, c = HUES[mv.t], to = (k, h = 0) => { u.dx = Math.round(tx * k); u.dy = Math.round(ty * k - h); }, [x, y] = this.at(u);
     const impact = () => { this.parts.burst(x + tx * 1.2, y + ty * 1.2, c, 12, 2.4); }, home = async (n = 12, h = 0) => { u.trail = null; await tween(q(n), (k) => { to((1 - k) * 0.9, S(k * PI) * h); a.sq = a.lean = 0; }); };
     if (hit === "emb") { await tween(q(12), (k) => { u.dx = -d * Math.round(k * 12); a.lean = -d * 5 * k; a.sq = -0.1 * k; if (G.t % 4 === 0) this.parts.dust(x - d * 14, y + 24, undefined, 2); }); u.trail = c[1]; sfx("lanzar"); await tween(q(7), (k) => { to(k * k); a.lean = d * 8; a.sq = 0.06; }); impact(); a.sq = -0.16; await go(); await home(); }
     else if (hit === "sal") { await tween(q(10), (k) => { a.sq = -0.26 * k; }); sfx("salto"); await tween(q(16), (k) => { to(k, S(k * PI) * 40); a.sq = 0.16 * (1 - k); a.flap = 1; }); a.sq = -0.2; impact(); this.shake = 2; await go(); await home(16, 26); }
@@ -214,7 +214,7 @@ class Scene {
       typeTag(mv.t, 164, 117, 44); text(`×${v.pp}`, 234, 116, v.pp ? "#404048" : "#d04030", "#d0d0c8", 2); const r = this.fc;
       text(mv.c === "S" ? "Efecto" : e === 0 ? "No afecta" : e > 1 ? "¡Supereficaz!" : e < 1 ? "Poco eficaz" : `Poder ${mv.p || "-"}`, 164, 128, e > 1 && mv.c !== "S" ? "#208030" : e < 1 && mv.c !== "S" ? "#a04030" : "#606068");
       const full = b.imp >= 3; round(163, 141, 72, 15, this.useImp ? "#f08020" : full ? "#fff0b0" : "#e0ddd0"); const t = r && r[1] ? r[0] >= foe.hp ? "¡KO!" : `${Math.min(99, Math.round(r[0] / M * 100))}-${Math.min(100, Math.round(r[1] / M * 100))}%` : "-";
-      text(full ? this.useImp ? "¡IMPULSO!" : "★ Impulso" : `Daño ${t}`, 199, 143, this.useImp ? "#ffffff" : full ? "#c06000" : "#404048", null, 1); if (full && r) this.tip(`Daño ${t}`, 6, 37);
+      text(full ? this.useImp ? "¡IMPULSO!" : "★ Impulso" : `Daño ${t}`, 199, 143, this.useImp ? "#ffffff" : full ? "#c06000" : "#404048", null, 1); if (full && r) this.tip(`Daño ${t}`, 6, 37 - UP);
     };
     const flip = () => { if (b.imp >= 3) { this.useImp = !this.useImp; sfx(this.useImp ? "sube" : "baja"); } else sfx("tope"); };
     this.onTap = (x, y) => { if (y < 112) return void press("b"); if (x > 160) return void press(y > 138 ? "start" : "b"); const k = (x > 80 ? 1 : 0) + (y > 135 ? 2 : 0); if (!L[k]) return; if (k === i) press("a"); else { i = k; sfx("mover"); } }; const out = (r) => { this.over = this.onTap = this.fc = null; return r; };
@@ -251,7 +251,7 @@ class Scene {
 
 /** Transición de entrada: franjas que tapan la pantalla. */
 async function wipe(boss) {
-  let k = 0; const l = push({ draw() { if (k < 0.4) { ctx.globalAlpha = Math.abs(Math.sin(k * 24)) * 0.7; rect(0, 0, W, H, "#fff"); ctx.globalAlpha = 1; } else { const t = (k - 0.4) / 0.6; for (let i = 0; i < 10; i++) if (boss) rect(i & 1 ? W - W * t : 0, i * 16, Math.ceil(W * t), 16, "#000"); else rect(i * 24, i & 1 ? H - H * t : 0, 24, Math.ceil(H * t), "#000"); } } });
+  let k = 0; const l = push({ draw() { cover((W, H) => { if (k < 0.4) { ctx.globalAlpha = Math.abs(Math.sin(k * 24)) * 0.7; rect(0, 0, W, H, "#fff"); ctx.globalAlpha = 1; return; } const t = (k - 0.4) / 0.6; if (boss) for (let i = 0; i < H / 16; i++) rect(i & 1 ? W - W * t : 0, i * 16, Math.ceil(W * t), 16, "#000"); else for (let i = 0; i < W / 24; i++) rect(i * 24, i & 1 ? H - H * t : 0, 24, Math.ceil(H * t), "#000"); }); } });
   await tween(42, (t) => { k = t; }); return l;
 }
 /** Corre un combate completo en pantalla y devuelve el objeto Battle ya terminado. */

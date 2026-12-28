@@ -1,6 +1,6 @@
 // Mapa: movimiento, personajes, puertas, encuentros, entrenadores e interacción.
 import { D, itemInfo, sp } from "./data.js";
-import { G, H, IMG, W, canvas, ctx, flush, frame, held, press, pressed, push, tween, wait } from "./core.js";
+import { G, IMG, V, canvas, ctx, flush, frame, held, press, pressed, push, tween, wait } from "./core.js";
 import { box, char, icon, mon, rect, round, shade, text, textW, white, wrap } from "./gfx.js";
 import { chance, makeMon, name, rnd, weighted, xpFor, levelUp } from "./mon.js";
 import { jingle, music, sfx } from "./audio.js";
@@ -9,18 +9,20 @@ import { Parts, air, clouds, darkness, fireflies, phase, shadow } from "./fx.js"
 import { checkEvolutions, mapScreen, nameMon, startMenu } from "./menus.js";
 import { addMon, flag, give, has, healAll, setFlag } from "./state.js";
 import { say, yes } from "./ui.js";
-import { DIR, next, route } from "./ruta.js";
+import { DIAG, DIR, DIR8, SPIN, diagonal, drift, closed, next, opens, press as step, puzzling, rolls, route } from "./ruta.js";
+import { gate, tile } from "./piezas.js";
 import { Vida } from "./vida.js";
 import { count, mark, talk as errand } from "./encargos.js";
 import { objective, objectiveTarget } from "./guia.js";
 
 const m0 = { pasto: ["#a8f060", "#58c040"], bosque: ["#80c850", "#388838"], nieve: ["#ffffff", "#c0e0f0"], tierra: ["#e8c878", "#a88848"], menta: ["#b0f8d8", "#48b890"], claro: ["#d0f878", "#78c040"], gris: ["#d0d0d8", "#888898"] };
 export { DIR }; const IDX = "dlru", OPP = { d: "u", u: "d", l: "r", r: "l" }, SIDE = { u: "n", d: "s", l: "w", r: "e" }, KEY = { up: "u", down: "d", left: "l", right: "r" };
-const FXG = { pasto: 3, arena: 3, tierra: 3, bosque: 4, gris: 4, menta: 4, claro: 5, nieve: 6 }, MX = 9, MY = 7;
+const FXG = { pasto: 3, arena: 3, tierra: 3, bosque: 4, gris: 4, menta: 4, claro: 5, nieve: 6 }, MX = 13, MY = 12;
+const CX = () => V.w / 2 - 8, CY = () => V.h / 2 - 8; // dónde queda quien juega en la pantalla
 export class Lost extends Error {}
 
 export class World {
-  constructor(story) { this.story = story; this.cache = new Map(); this.ents = {}; this.p = { px: 0, py: 0, f: 1, alt: 0, h: 0 }; this.fade = 0; this.banner = null; this.bub = null; this.cam = null; this.busy = 0; this.parts = new Parts(); this.stepT = -99; this.stepK = null; this.vida = new Vida(this); this.plan = null; this.idle = 0; this.note = null; }
+  constructor(story) { this.full = 1; this.pz = { t: [], f: [] }; this.story = story; this.cache = new Map(); this.ents = {}; this.p = { px: 0, py: 0, f: 1, alt: 0, h: 0 }; this.fade = 0; this.banner = null; this.bub = null; this.cam = null; this.busy = 0; this.parts = new Parts(); this.stepT = -99; this.stepK = null; this.vida = new Vida(this); this.plan = null; this.idle = 0; this.note = null; }
   get S() { return G.S; }
   get m() { return D.maps[this.S.map]; }
   get dir() { return IDX[this.S.d]; }
@@ -34,8 +36,13 @@ export class World {
     const [t, o] = c[s], b = D.maps[t]; return s === "n" ? [t, x - o, b.h + y] : s === "s" ? [t, x - o, y - m.h] : s === "w" ? [t, b.w + x, y - o] : [t, x - m.w, y - o];
   }
   list(id) { return this.ents[id] ||= (D.maps[id].np || []).map((n) => ({ n, map: id, x: n.x, y: n.y, d: n.d, px: 0, py: 0, f: 1 })); }
-  vis(e) { const n = e.n; return !e.gone && !(n.no && flag(n.no)) && !(n.si && !flag(n.si)) && !(n.s[0] === "*" && n.id && flag(n.id)); }
-  at(id, x, y) { return this.list(id).find((e) => e.x === x && e.y === y && this.vis(e)); }
+  vis(e) { const n = e.n; return !e.gone && !(n.no && flag(n.no)) && !(n.si && !flag(n.si)) && !(n.s[0] === "*" && n.id && flag(n.id)) && !(n.s === "*barrera" && !closed(e.map, this.puzzle(), n)); }
+  /** Quién está en una celda. `fixed` no cuenta barreras ni piedras que se empujan. */
+  at(id, x, y, fixed) { return this.list(id).find((e) => e.x === x && e.y === y && !(fixed && (e.n.s === "*barrera" || e.n.s === "*bocha")) && this.vis(e)); }
+  /** Estado del acertijo del mapa actual (ver ruta.js). */
+  puzzle() { return { t: this.pz.t, f: this.pz.f, b: this.list(this.S.map).filter((e) => e.n.s === "*bocha" && !(e.n.no && flag(e.n.no))).map((e) => `${e.x},${e.y}`) }; }
+  /** Vuelve a armar el acertijo desde la entrada. */
+  async restart() { if (!await yes("¿Volver a la entrada y armar todo de nuevo?")) return; const [x, y, d] = this.m.sp.in; await this.teleport(this.S.map, x, y, d); }
   ent(id) { return this.list(this.S.map).find((e) => e.n.id === id); }
   free(id, x, y, d, who) {
     const q = this.norm(id, x, y); if (!q) return false; const c = this.cell(...q); if (c === null || c === "#" || this.at(...q)) return false; if (who && q[0] === this.S.map && q[1] === this.S.x && q[2] === this.S.y) return false;
@@ -51,22 +58,22 @@ export class World {
   }
   near() { const m = this.m, L = [[this.S.map, 0, 0]]; for (const [s, [t, o]] of Object.entries(m.co || {})) { const b = D.maps[t]; L.push([t, s === "n" || s === "s" ? o : s === "w" ? -b.w : m.w, s === "w" || s === "e" ? o : s === "n" ? -b.h : m.h]); } return L; }
   draw() {
-    if (!this.S) return; const S = this.S, p = this.p, m = this.m; let cx = S.x * 16 + p.px - 112, cy = S.y * 16 + p.py - 72; if (this.cam) { cx += this.cam[0]; cy += this.cam[1]; } cx = Math.round(cx); cy = Math.round(cy);
-    const wf = [0, 1, 2, 1][Math.floor(G.t / 16) % 4], ox = ((cx % 16) + 16) % 16, oy = ((cy % 16) + 16) % 16; for (let y = -oy; y < H; y += 16) for (let x = -ox; x < W; x += 16) ctx.drawImage(IMG.fx, wf * 16, 0, 16, 16, x, y, 16, 16);
-    const L = this.near(), blit = (k) => { for (const [i, [id, x, y]] of L.entries()) { const im = this.image(id)[k], b = D.maps[id]; if (!i) { ctx.drawImage(im, cx + MX * 16, cy + MY * 16, W, H, 0, 0, W, H); continue; } const X = x * 16 - cx, Y = y * 16 - cy; if (X > W || Y > H || X + b.w * 16 < 0 || Y + b.h * 16 < 0) continue; if (k === 0) { ctx.save(); ctx.beginPath(); ctx.rect(X, Y, b.w * 16, b.h * 16); ctx.clip(); for (let yy = -oy; yy < H; yy += 16) for (let xx = -ox; xx < W; xx += 16) ctx.drawImage(IMG.fx, wf * 16, 0, 16, 16, xx, yy, 16, 16); ctx.restore(); } ctx.drawImage(im, MX * 16, MY * 16, b.w * 16, b.h * 16, X, Y, b.w * 16, b.h * 16); } };
-    blit(0); this.glints(L, cx, cy); const Q = [];
+    if (!this.S) return; const S = this.S, p = this.p, m = this.m; let cx = S.x * 16 + p.px - CX(), cy = S.y * 16 + p.py - CY(); if (this.cam) { cx += this.cam[0]; cy += this.cam[1]; } cx = Math.round(cx); cy = Math.round(cy);
+    const wf = [0, 1, 2, 1][Math.floor(G.t / 16) % 4], ox = ((cx % 16) + 16) % 16, oy = ((cy % 16) + 16) % 16; for (let y = -oy; y < V.h; y += 16) for (let x = -ox; x < V.w; x += 16) ctx.drawImage(IMG.fx, wf * 16, 0, 16, 16, x, y, 16, 16);
+    const L = this.near(), blit = (k) => { for (const [i, [id, x, y]] of L.entries()) { const im = this.image(id)[k], b = D.maps[id]; if (!i) { ctx.drawImage(im, cx + MX * 16, cy + MY * 16, V.w, V.h, 0, 0, V.w, V.h); continue; } const X = x * 16 - cx, Y = y * 16 - cy; if (X > V.w || Y > V.h || X + b.w * 16 < 0 || Y + b.h * 16 < 0) continue; if (k === 0) { ctx.save(); ctx.beginPath(); ctx.rect(X, Y, b.w * 16, b.h * 16); ctx.clip(); for (let yy = -oy; yy < V.h; yy += 16) for (let xx = -ox; xx < V.w; xx += 16) ctx.drawImage(IMG.fx, wf * 16, 0, 16, 16, xx, yy, 16, 16); ctx.restore(); } ctx.drawImage(im, MX * 16, MY * 16, b.w * 16, b.h * 16, X, Y, b.w * 16, b.h * 16); } };
+    blit(0); this.pieces(cx, cy); this.glints(L, cx, cy); const Q = [];
     for (const [id, x, y] of L) for (const e of this.list(id)) if (this.vis(e)) Q.push([(y + e.y) * 16 + e.py, (x + e.x) * 16 + e.px - cx, (y + e.y) * 16 + e.py - cy, e, id]);
-    Q.push([S.y * 16 + p.py + 0.5, 112, 72, null, S.map]); this.vida.sprites(Q, cx, cy); if (!p.hide) { Q.py = S.y * 16 + p.py; this.vida.mateSprite(Q, 112 - (this.cam?.[0] || 0), 72 - (this.cam?.[1] || 0)); } Q.sort((a, b) => a[0] - b[0]);
+    Q.push([S.y * 16 + p.py + 0.5, CX(), CY(), null, S.map]); this.vida.sprites(Q, cx, cy); if (!p.hide) { Q.py = S.y * 16 + p.py; this.vida.mateSprite(Q, CX() - (this.cam?.[0] || 0), CY() - (this.cam?.[1] || 0)); } Q.sort((a, b) => a[0] - b[0]);
     for (const [, x, y, e, id] of Q) {
-      if (x < -48 || x > W + 32 || y < -48 || y > H + 48) continue; if (e?.vida) { e.vida(x, y); continue; } const c = this.cell(id, e ? e.x : S.x, e ? e.y : S.y);
-      if (e) { if (e.n.s[0] !== "*") shadow(x + 8, y + 13, e.n.s[0] === "#" ? 18 : 6); this.sprite(e, x, y); } else { const X = 112 - (this.cam?.[0] || 0), Y = 72 - (this.cam?.[1] || 0); if (p.hide) continue; if (!S.surf) shadow(X + 8, Y + 13, p.h ? 5 : 6, p.h ? 0.35 : 0.24); if (S.surf) { const b = Math.round(Math.sin(G.t / 16)); ctx.fillStyle = "#785030"; ctx.beginPath(); ctx.ellipse(X + 8, Y + 11 + b, 12, 5, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#e8b868"; ctx.beginPath(); ctx.ellipse(X + 8, Y + 9 + b, 12, 5, 0, 0, 7); ctx.fill(); char(S.g, X, Y - 21 + b, S.d, 1); } else char(S.g, X, Y - 18 - p.h, S.d, p.f); }
+      if (x < -48 || x > V.w + 32 || y < -48 || y > V.h + 48) continue; if (e?.vida) { e.vida(x, y); continue; } const c = this.cell(id, e ? e.x : S.x, e ? e.y : S.y);
+      if (e) { if (e.n.s[0] !== "*") shadow(x + 8, y + 13, e.n.s[0] === "#" ? 18 : 6); this.sprite(e, x, y); } else { const X = CX() - (this.cam?.[0] || 0), Y = CY() - (this.cam?.[1] || 0); if (p.hide) continue; if (!S.surf) shadow(X + 8, Y + 13, p.h ? 5 : 6, p.h ? 0.35 : 0.24); if (S.surf) { const b = Math.round(Math.sin(G.t / 16)); ctx.fillStyle = "#785030"; ctx.beginPath(); ctx.ellipse(X + 8, Y + 11 + b, 12, 5, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#e8b868"; ctx.beginPath(); ctx.ellipse(X + 8, Y + 9 + b, 12, 5, 0, 0, 7); ctx.fill(); char(S.g, X, Y - 21 + b, S.d, 1); } else char(S.g, X, Y - 18 - p.h, S.d, p.f); }
       if (c === "g" && !(e ? e.px || e.py : p.px || p.py || p.h) && (!e || e.n.s[0] !== "*")) ctx.drawImage(IMG.fx, FXG[D.maps[id].base] * 16, 0, 16, 16, x + (!e && G.t - this.stepT < 14 ? G.t >> 2 & 1 : 0), y, 16, 16);
     }
     this.parts.draw(-cx, -cy); blit(1); for (const [, x, y, e] of Q) if (e?.n?.dy) ctx.drawImage(IMG.objetos, 0, 0, 16, 16, x, y + e.n.dy, 16, 16);
     for (const [, x, y, e] of Q) { const k = e?.n && mark(e.n.sc); if (k) { const b = Math.round(Math.sin(G.t * 0.08) * 1.5); round(x + 2, y - 31 + b, 12, 13, "#283848"); round(x + 3, y - 30 + b, 10, 11, k === "!" ? "#ffd040" : "#70e080"); text(k, x + 8, y - 30 + b, "#283848", null, 1); } }
-    this.trail(cx, cy); if (this.fly) this.fly(cx, cy); if (this.bub) { const [e, k, t] = this.bub, X = e ? (e.x * 16 + e.px - cx) : 112, Y = (e ? e.y * 16 + e.py - cy : 72) - 30 - Math.min(6, (G.t - t) * 1.5); box(X - 1, Y - 2, 18, 16); text(k, X + 8, Y, "#d03020", null, 1); }
-    if (m.nieva) { ctx.fillStyle = "#fff"; for (let i = 0; i < 40; i++) ctx.fillRect(((i * 73 + G.t * 0.5 - cx) % 250 + 250) % 250, ((i * 41 + G.t * 0.9 - cy) % 170 + 170) % 170, 2, 2); }
-    if (m.tint) { ctx.globalAlpha = 0.2; rect(0, 0, W, H, "#7080b0"); ctx.globalAlpha = 0.08; ctx.fillStyle = "#fff"; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.ellipse(((i * 97 + G.t * 0.3) % 340) - 50, 20 + i * 26, 70, 16, 0, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }
+    this.trail(cx, cy); if (this.fly) this.fly(cx, cy); if (this.bub) { const [e, k, t] = this.bub, X = e ? (e.x * 16 + e.px - cx) : CX(), Y = (e ? e.y * 16 + e.py - cy : CY()) - 30 - Math.min(6, (G.t - t) * 1.5); box(X - 1, Y - 2, 18, 16); text(k, X + 8, Y, "#d03020", null, 1); }
+    if (m.nieva) { ctx.fillStyle = "#fff"; const a = V.w + 10, b = V.h + 10; for (let i = 0; i < 70; i++) ctx.fillRect(((i * 73 + G.t * 0.5 - cx) % a + a) % a, ((i * 41 + G.t * 0.9 - cy) % b + b) % b, 2, 2); }
+    if (m.tint) { ctx.globalAlpha = 0.2; rect(0, 0, V.w, V.h, "#7080b0"); ctx.globalAlpha = 0.08; ctx.fillStyle = "#fff"; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.ellipse(((i * 97 + G.t * 0.3) % (V.w + 100)) - 50, 20 + i * V.h / 6, 70, 16, 0, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }
     this.lights(m, L, cx, cy); if (this.eclipse) shade(this.eclipse);
     if (this.banner) { const t = G.t - this.banner[1], y = t < 12 ? -22 + t * 2 : t > 110 ? 2 - (t - 110) * 2 : 2; if (t > 124) this.banner = null; else { const w = textW(this.banner[0]) + 24; box(4, y, w, 20); text(this.banner[0], 4 + w / 2, y + 5, "#404048", "#d0d0c8", 1); } }
     this.hud(); if (this.fade) shade(this.fade);
@@ -74,9 +81,13 @@ export class World {
   // ---------- Guía, avisos y toques ----------
   /** Botón de menú, objetivo de la historia (al quedarse quieto) y avisos. */
   hud() {
+    const W = V.w, H = V.h;
     if (this.note) { const [s, t0] = this.note, t = G.t - t0, w = textW(s) + 20, y = t < 10 ? -20 + t * 2.4 : t > 170 ? 4 - (t - 170) * 2 : 4; if (t > 182) this.note = null; else { round(W / 2 - w / 2, y, w, 16, "#283848"); round(W / 2 - w / 2 + 1, y + 1, w - 2, 14, "#58a050"); white(s, W / 2, y + 2, 1); } }
-    if (this.busy || G.bot) return; ctx.globalAlpha = 0.8; round(W - 20, 3, 17, 14, "#283848"); ctx.globalAlpha = 1; for (let i = 0; i < 3; i++) rect(W - 16, 6 + i * 3, 9, 1, "#fff");
-    const o = this.S.opts.guia !== 0 && this.idle > 70 && !this.plan && objective(); this.pill = !!o; if (!o) return; const L = wrap(o.t, W - 46), h = 8 + L.length * 12, a = Math.min(1, (this.idle - 70) / 16); ctx.globalAlpha = a * 0.88; round(4, H - h - 3, W - 8, h, "#283848"); round(5, H - h - 2, W - 10, h - 2, "#3a5478"); ctx.globalAlpha = a; L.forEach((s, i) => white(s, 11, H - h + 1 + i * 12)); round(W - 31, H - h + 1, 24, 14, "#f0a030"); white("Ir", W - 19, H - h + 2, 1); ctx.globalAlpha = 1;
+    if (this.busy || G.bot) return; ctx.globalAlpha = 0.85; round(W - 24, 4, 20, 17, "#283848"); ctx.globalAlpha = 1; for (let i = 0; i < 3; i++) rect(W - 19, 8 + i * 4, 10, 1.5, "#fff");
+    const o = this.S.opts.guia !== 0 && !this.plan?.far && objective(); this.pill = 0; if (!o) return;
+    // El cartel se abre al cambiar de objetivo o de lugar; después queda solo el botón "Ir"
+    const k = o.f + this.S.map; if (this.told !== k && this.idle > 50) { this.told = k; this.openT = G.t; } const t = G.t - (this.openT ?? -999), a = Math.min(1, t / 14, (330 - t) / 14); round(W - 35, H - 21, 31, 17, "#283848"); round(W - 34, H - 20, 29, 15, "#f0a030"); white("Ir ▶", W - 19, H - 18, 1); this.pill = 1;
+    if (a <= 0) return; const L = wrap(o.t, Math.min(250, W - 60)), h = 8 + L.length * 12, w = Math.max(...L.map(textW)) + 16; ctx.globalAlpha = a * 0.9; round(4, H - h - 4, w, h, "#283848"); round(5, H - h - 3, w - 2, h - 2, "#3a5478"); ctx.globalAlpha = a; L.forEach((s, i) => white(s, 12, H - h + i * 12)); ctx.globalAlpha = 1; this.pill = w;
   }
   toast(s) { this.note = [s, G.t]; sfx("sube"); }
   /** Puntos que marcan el camino: el que se está siguiendo o los primeros pasos hacia el objetivo. */
@@ -85,12 +96,12 @@ export class World {
     if (this.S.opts.guia === 0 || this.idle < 70 || !this.hint) return; let c = [this.S.map, this.S.x, this.S.y]; const n = Math.floor(G.t / 7) % 9; for (const [i, d] of this.hint.slice(0, 7).entries()) { c = next(this, c, d); if (!c || c[0] !== this.S.map) return; ctx.globalAlpha = i === n ? 0.95 : 0.4; ctx.fillStyle = "#fff4a0"; ctx.beginPath(); ctx.arc(c[1] * 16 - cx + 8, c[2] * 16 - cy + 9, i === n ? 2.6 : 1.8, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
   }
   tap(x, y) {
-    if (this.busy) return; if (x > W - 24 && y < 20) return void press("start"); if (this.pill && y > H - 36) { this.seek(); return; }
-    const S = this.S, cx = S.x * 16 + this.p.px - 112, cy = S.y * 16 + this.p.py - 72; this.goTo(Math.floor((x + cx) / 16), Math.floor((y + cy) / 16));
+    if (this.busy) return; if (x > V.w - 30 && y < 26) return void press("start"); if (this.pill && y > V.h - 27 && (x > V.w - 42 || x < this.pill)) { this.seek(); return; }
+    const S = this.S, cx = S.x * 16 + this.p.px - CX(), cy = S.y * 16 + this.p.py - CY(); this.goTo(Math.floor((x + cx) / 16), Math.floor((y + cy) / 16));
   }
-  drag(x, y) { if (this.busy || !this.plan || this.plan.act || this.plan.far) return; const S = this.S, X = Math.floor((x + S.x * 16 + this.p.px - 112) / 16), Y = Math.floor((y + S.y * 16 + this.p.py - 72) / 16); if (this.plan.raw !== X + "," + Y) this.goTo(X, Y, true); }
+  drag(x, y) { if (this.busy || !this.plan || this.plan.act || this.plan.far) return; const S = this.S, X = Math.floor((x + S.x * 16 + this.p.px - CX()) / 16), Y = Math.floor((y + S.y * 16 + this.p.py - CY()) / 16); if (this.plan.raw !== X + "," + Y) this.goTo(X, Y, true); }
   /** Ir solo hacia el objetivo de la historia. Se corta con cualquier botón, un combate o un personaje. */
-  seek() { const o = objective(); if (!o) return; const t = objectiveTarget(o), r = route(this, t.goal); if (!r) { this.toast("No encuentro el camino desde acá"); return; } sfx("ok"); this.plan = { r, goal: t.goal, act: t.e || null, far: true, tries: 0 }; }
+  seek() { const o = objective(); if (!o) return; const t = objectiveTarget(o), r = route(this, t.goal); if (!r && puzzling(this.S.map)) { this.toast("Este acertijo lo resolvés vos"); return; } if (!r) { this.toast("No encuentro el camino desde acá"); return; } sfx("ok"); this.plan = { r, goal: t.goal, act: t.e || null, far: true, tries: 0 }; }
   /** Camina hasta la celda tocada; si ahí hay alguien o algo, interactúa al llegar. */
   goTo(X, Y, quiet) {
     const S = this.S, M = S.map, raw = X + "," + Y; let q = this.norm(M, X, Y); if (!q) return; let e = this.at(...q); if (!e) { const b = this.norm(M, X, Y + 1), f = b && this.at(...b); if (f && /^[\w#]/.test(f.n.s)) { e = f; q = b; } }
@@ -105,24 +116,29 @@ export class World {
   face(q) { const S = this.S; for (const d of "udlr") { const z = this.norm(S.map, S.x + DIR[d][0], S.y + DIR[d][1]); if (z && z[0] === q[0] && z[1] === q[1] && z[2] === q[2]) this.dir = d; } }
   /** Un paso del camino elegido con el dedo. */
   async follow() {
-    const p = this.plan, S = this.S, here = [S.map, S.x, S.y]; if (p.goal(here) || !p.r.length) { this.plan = null; const a = p.act; if (a && p.goal(here)) { const q = a.q || [S.map, a.x, a.y]; this.face(q); if (p.far) { const e = this.at(...q); if (!e) return; } await this.interact(); } return; }
-    const d = p.r[0], z = next(this, here, d), q = this.norm(S.map, S.x + DIR[d][0], S.y + DIR[d][1]), e = q && this.at(...q); if (!z || (e && !/^\*(arb|pie)/.test(e.n.s))) { if (++p.tries > 4) { this.plan = null; return; } await wait(14); const r = route(this, p.goal, p.far ? {} : { near: true, max: 2600 }); if (r) p.r = r; else this.plan = null; return; }
-    this.dir = d; if (e) { await this.interact(); return; } if (this.cell(...q) === "w" && !S.surf) { if (!has("tabla")) { this.plan = null; return; } S.surf = 1; sfx("agua"); }
+    const p = this.plan, S = this.S, here = [S.map, S.x, S.y]; if (p.far && p.maze !== S.map && puzzling(S.map)) { p.maze = S.map; const r = route(this, p.goal); if (!r) { this.plan = null; this.toast("Acá hay un acertijo. ¡Es tuyo!"); return; } p.r = r; } if (p.goal(here) || !p.r.length) { this.plan = null; const a = p.act; if (a && p.goal(here)) { const q = a.q || [S.map, a.x, a.y]; this.face(q); if (p.far) { const e = this.at(...q); if (!e) return; } await this.interact(); } return; }
+    const d = p.r[0], z = next(this, here, d), q = this.norm(S.map, S.x + DIR8[d][0], S.y + DIR8[d][1]), e = q && this.at(...q); if (!z || (e && !/^\*(arb|pie|boc)/.test(e.n.s))) { if (++p.tries > 4) { this.plan = null; return; } await wait(14); const r = route(this, p.goal, p.far ? {} : { near: true, max: 2600 }); if (r) p.r = r; else this.plan = null; return; }
+    if (d.length === 1) this.dir = d; if (e && e.n.s !== "*bocha") { await this.interact(); return; } if (this.cell(...q) === "w" && !S.surf) { if (!has("tabla")) { this.plan = null; return; } S.surf = 1; sfx("agua"); }
     p.r.shift(); const n = this.busyN; await this.move(d, true); if (this.plan !== p) return; if (this.busyN !== n) { this.plan = p.far && [S.map, S.x, S.y].join() !== here.join() && !this.fought ? p : null; if (!this.plan) return; }
     if (!p.far && [S.map, S.x, S.y].join() !== z.join()) this.plan = null; else if (p.far && [S.map, S.x, S.y].join() !== z.join()) { const r = route(this, p.goal); if (r && ++p.tries < 60) p.r = r; else this.plan = null; }
+  }
+  /** Cintas, botones, placas y flores de los acertijos. */
+  pieces(cx, cy) {
+    const m = this.m, id = this.S.map; if (!m.bt && !m.sl) return; const st = this.puzzle(); for (let y = Math.max(0, Math.floor(cy / 16)); y < Math.min(m.h, (cy + V.h) / 16); y++) for (let x = Math.max(0, Math.floor(cx / 16)); x < Math.min(m.w, (cx + V.w) / 16); x++) { const c = this.cell(id, x, y); if (/[1-8s]/.test(c)) tile(c, x * 16 - cx, y * 16 - cy, m.sl); }
+    for (const [x, y, k, c] of m.bt || []) tile(k, x * 16 - cx, y * 16 - cy, c, k === "f" ? st.f.includes(`${x},${y}`) : k === "p" ? st.b.includes(`${x},${y}`) : st.t.includes(c));
   }
   /** Destellos del agua. */
   glints(L, cx, cy) {
     const x0 = Math.floor(cx / 16), y0 = Math.floor(cy / 16); ctx.fillStyle = "#ffffff";
-    for (let y = y0; y <= y0 + 10; y++) for (let x = x0; x <= x0 + 15; x++) { const h = ((x * 73856093) ^ (y * 19349663)) >>> 0, k = Math.sin(G.t * 0.04 + h % 63); if (h % 3 || k < 0.4) continue; const z = L.find(([id, a, b]) => x >= a && y >= b && x < a + D.maps[id].w && y < b + D.maps[id].h); if (!z || this.cell(z[0], x - z[1], y - z[2]) !== "w") continue; ctx.globalAlpha = (k - 0.4) * 1.1; ctx.fillRect(x * 16 - cx + h % 10, y * 16 - cy + (h >> 5) % 13, 3 + (h >> 9) % 3, 1); }
+    for (let y = y0; y <= y0 + V.h / 16; y++) for (let x = x0; x <= x0 + V.w / 16; x++) { const h = ((x * 73856093) ^ (y * 19349663)) >>> 0, k = Math.sin(G.t * 0.04 + h % 63); if (h % 3 || k < 0.4) continue; const z = L.find(([id, a, b]) => x >= a && y >= b && x < a + D.maps[id].w && y < b + D.maps[id].h); if (!z || this.cell(z[0], x - z[1], y - z[2]) !== "w") continue; ctx.globalAlpha = (k - 0.4) * 1.1; ctx.fillRect(x * 16 - cx + h % 10, y * 16 - cy + (h >> 5) % 13, 3 + (h >> 9) % 3, 1); }
     ctx.globalAlpha = 1;
   }
   /** Luz de la hora, puertas encendidas de noche, cuevas a oscuras y lo que flota en el aire. */
   lights(m, L, cx, cy) {
-    if (m.k === "cave") return darkness(m.base === "nieve" ? "#98a8cc" : "#686884", [[120 - (this.cam?.[0] || 0), 76 - (this.cam?.[1] || 0), 92 + Math.sin(G.t * 0.07) * 2, "#a89c88"]]);
+    if (m.k === "cave") return darkness(m.base === "nieve" ? "#98a8cc" : "#686884", [[CX() + 8 - (this.cam?.[0] || 0), CY() + 4 - (this.cam?.[1] || 0), 100 + Math.sin(G.t * 0.07) * 2, "#a89c88"]]);
     if (m.k !== "out") return; const h = phase(); if (!m.nieva) { if (h) clouds(cx, cy); if (!m.tint) air(m.base, cx, cy); } if (h === 2) return; if (h !== 0) return darkness(h === 1 ? "#fae0e4" : "#ffd6b0", []);
     const S = []; for (const [id, x, y] of L) for (const w of D.maps[id].wp || []) if (D.maps[w[2]]?.k === "in") { const X = (x + w[0]) * 16 - cx + 8, Y = (y + w[1]) * 16 - cy; S.push([X, Y + 4, 44, "#a88848"], [X, Y - 12, 26, "#604c20"]); }
-    darkness("#7484c8", [...S, [120, 76, 48, "#383430"]]); if (!m.nieva) fireflies(cx, cy);
+    darkness("#7484c8", [...S, [CX() + 8, CY() + 4, 48, "#383430"]]); if (!m.nieva) fireflies(cx, cy);
   }
   /** Hojas al pisar pasto alto y polvo al correr. */
   steps() {
@@ -130,7 +146,7 @@ export class World {
     const c = this.cell(S.map, S.x, S.y), x = S.x * 16 + 8, y = S.y * 16 + 12; if (c === "g") { this.stepT = G.t; for (let i = 0; i < 6; i++) this.parts.add({ x: x + rnd(12) - 6, y, vx: (rnd(100) - 50) / 70, vy: -0.6 - rnd(60) / 80, g: 0.07, c: m0[this.m.base] || m0.pasto, s: 2, gr: 1, n: 22 }); } else if (held.b && !S.surf) this.parts.dust(x, y, ["#ffffff", "#e0d8c0"], 3, 0.5);
   }
   sprite(e, x, y) {
-    const s = e.n.s;
+    const s = e.n.s; if (s === "*barrera") return gate(e.n, x, y, D.maps[e.map].gs); if (s === "*bocha") return tile("bocha", x, y);
     if (s === "*item") return void (e.n.dy || ctx.drawImage(IMG.objetos, 0, 0, 16, 16, x, y, 16, 16)); if (s === "*arbusto") return void ctx.drawImage(IMG.objetos, 16, 0, 16, 16, x, y, 16, 16); if (s === "*piedra") return void ctx.drawImage(IMG.objetos, 32, 0, 16, 16, x, y, 16, 16);
     if (s[0] === "#") return void mon(s.slice(1), x - 24, y - 48 + Math.round(Math.sin(G.t / 20) * 2)); if (s[0] === "~") return void icon(s.slice(1), x - 4, y - 8); char(s, x, y - 18, IDX.indexOf(e.d), e.f);
   }
@@ -144,25 +160,41 @@ export class World {
   async walk(e, d, n = 16) { const [dx, dy] = DIR[d]; e.d = d; e.mov = true; e.x += dx; e.y += dy; e.alt = !e.alt; for (let i = 1; i <= n; i++) { const r = 16 - Math.round(i * 16 / n); e.px = -dx * r; e.py = -dy * r; e.f = i < n * 0.6 ? (e.alt ? 0 : 2) : 1; await frame(); } e.px = e.py = 0; e.f = 1; e.mov = false; }
   /** Mueve a quien juega. Cambia de mapa si cruza un borde. */
   async stepTo(d, n, o = {}) {
-    const S = this.S, p = this.p, [dx, dy] = DIR[d]; const q = this.norm(S.map, S.x + dx * (o.jump ? 2 : 1), S.y + dy * (o.jump ? 2 : 1)); if (!q) return; const len = o.jump ? 32 : 16; if (q[0] !== S.map) { S.map = q[0]; this.entered(true); } S.x = q[1]; S.y = q[2]; S.d = IDX.indexOf(d); p.alt = !p.alt; this.vida.step(d, o.jump);
+    const S = this.S, p = this.p, [dx, dy] = DIR8[d]; const q = this.norm(S.map, S.x + dx * (o.jump ? 2 : 1), S.y + dy * (o.jump ? 2 : 1)); if (!q) return; const len = o.jump ? 32 : 16; if (q[0] !== S.map) { S.map = q[0]; this.entered(true); } S.x = q[1]; S.y = q[2]; if (d.length === 1) S.d = IDX.indexOf(d); p.alt = !p.alt; this.vida.step(d, o.jump);
     for (let i = 1; i <= n; i++) { const r = len - Math.round(i * len / n); p.px = -dx * r; p.py = -dy * r; p.f = o.slide ? 1 : i < n * 0.6 ? (p.alt ? 0 : 2) : 1; if (o.jump) p.h = Math.round(Math.sin(i / n * Math.PI) * 10); this.vida.k = i / n; await frame(); } p.px = p.py = p.h = 0; p.f = 1;
   }
-  entered(quiet) { const S = this.S, m = this.m; if (m.k === "out") { S.visited[S.map] = 1; } if (this.lastName !== m.n) { this.lastName = m.n; if (m.k !== "in") this.banner = [m.n, G.t]; } music(m.mu); if (!quiet) { this.ents = {}; this.vida.rel = [0, 0]; this.vida.L = []; this.vida.map = null; } this.hint = null; }
+  entered(quiet) { const S = this.S, m = this.m; if (m.k === "out") { S.visited[S.map] = 1; } if (this.lastName !== m.n) { this.lastName = m.n; if (m.k !== "in") this.banner = [m.n, G.t]; } music(m.mu); if (!quiet) { this.ents = {}; this.vida.rel = [0, 0]; this.vida.L = []; this.vida.map = null; this.pz = { t: [], f: [] }; } this.hint = null; }
+  /** Paso en diagonal. Si la esquina está ocupada, se desliza por el lado que esté libre. */
+  async moveDiag(d) {
+    const S = this.S, [v, h] = d; if (this.dir !== v && this.dir !== h) this.dir = h; const from = [S.map, S.x, S.y], ok = S.surf ? "w" : ".gcs", wild = this.vida.at(S.x + DIAG[d][0], S.y + DIAG[d][1]);
+    if (!diagonal(this, from, d, (q) => ok.includes(this.cell(...q) || "#") && !this.at(...q))) { const can = (k) => next(this, from, k) && !this.at(...this.norm(S.map, S.x + DIR[k][0], S.y + DIR[k][1])) && (this.cell(...this.norm(S.map, S.x + DIR[k][0], S.y + DIR[k][1])) !== "w" || S.surf), k = [this.dir, this.dir === v ? h : v].find(can); return this.move(k || this.dir, true); }
+    if (wild) return this.meet(wild, true); const n = S.surf || held.b || S.opts.run || this.plan?.far ? 8 : this.plan ? 11 : 16; await this.stepTo(d, Math.round(n * 1.35)); return this.after(from);
+  }
   async move(d, sure) {
-    const S = this.S; if (this.dir !== d && sure) this.dir = d; else if (this.dir !== d) { this.dir = d; for (let i = 0; i < 4; i++) await frame(); if (!G.bot && !held[{ u: "up", d: "down", l: "left", r: "right" }[d]]) return; }
+    if (d.length === 2) return this.moveDiag(d); const S = this.S; if (this.dir !== d && sure) this.dir = d; else if (this.dir !== d) { this.dir = d; for (let i = 0; i < 4; i++) await frame(); if (!G.bot && !held[{ u: "up", d: "down", l: "left", r: "right" }[d]]) return; }
     const [dx, dy] = DIR[d], X = S.x + dx, Y = S.y + dy;
     const wild = this.vida.at(X, Y); if (wild) return this.meet(wild, true);
+    const ball = this.at(S.map, X, Y); if (ball?.n.s === "*bocha" && rolls(this, S.map, X + dx, Y + dy, this.puzzle())) {
+      const P = (this.m.bt || []).filter((q) => q[2] === "p"), n = () => P.filter((q) => opens(S.map, this.puzzle(), q[3])).length, a = n(), from = [S.map, S.x, S.y]; sfx("tope"); this.walk(ball, d, 18); this.parts.dust(X * 16 + 8, Y * 16 + 14, ["#f0e8d0", "#c8b898"], 5, 0.6); await this.stepTo(d, 18); await wait(1); if (P.some((q) => q[0] === ball.x && q[1] === ball.y)) sfx("clic"); if (n() > a) await this.solved(); return this.after(from);
+    }
     if (!this.free(S.map, X, Y, d)) { this.p.f = 1; if (G.t - (this.bumpT || 0) > 24) { sfx("tope"); this.bumpT = G.t; } await wait(8); return; }
     const q = this.norm(S.map, X, Y), c = this.cell(...q);
     if ("v<>".includes(c)) { const z = this.norm(S.map, X + dx, Y + dy); if (!z || !this.free(S.map, X + dx, Y + dy, d)) return void await wait(8); sfx("salto"); await this.stepTo(d, 26, { jump: true }); return this.after(); }
     if (S.surf && c !== "w") S.surf = 0; const from = [S.map, S.x, S.y];
     await this.stepTo(d, S.surf ? 8 : held.b || S.opts.run || this.plan?.far ? 8 : this.plan ? 11 : 16);
-    while (this.cell(S.map, S.x, S.y) === "i" && this.free(S.map, S.x + dx, S.y + dy, d)) await this.stepTo(d, 5, { slide: true });
+    for (let k = drift(this.cell(S.map, S.x, S.y), [d, null]), i = 0; k && i < 200; k = drift(this.cell(S.map, S.x, S.y), k), i++) { const [a, b] = DIR[k[0]]; if (this.cell(S.map, S.x + a, S.y + b) === "w" || !this.free(S.map, S.x + a, S.y + b, k[0])) break; if (SPIN[this.cell(S.map, S.x, S.y)]) sfx("lanzar"); await this.stepTo(k[0], 5, { slide: true }); }
     return this.after(from);
+  }
+  /** Suena y tiembla cuando se abre algo. */
+  async solved() { const f = this.m.pf; if (f?.startsWith("p_")) setFlag(f); this.busy++; sfx("evo"); for (let i = 0; i < 18; i++) { this.cam = [i & 2 ? 1 : -1, 0]; await frame(); } this.cam = null; this.busy--; }
+  /** Botones y flores bajo los pies. */
+  async tread() {
+    const id = this.S.map; if (!this.m.bt || !puzzling(id)) return; const st = this.puzzle(), all = opens(id, st, "f"), k = step(id, this.S.x, this.S.y, st); if (!k) return; this.pz = { t: st.t, f: st.f };
+    if (k === "x") { sfx("baja"); this.toast("Se cerraron las flores"); } else if (k === "f") { sfx("xp"); this.parts.burst(this.S.x * 16 + 8, this.S.y * 16 + 10, ["#ffd0f0", "#ff80c0", "#fff0a0"], 8, 1.2); } else sfx("clic"); if (k === "b" || (k === "f" && !all && opens(id, st, "f"))) await this.solved();
   }
   /** Todo lo que puede pasar al terminar un paso. */
   async after(from) {
-    const S = this.S, m = this.m; S.steps++; const wild = this.pend || this.vida.at(S.x, S.y); if (wild) return this.meet(wild, false); if (S.care) { S.care.xp++; if (S.care.xp >= xpFor(sp(S.care.s).g, S.care.lv + 1)) levelUp(S.care); }
+    const S = this.S, m = this.m; S.steps++; await this.tread(); const wild = this.pend || this.vida.at(S.x, S.y); if (wild) return this.meet(wild, false); if (S.care) { S.care.xp++; if (S.care.xp >= xpFor(sp(S.care.s).g, S.care.lv + 1)) levelUp(S.care); }
     const w = (m.wp || []).find((w) => w[0] === S.x && w[1] === S.y); if (w) return this.warp(w, from);
     const t = (m.tg || []).find((t) => S.x >= t.x && S.y >= t.y && S.x < t.x + t.w && S.y < t.y + t.h && !(t.no && flag(t.no)) && !(t.si && !flag(t.si))); if (t && this.story[t.sc]) { await this.script(() => this.story[t.sc](null, t)); return; }
     if (S.party.length && await this.spotted()) return;
@@ -227,7 +259,7 @@ export class World {
   async talk(e) {
     const n = e.n; if (n.s === "*item" && n.it) { setFlag(n.id); give(n.it, n.n || 1); jingle("objeto"); return say(`¡{J} encontró ${n.n > 1 ? n.n + " × " : ""}${itemInfo(n.it).n}!`); }
     if (n.s === "*arbusto") { if (!has("machete")) return say("Este arbusto parece fácil de cortar."); sfx("romper"); setFlag(n.id); return say("¡Cortaste el arbusto con el machete!"); }
-    if (n.s === "*piedra") { if (!has("pico")) return say("Esta roca está llena de grietas. Con la herramienta justa se rompería."); sfx("romper"); setFlag(n.id); return say("¡Rompiste la roca con el pico!"); }
+    if (n.s === "*bocha" || n.s === "*barrera") { await say(n.s === "*bocha" ? "Es pesada, pero rueda. Se empuja caminando contra ella." : "Está cerrada. Algo en esta sala la abre."); return this.restart(); } if (n.s === "*piedra") { if (!has("pico")) return say("Esta roca está llena de grietas. Con la herramienta justa se rompería."); sfx("romper"); setFlag(n.id); return say("¡Rompiste la roca con el pico!"); }
     if (/^\w/.test(n.s)) { while (e.mov) await frame(); e.d = OPP[this.dir]; }
     if (n.sc?.startsWith("enc_")) return errand(n.sc.slice(4)); if (n.tr && !flag(n.id)) return this.trainer(e); if (n.sc && this.story[n.sc]) return this.story[n.sc](e); if (n.t) await say(n.t);
   }
@@ -237,7 +269,7 @@ export class World {
   }
   async action(a) {
     if (a === "rope") { sfx("evo"); const [m, x, y] = this.S.door; await this.teleport(m, x, y); } else if (a === "fish") await this.script(() => this.fish());
-    else if (a === "fly") await this.script(async () => { if (this.m.k !== "out") return say("Acá adentro no hay lugar para volar."); const t = await mapScreen(true); if (!t) return; sfx("lanzar"); const S = this.S; this.p.hide = true; let y = 0; this.fly = () => { const X = 112, Y = 72 - y; mon("eaglace", X - 24, Y - 44); char(S.g, X, Y - 38, 0, 1); }; await tween(40, (k) => { y = k * k * 130; }); await this.fadeTo(1); this.fly = null; this.p.hide = false; const f = D.maps[t].fly; await this.teleport(t, f[0], f[1]); });
+    else if (a === "fly") await this.script(async () => { if (this.m.k !== "out") return say("Acá adentro no hay lugar para volar."); const t = await mapScreen(true); if (!t) return; sfx("lanzar"); const S = this.S; this.p.hide = true; let y = 0; this.fly = () => { const X = CX(), Y = CY() - y; mon("eaglace", X - 24, Y - 44); char(S.g, X, Y - 38, 0, 1); }; await tween(40, (k) => { y = k * k * (V.h / 2 + 50); }); await this.fadeTo(1); this.fly = null; this.p.hide = false; const f = D.maps[t].fly; await this.teleport(t, f[0], f[1]); });
   }
   /** Bucle principal de juego. */
   async run() {
@@ -248,7 +280,7 @@ export class World {
       if (this.busy) { await frame(); continue; }
       const b = pressed(); if (b) this.plan = null; if (b === "start") { sfx("ok"); this.busy++; const r = await startMenu(); this.busy--; flush(); if (r?.act) await this.action(r.act); continue; }
       if (b === "a") { await this.interact(); continue; }
-      const k = ["up", "down", "left", "right"].filter((x) => held[x]).sort((x, y) => held[y] - held[x])[0]; if (k) { this.p.f = 1; await this.move(KEY[k]); continue; }
+      const k = ["up", "down", "left", "right"].filter((x) => held[x]).sort((x, y) => held[y] - held[x])[0]; if (k) { const v = held.up > held.down ? "u" : held.down ? "d" : held.up ? "u" : "", h = held.left > held.right ? "l" : held.right ? "r" : held.left ? "l" : ""; this.p.f = 1; await this.move(v && h ? v + h : KEY[k]); continue; }
       if (this.plan) { await this.follow(); continue; }
       await frame();
     }

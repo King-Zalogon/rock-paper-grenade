@@ -2,6 +2,7 @@
 
 Comportamiento de cada celda (una letra por celda):
   . piso   # sólido   g pasto alto   c piso con encuentros (cuevas)   w agua   v < > escalón que se salta   i hielo
+  1 a 8 y s: cintas, flechas y frenos de los acertijos (ver acertijos.py)
 """
 import functools, random, zlib
 from pathlib import Path
@@ -74,7 +75,7 @@ class Map:
         s.id, s.name, s.w, s.h, s.base, s.music, s.bg, s.kind, s.kw = id, name, w, h, base, music, bg, kind, kw
         s.g = Image.new("RGBA", (w * T, h * T), (0, 0, 0, 255)); s.o = Image.new("RGBA", (w * T, h * T))
         s.b = [["."] * w for _ in range(h)]; s.r = random.Random(zlib.crc32(id.encode()))
-        s.warps, s.npcs, s.signs, s.trig, s.exits, s.con, s.enc = [], [], [], [], {}, {}, {}
+        s.warps, s.npcs, s.signs, s.trig, s.exits, s.con, s.enc = [], [], [], [], {}, {}, {}; s.bt = []
         s.pathm = set(); s.openm = None; s.keep = set(); s.spawns = {}
         if kind == "out": s.fill(0, 0, w, h, base)
         assert id not in Map.all; Map.all[id] = s
@@ -261,6 +262,12 @@ class Map:
             s.paste(s.art.get("indoor_floors", *(s.floor if isinstance(s.floor, tuple) else s.floor[0])), x + i, s.h - 1); m = Image.new("RGBA", (16, 9), (178, 44, 52, 255)); m.paste((222, 92, 84, 255), (0, 2, 16, 7)); s.paste(m, x + i, s.h - 1); s.set(x + i, s.h - 1, "."); s.warp(x + i, s.h - 1, to or "@", at)
         s.spawns["in"] = [x, s.h - 2, "u"]; return s
 
+    # --- acertijos ---
+    def plain(s): return dict(w=s.w, h=s.h, b="".join("".join(r) for r in s.b), bt=s.bt, np=s.npcs, wp=s.warps)
+    def gate(s, x, y, col, inv=0): s.npcs.append(dict(s="*barrera", x=x, y=y, d="d", col=col, **({"inv": 1} if inv else {}), **({"no": s.kw["pf"]} if "pf" in s.kw else {}))); return s
+    def ball(s, x, y): s.npcs.append(dict(s="*bocha", x=x, y=y, d="d")); return s
+    def piece(s, k, x, y, col="f"): s.bt.append([x, y, k, col]); return s
+
     # --- datos ---
     def warp(s, x, y, to, at=None): s.warps.append([x, y, to, at]); return s
     def sign(s, x, y, text, p="cartel"): s.prop(p, x, y); s.signs.append([x, y, text]); return s
@@ -296,7 +303,7 @@ def pack(root, order=None):
             a = np.array(im); a[a[..., 3] == 0] = 0
             L.append([tid(a[y * T:y * T + T, x * T:x * T + T]) for y in range(m.h) for x in range(m.w)])
         d = dict(n=m.name, w=m.w, h=m.h, k=m.kind, mu=m.music, bg=m.bg, g=L[0], o={i: t for i, t in enumerate(L[1]) if t}, b="".join("".join(r) for r in m.b), base=m.base)
-        for k, v in (("wp", m.warps), ("np", m.npcs), ("sg", m.signs), ("tg", m.trig), ("co", m.con), ("en", m.enc), ("sp", m.spawns)):
+        for k, v in (("wp", m.warps), ("np", m.npcs), ("sg", m.signs), ("tg", m.trig), ("co", m.con), ("en", m.enc), ("sp", m.spawns), ("bt", m.bt)):
             if v: d[k] = v
         d.update(m.kw); data[m.id] = d
     cols = 64; atlas = Image.new("RGBA", (cols * T, (len(tiles) + cols - 1) // cols * T))

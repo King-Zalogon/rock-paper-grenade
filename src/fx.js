@@ -1,6 +1,6 @@
 // Partículas, ambientes de combate y luz según la hora.
 import { TYPES } from "./data.js";
-import { G, H, W, canvas, ctx } from "./core.js";
+import { G, V, canvas, ctx } from "./core.js";
 import { rect } from "./gfx.js";
 
 /** Colores de las partículas de cada tipo, del más claro al más oscuro. */
@@ -32,9 +32,11 @@ export class Parts {
 /** 0 noche, 1 amanecer, 2 día, 3 atardecer. */
 export function phase(d = new Date()) { if (G.hour !== undefined) d = { getHours: () => G.hour }; const h = d.getHours(); return h >= 20 || h < 6 ? 0 : h < 8 ? 1 : h < 18 ? 2 : 3; }
 /** Tiñe la pantalla con la luz de la hora. */
-export function light(p, h = H) {
-  if (p === 2) return; ctx.save(); ctx.globalCompositeOperation = "multiply"; const g = ctx.createLinearGradient(0, 0, 0, h), [a, b] = [["#6878c8", "#8c98d8"], ["#ffd8d8", "#ffeed8"], null, ["#ffb890", "#ffd8a8"]][p]; g.addColorStop(0, a); g.addColorStop(1, b); ctx.fillStyle = g; ctx.fillRect(0, 0, W, h); ctx.restore();
+export function light(p, h) {
+  if (p === 2) return; const [X, Y, A, B] = zone(h); ctx.save(); ctx.globalCompositeOperation = "multiply"; const g = ctx.createLinearGradient(0, Y, 0, h), [a, b] = [["#6878c8", "#8c98d8"], ["#ffd8d8", "#ffeed8"], null, ["#ffb890", "#ffd8a8"]][p]; g.addColorStop(0, a); g.addColorStop(1, b); ctx.fillStyle = g; ctx.fillRect(X, Y, A, B); ctx.restore();
 }
+/** En un combate, todo lo que se ve por encima de la altura h: [x, y, ancho, alto]. */
+export const zone = (h = 112) => [-V.ox - 8, -V.oy, V.w + 16, V.oy + h];
 
 // ---------- Ambientes de combate ----------
 const mod = (a, n) => ((a % n) + n) % n, OUT = new Set("pasto bosque playa agua nieve montana desierto cielo".split(" "));
@@ -57,30 +59,30 @@ export function ambientFront(bg) {
   else if (bg === "noche") dots(9, (i, x, y) => { const k = Math.sin(t * 0.04 + i * 2.3); if (k < 0) return; const X = x + Math.sin(t * 0.013 + i) * 14 | 0, Y = 40 + y * 0.6 + Math.cos(t * 0.017 + i) * 7 | 0; ctx.globalAlpha = k * 0.3; ctx.fillStyle = "#d8ff70"; ctx.fillRect(X - 1, Y - 1, 3, 3); ctx.globalAlpha = k; ctx.fillStyle = "#f8ffc0"; ctx.fillRect(X, Y, 1, 1); });
   ctx.globalAlpha = 1; if (bg === "cueva") vignette(0.45, 112);
 }
-export function vignette(a, h = H, x = W / 2, y = h / 2, r = 50) { const g = ctx.createRadialGradient(x, y, r, x, y, r + 110); g.addColorStop(0, "rgba(8,10,28,0)"); g.addColorStop(1, `rgba(8,10,28,${a})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, h); }
+export function vignette(a, h, x = 120, y = h / 2, r = 50) { const g = ctx.createRadialGradient(x, y, r, x, y, r + 110); g.addColorStop(0, "rgba(8,10,28,0)"); g.addColorStop(1, `rgba(8,10,28,${a})`); ctx.fillStyle = g; ctx.fillRect(...zone(h)); }
 /** Fondo que reemplaza al paisaje durante un ataque fuerte: líneas de velocidad con el color del tipo. */
 export function speedLines(type, a, dir) {
-  ctx.globalAlpha = a * 0.8; rect(0, 0, W, 112, "#101428"); const c = HUES[type]; for (let i = 0; i < 34; i++) { const y = i * 29 % 112, l = 24 + i * 17 % 50, x = mod(i * 61 + G.t * (5 + i % 5) * dir, W + 80) - 80; ctx.globalAlpha = a * (0.25 + (i % 4) * 0.15); ctx.fillStyle = c[i % 3]; ctx.fillRect(x, y, l, 1 + (i % 5 === 0)); } ctx.globalAlpha = 1;
+  const [X, Y, A, B] = zone(); ctx.globalAlpha = a * 0.8; rect(X, Y, A, B, "#101428"); const c = HUES[type]; for (let i = 0; i < 34 + V.oy / 4; i++) { const y = Y + i * 29 % B, l = 24 + i * 17 % 50, x = X + mod(i * 61 + G.t * (5 + i % 5) * dir, A + 80) - 80; ctx.globalAlpha = a * (0.25 + (i % 4) * 0.15); ctx.fillStyle = c[i % 3]; ctx.fillRect(x, y, l, 1 + (i % 5 === 0)); } ctx.globalAlpha = 1;
 }
 // ---------- Mapa ----------
 let dk = null, cl = null;
 /** Capa de oscuridad con focos: [x, y, radio, color]. Se multiplica sobre la pantalla. */
 export function darkness(base, spots) {
-  dk ||= canvas(W, H); const [cv, c] = dk; c.globalCompositeOperation = "source-over"; c.fillStyle = base; c.fillRect(0, 0, W, H); c.globalCompositeOperation = "lighter";
+  const W = V.w, H = V.h; if (dk?.[0].width !== W || dk[0].height !== H) dk = canvas(W, H); const [cv, c] = dk; c.globalCompositeOperation = "source-over"; c.fillStyle = base; c.fillRect(0, 0, W, H); c.globalCompositeOperation = "lighter";
   for (const [x, y, r, col] of spots) { if (x < -r || y < -r || x > W + r || y > H + r) continue; const g = c.createRadialGradient(x, y, 2, x, y, r); g.addColorStop(0, col); g.addColorStop(1, "#000"); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
   ctx.save(); ctx.globalCompositeOperation = "multiply"; ctx.drawImage(cv, 0, 0); ctx.restore();
 }
 /** Sombras de nubes que pasan por el suelo. */
 export function clouds(cx, cy) {
   if (!cl) { cl = canvas(200, 90); const c = cl[1]; c.fillStyle = "#102040"; for (const [x, y, a, b] of [[70, 50, 56, 24], [120, 42, 50, 28], [95, 30, 40, 22], [150, 58, 38, 18]]) { c.beginPath(); c.ellipse(x, y, a, b, 0, 0, 7); c.fill(); } }
-  ctx.globalAlpha = 0.09; for (const [i, v] of [[0, 0.2], [1, 0.27]]) ctx.drawImage(cl[0], Math.round(mod(i * 260 + G.t * v - cx, 520) - 200), Math.round(mod(i * 170 - cy, 340) - 90)); ctx.globalAlpha = 1;
+  ctx.globalAlpha = 0.09; for (const [i, v] of [[0, 0.2], [1, 0.27], [2, 0.23]]) ctx.drawImage(cl[0], Math.round(mod(i * 230 + G.t * v - cx, 600) - 200), Math.round(mod(i * 170 - cy, 430) - 90)); ctx.globalAlpha = 1;
 }
 const AIR = { bosque: ["#7cc048", "#c8b040", "#4c9838"], pasto: ["#ffc8dc", "#ffffff", "#ffe8f0"], claro: ["#ffffff", "#fff8c0", "#d8ffb0"], menta: ["#c8fff0", "#ffffff", "#a0f0d8"], tierra: ["#f0dca8", "#e0c080", "#d8b070"] };
 /** Hojas, pétalos o polvo que flotan según la zona. Se mueven con el mapa, no con la pantalla. */
-export function air(base, cx, cy, n = 12) {
-  const c = AIR[base]; if (!c) return; dots(n, (i, x, y) => { const X = mod(x * 1.9 + Math.sin(G.t * 0.025 + i) * 10 - G.t * (base === "tierra" ? 1.1 : 0.3) * (1 + (i % 3) * 0.3) - cx, 300) - 30, Y = mod(y * 2.3 + G.t * (base === "tierra" ? 0.1 : 0.2 + (i % 4) * 0.06) - cy, 200) - 20, f = (G.t >> 4) + i & 1; ctx.globalAlpha = 0.85; ctx.fillStyle = c[i % 3]; ctx.fillRect(X | 0, Y | 0, f ? 2 : 3, f ? 2 : 1); }); ctx.globalAlpha = 1;
+export function air(base, cx, cy, n = 20) {
+  const c = AIR[base]; if (!c) return; dots(n, (i, x, y) => { const X = mod(x * 1.9 + Math.sin(G.t * 0.025 + i) * 10 - G.t * (base === "tierra" ? 1.1 : 0.3) * (1 + (i % 3) * 0.3) - cx, V.w + 60) - 30, Y = mod(y * 2.9 + G.t * (base === "tierra" ? 0.1 : 0.2 + (i % 4) * 0.06) - cy, V.h + 40) - 20, f = (G.t >> 4) + i & 1; ctx.globalAlpha = 0.85; ctx.fillStyle = c[i % 3]; ctx.fillRect(X | 0, Y | 0, f ? 2 : 3, f ? 2 : 1); }); ctx.globalAlpha = 1;
 }
-export function fireflies(cx, cy) { dots(14, (i, x, y) => { const k = Math.sin(G.t * 0.04 + i * 2.3); if (k < 0) return; const X = mod(x * 1.7 + Math.sin(G.t * 0.013 + i) * 14 - cx, 270) - 15 | 0, Y = mod(y * 2.1 + Math.cos(G.t * 0.017 + i) * 9 - cy, 190) - 15 | 0; ctx.globalAlpha = k * 0.3; ctx.fillStyle = "#d8ff70"; ctx.fillRect(X - 1, Y - 1, 3, 3); ctx.globalAlpha = k; ctx.fillStyle = "#f8ffc0"; ctx.fillRect(X, Y, 1, 1); }); ctx.globalAlpha = 1; }
+export function fireflies(cx, cy) { dots(24, (i, x, y) => { const k = Math.sin(G.t * 0.04 + i * 2.3); if (k < 0) return; const X = mod(x * 1.7 + Math.sin(G.t * 0.013 + i) * 14 - cx, V.w + 30) - 15 | 0, Y = mod(y * 2.1 + Math.cos(G.t * 0.017 + i) * 9 - cy, V.h + 30) - 15 | 0; ctx.globalAlpha = k * 0.3; ctx.fillStyle = "#d8ff70"; ctx.fillRect(X - 1, Y - 1, 3, 3); ctx.globalAlpha = k; ctx.fillStyle = "#f8ffc0"; ctx.fillRect(X, Y, 1, 1); }); ctx.globalAlpha = 1; }
 /** Sombra ovalada bajo un personaje. */
 export function shadow(x, y, r = 6, a = 0.24) { ctx.globalAlpha = a; ctx.fillStyle = "#081018"; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.42, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
 

@@ -1,5 +1,5 @@
 // Arranque: carga, título, presentación y continuación de la partida.
-import { G, H, W, bindInput, btn, ctx, draw, drop, flush, load, push, start, tween, wait } from "./core.js";
+import { G, V, bindInput, btn, cover, ctx, draw, drop, flush, load, push, start, tween, wait } from "./core.js";
 import { backdrop, box, char, mon, shade, text, trainer, white } from "./gfx.js";
 import { cry, music, setVolume, sfx, unlock } from "./audio.js";
 import { D } from "./data.js";
@@ -17,9 +17,9 @@ const tc = {}; let fontImg; function tint(c) { if (!tc[c]) { const k = document.
 
 async function title() {
   const cloud = syncCloud(); let a = 1, wait4 = false; const l = push({ draw() {
-    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#18245c"); g.addColorStop(0.6, "#e07848"); g.addColorStop(1, "#f8c868"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); for (let i = 0; i < 30; i++) { ctx.fillStyle = "#ffffffa0"; ctx.fillRect((i * 71) % W, (i * 29) % 60, 1, 1); }
-    ctx.fillStyle = "#fff0b0"; ctx.beginPath(); ctx.arc(120, 104, 30, 0, 7); ctx.fill(); ctx.fillStyle = "#5a3a6c"; ctx.beginPath(); ctx.moveTo(0, 130); for (let x = 0; x <= W; x += 12) ctx.lineTo(x, 112 + Math.sin(x * 0.06) * 8 + Math.sin(x * 0.17) * 5); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill(); ctx.fillStyle = "#2c2044"; ctx.fillRect(0, 134, W, 26);
-    const k = Math.floor(G.t / 220) % STARS.length, t = (G.t % 220) / 220, x = t < 0.12 ? 88 + (0.12 - t) * 1200 : t > 0.9 ? 88 - (t - 0.9) * 1600 : 88; mon(STARS[k], x, 72); big("FREEMON", 120, 14, 4, "#ffd838", "#2848a0"); white("La señal del Alba", 120, 64, 1); if (wait4) white("Buscando tu partida...", 120, 144, 1); else if (G.t % 60 < 40) white("Tocá para empezar", 120, 144, 1); if (a) shade(a);
+    cover((w, h) => { const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#18245c"); g.addColorStop(0.6, "#e07848"); g.addColorStop(1, "#f8c868"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); for (let i = 0; i < 50; i++) { ctx.fillStyle = "#ffffff"; ctx.globalAlpha = 0.35 + 0.3 * Math.sin(G.t * 0.03 + i * 2); ctx.fillRect((i * 71) % w, (i * 29) % (h * 0.4), 1, 1); } ctx.globalAlpha = 1; });
+    ctx.fillStyle = "#fff0b0"; ctx.beginPath(); ctx.arc(120, 104, 30, 0, 7); ctx.fill(); ctx.fillStyle = "#5a3a6c"; ctx.beginPath(); ctx.moveTo(-V.ox - 12, 160); for (let x = -Math.ceil(V.ox / 12) * 12; x <= 240 + V.ox + 12; x += 12) ctx.lineTo(x, 112 + Math.sin(x * 0.06) * 8 + Math.sin(x * 0.17) * 5); ctx.lineTo(252 + V.ox, 160); ctx.fill(); ctx.fillStyle = "#2c2044"; ctx.fillRect(-V.ox, 134, V.w, 26);
+    const k = Math.floor(G.t / 220) % STARS.length, t = (G.t % 220) / 220, x = t < 0.12 ? 88 + (0.12 - t) * 1200 : t > 0.9 ? 88 - (t - 0.9) * 1600 : 88; mon(STARS[k], x, 72); { const y = -Math.round(V.oy * 0.45); big("FREEMON", 120, 14 + y, 4, "#ffd838", "#2848a0"); white("La señal del Alba", 120, 64 + y, 1); } if (wait4) white("Buscando tu partida...", 120, 144, 1); else if (G.t % 60 < 40) white("Tocá para empezar", 120, 144, 1); if (a) shade(a);
   } }); await tween(30, (t) => { a = 1 - t; }); a = 0; flush(); await btn(); unlock(); music("titulo"); sfx("ok"); wait4 = true; await cloud; wait4 = false; await wait(4);
   for (;;) {
     const s = loadGame(), L = s ? ["Continuar", "Nueva partida", "Pegar partida", "Créditos"] : ["Nueva partida", "Pegar partida", "Créditos"]; const i = await menu(L, { x: 60, y: 84, w: 120, force: true, draw: s ? (j) => { if (j === 0) { box(4, 4, 150, 50); text(`${s.name}   ${clock(s.time)}`, 14, 11); text(D.maps[s.map].n, 14, 24, "#3868a8"); text(`Medallas: ${[1, 2, 3, 4, 5, 6, 7, 8].filter((k) => s.flags["m" + k]).length}   Dex: ${Object.keys(s.dex.own).length}`, 14, 37); } } : null }); const c = L[i];
@@ -28,7 +28,7 @@ async function title() {
   }
 }
 async function intro() {
-  let sh = "profe", k = 0, m = null, x = 88; const l = push({ draw() { backdrop("#203050", "#1c2a48"); ctx.fillStyle = "#406088"; ctx.beginPath(); ctx.ellipse(120, 96, 64, 14, 0, 0, 7); ctx.fill(); if (sh) trainer(sh, x, 34, { alpha: k }); if (m) mon(m, 140, 38, { alpha: k }); } });
+  let sh = "profe", k = 0, m = null, x = 88; const l = push({ draw() { backdrop("#203050", "#1c2a48", true); ctx.fillStyle = "#406088"; ctx.beginPath(); ctx.ellipse(120, 96, 64, 14, 0, 0, 7); ctx.fill(); if (sh) trainer(sh, x, 34, { alpha: k }); if (m) mon(m, 140, 38, { alpha: k }); } });
   const show = async (n, X = 88) => { await tween(14, (t) => { k = 1 - t; }); sh = n; x = X; await tween(18, (t) => { k = t; }); }; music("princesa"); await show("profe");
   await say("¡Hola! ¡Bienvenido al mundo de los FreeMon!|Me llamo Ceibo, y toda la gente me dice la profesora FreeMon."); m = "candilza"; x = 60; cry(m); await say("Esta región, Liria, está llena de criaturas llamadas FreeMon.|Hay quienes las crían, quienes las hacen competir y quienes, como yo, las estudian.|Hace un año, en pleno eclipse, un barco llamado Alba desapareció. Desde entonces, cada noche es un poquito más larga que la anterior."); m = null;
   await say("Pero hablemos de vos."); await show(null); const c = await (async () => { let i = 0; const p = push({ draw() { white("¿Quién sos?", 120, 10, 1); for (const [j, n] of ["chico", "chica"].entries()) { box(36 + j * 92, 28, 76, 78, j === i ? "#fff0c0" : "#c8d0d8", j === i ? "#f08030" : "#607080"); trainer(n, 42 + j * 92, 34); } char(i ? "chica" : "chico", 112, 112, 0, [0, 1, 2, 1][Math.floor(G.t / 8) % 4]); } }); flush(); for (;;) { const b = await btn(); if (b === "left" || b === "right") { i ^= 1; sfx("mover"); } else if (b === "a") { sfx("ok"); drop(p); return i ? "chica" : "chico"; } } })();
