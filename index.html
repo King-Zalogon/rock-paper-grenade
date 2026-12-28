@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-v="56bf3ec71d">
 <head>
 <meta charset="utf-8">
 <title>FreeMon</title>
@@ -10,20 +10,21 @@
 <link rel="icon" href="icono.png">
 <link rel="apple-touch-icon" href="icono.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=56bf3ec71d">
 </head>
 <body>
 <main id="juego">
-  <div class="marco"><canvas id="screen" width="240" height="160" aria-label="Pantalla del juego"></canvas>
+  <div class="marco"><canvas id="screen" width="240" height="160" aria-label="Pantalla del juego"></canvas><div id="halo" aria-hidden="true"><span></span></div>
     <div id="carga"><b>FREEMON</b><span><i id="barra"></i></span></div>
     <form id="nombre" class="ficha" hidden><label for="txt"></label><input id="txt" autocomplete="off" autocapitalize="words" spellcheck="false"><button>Listo</button></form>
     <form id="codigo" class="ficha" hidden><label for="cod"></label><textarea id="cod" rows="4" spellcheck="false"></textarea><div><button type="button" data-copiar>Copiar</button><button>Listo</button></div></form>
     <div id="error" class="ficha" hidden><label>Algo se rompió. Recargá la página: tu última partida guardada sigue ahí.</label><pre></pre></div>
   </div>
-  <div id="pad" class="palanca" aria-label="Palanca de movimiento"><i></i><i></i><i></i><i></i><b></b></div>
+  <div id="pad" class="palanca" role="group" aria-label="Palanca de movimiento"><b></b></div>
   <div class="ab"><button data-b="b" aria-label="Botón B">B</button><button data-b="a" aria-label="Botón A">A</button></div>
   <button class="start" data-b="start" aria-label="Menú"><span></span>MENÚ</button>
 </main>
-<script type="module" src="src/main.js"></script>
+<script type="importmap">{"imports":{"./src/audio.js":"./src/audio.js?v=56bf3ec71d","./src/battle.js":"./src/battle.js?v=56bf3ec71d","./src/core.js":"./src/core.js?v=56bf3ec71d","./src/data.js":"./src/data.js?v=56bf3ec71d","./src/encargos.js":"./src/encargos.js?v=56bf3ec71d","./src/fx.js":"./src/fx.js?v=56bf3ec71d","./src/gfx.js":"./src/gfx.js?v=56bf3ec71d","./src/guia.js":"./src/guia.js?v=56bf3ec71d","./src/main.js":"./src/main.js?v=56bf3ec71d","./src/menus.js":"./src/menus.js?v=56bf3ec71d","./src/mon.js":"./src/mon.js?v=56bf3ec71d","./src/nube.js":"./src/nube.js?v=56bf3ec71d","./src/piezas.js":"./src/piezas.js?v=56bf3ec71d","./src/rig.js":"./src/rig.js?v=56bf3ec71d","./src/ruta.js":"./src/ruta.js?v=56bf3ec71d","./src/scene.js":"./src/scene.js?v=56bf3ec71d","./src/state.js":"./src/state.js?v=56bf3ec71d","./src/story.js":"./src/story.js?v=56bf3ec71d","./src/ui.js":"./src/ui.js?v=56bf3ec71d","./src/vida.js":"./src/vida.js?v=56bf3ec71d","./src/world.js":"./src/world.js?v=56bf3ec71d"}}</script>
+<script type="module" src="src/main.js?v=56bf3ec71d"></script>
 </body>
 </html>

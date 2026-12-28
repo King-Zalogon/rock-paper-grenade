@@ -16,7 +16,7 @@ Un RPG completo de atrapar y entrenar criaturas, al estilo de los juegos de Game
 
 | | Celular | Teclado |
 |---|---|---|
-| Caminar en ocho direcciones | Tocar el lugar, o la palanca | Flechas o WASD, dos a la vez para ir en diagonal |
+| Caminar en ocho direcciones | Tocar el lugar, la palanca o arrastrar el dedo sobre el mapa; poco movimiento es despacio y a fondo es corriendo | Flechas o WASD, dos a la vez para ir en diagonal |
 | Hablar, aceptar | Tocar, o A | Z o Espacio |
 | Cancelar, correr | B | X o Escape |
 | Menú | MENÚ | Enter |
@@ -45,6 +45,7 @@ Para publicarlo sirve cualquier hosting estático (GitHub Pages desde la raíz, 
 
 ```sh
 npm test                               # reglas de combate
+python3 tools/version.py               # antes de publicar: marca los archivos para que el navegador no mezcle versiones
 python3 tools/check_maps.py            # mapas: todo alcanzable, acertijos con solución, todas las especies obtenibles
 MAX=45 node tests/partida.mjs rizal 3  # un jugador automático termina el juego entero (inicial: fosquin, brotopo o rizal; semilla)
 ```
@@ -53,7 +54,7 @@ MAX=45 node tests/partida.mjs rizal 3  # un jugador automático termina el juego
 
 - `src/`: motor y juego en JavaScript, sin dependencias. `battle.js` son las reglas, `scene.js` la pantalla de combate, `world.js` el mundo y `story.js` la historia. `ruta.js` busca caminos, `vida.js` maneja las criaturas del mapa, `guia.js` el objetivo y el Diario, y `encargos.js` las misiones secundarias. `piezas.js` dibuja las piezas de los acertijos. `rig.js` anima a cada criatura y `fx.js` hace las partículas, los ambientes y la luz.
 - `tools/rigs.txt`: qué partes se mueven en cada criatura (alas, cola, llamas, ojos) y cómo descansa y ataca. Se edita a mano.
-- `tools/arte/`: dibujos propios de las criaturas y los personajes de Cala Lumbre.
+- `tools/arte/`: dibujos propios de las criaturas de Cala Lumbre.
 - `data/` y `assets/`: generados por las herramientas; no se editan a mano.
 - `tools/`: scripts en Python. `species.txt` y `moves.txt` son las tablas de balance y `world.py` define todos los mapas, `mapkit.py` los dibuja y `acertijos.py` arma y resuelve los acertijos.
 
