@@ -1,0 +1,159 @@
+# Animación de cada criatura. Una línea por especie:
+#   id  cuerpo  golpe | partes
+# cuerpo: resp (respira) salto flota vuela onda (ondula) goma (se aplasta) vaiven tiembla roca (pesado) meca (a pasos)
+# golpe:  emb (embiste) sal (salta) mor (muerde) gir (rueda) pic (picada) apl (aplasta) lat (látigo) taj (tajo) tel (aparece)
+# partes: letra + números separados por comas, en una grilla de 64x64
+#   Ex,y,ancho,alto = ojo que parpadea        Zx,y = suelta partículas de su tipo
+#   letra x0,y0,x1,y1,radio = hueso de la base a la punta: A ala, C cola, O oreja o antena, B brazo, H cabeza,
+#   F fuego, P pelo u hoja al viento, T tentáculo, J mandíbula (punta = extremo que se abre)
+fosquin salto sal | E17,37,5,6 C36,48,46,34,9 F40,42,51,28,6 O14,34,11,26,5 O28,34,31,24,6
+fogarron resp emb | E9,28,5,5 O11,22,8,14,4 O19,22,24,14,5 F31,30,41,14,7 F40,34,58,24,7 F42,40,56,52,7
+brotopo resp gir | E22,40,5,6 P28,37,20,27,7 P28,37,37,27,7 B17,52,10,60,5
+montejon roca apl | E10,37,5,4 P36,28,33,10,14 P42,28,54,18,9 B22,54,20,62,6 P40,34,56,42,10
+rizal goma mor | E21,33,5,6 O30,40,38,31,7 C44,52,50,38,8 H20,48,20,36,12
+ondaluz onda lat | E9,18,5,5 O20,20,34,13,7 T26,34,58,28,8 T30,44,57,48,8 T18,56,4,58,7 T30,58,56,60,6 T36,20,50,14,5
+guijin roca apl | E16,41,10,5 Z34,27 B14,52,12,60,6
+monolito roca apl | E16,18,6,3 B12,34,6,56,9 B30,46,30,60,8 J14,24,14,31,5 Z40,12 Z50,24
+zumil vuela pic | E20,39,7,8 A30,40,31,27,6 A33,42,52,28,9 A35,44,47,50,5 O17,34,12,29,4 O19,34,26,23,4 C32,48,42,58,7
+voltala vuela pic | E9,26,4,4 A24,28,58,14,8 A26,30,54,33,6 C32,40,54,62,8 O14,20,4,14,4 O18,20,24,8,4 B18,40,14,54,5 Z58,37
+mechin goma gir | E21,39,7,8 C45,48,54,50,6 F34,29,41,26,5
+minabismo goma gir | E22,35,8,6 C52,45,63,46,7 F40,14,50,10,6 J16,38,14,46,5
+coralin salto sal | E19,34,5,5 H26,42,20,34,9 O20,31,16,22,5 O27,31,38,25,7 C38,44,48,40,8
+cervarrecife resp sal | E12,20,6,5 H16,38,14,20,10 P24,14,52,10,12 P14,14,4,10,6 C38,40,58,46,10
+pual salto gir | E17,46,5,5 O25,44,32,38,5 H26,52,18,48,9 C48,54,54,54,4
+cardon roca gir | E9,45,5,4 O16,42,20,33,5 H20,50,8,48,10 P38,28,38,20,8 P10,32,8,28,5
+nimbel goma emb | E20,38,6,6 H26,42,20,40,9 P40,36,44,30,9 P22,30,22,25,7
+tronero resp emb | E16,24,4,3 H22,28,14,24,8 P44,32,58,38,9 T40,14,54,16,6 T12,44,4,42,6 Z48,42
+grillin salto sal | E16,39,6,6 O14,34,20,22,3 O20,32,36,23,3 B22,50,14,62,5 B44,38,52,62,5
+saltavolt salto taj | E9,33,5,5 O10,28,14,15,3 O14,28,33,16,3 A24,38,56,18,7 B12,44,4,60,5 B18,46,12,60,5 B46,40,60,60,5
+copin goma emb | E20,39,6,7 O20,36,16,28,3 O23,34,26,26,3 H18,50,18,38,10 P38,32,38,27,8
+catedralga onda apl | E9,35,4,4 O9,33,6,23,3 O12,33,15,23,3 H12,54,10,36,8 P40,18,40,12,5
+bambu goma gir | E24,42,6,6 P42,46,48,36,8 O32,36,34,32,5 B18,50,10,54,5
+bosquen roca apl | E13,22,6,5 J13,30,13,37,6 P48,24,60,20,12 P50,14,48,8,8 B10,50,8,60,6 P52,44,62,40,6
+eco vuela tel | E18,46,5,6 E25,46,5,6 A18,48,10,54,6 A34,48,53,48,8 O20,42,17,33,6 O32,42,39,32,8
+cavernal vuela pic | E15,40,5,4 A12,38,4,20,8 A30,36,60,28,14 J12,42,11,48,4 T46,52,47,60,4 C32,52,36,62,5
+garbita salto mor | E25,34,5,6 A34,48,48,48,8 P32,30,42,27,7 J20,36,14,34,3
+candilza vuela pic | E14,14,4,3 A24,30,58,18,14 F30,14,34,8,4 F34,42,58,44,8 F34,46,56,62,8 A10,36,2,30,6 H16,34,14,14,8
+chispana tiembla mor | E18,46,4,5 E25,46,5,5 B16,48,10,55,4 B46,48,52,56,4 Z32,34 Z48,40
+tronarca tiembla mor | E17,40,3,3 E23,38,4,4 B10,40,4,58,5 B22,46,20,58,5 B46,40,60,56,6 B40,44,48,58,5 Z16,14 Z58,22 Z44,12
+orqui vaiven taj | E20,34,5,5 B26,46,12,52,5 A34,46,46,34,9 A36,50,52,48,6 P22,30,24,24,7
+floraculo vaiven taj | E20,22,5,4 B16,32,4,36,6 A34,28,54,14,9 A36,36,62,36,9 A34,42,58,58,10 P18,18,16,11,6 P26,16,38,16,5 A22,46,10,56,7
+brumol flota tel | E19,33,4,5 E28,33,5,6 T20,44,16,58,4 T26,44,24,60,4 T32,44,32,60,4 T38,44,42,60,4 T42,42,50,52,4
+abisal flota lat | E21,31,4,4 T16,38,2,42,5 T18,42,8,60,5 T26,44,24,60,5 T34,42,40,60,5 T38,40,60,44,7 T42,46,54,60,6 A36,18,50,14,8
+pizcar meca lat | E25,47,4,5 E32,47,4,5 B20,50,12,58,7 B42,52,48,58,6 Z26,38 Z38,36
+granitojo meca lat | E18,38,4,4 E27,37,5,5 B16,48,6,56,9 B34,50,32,60,10 B52,46,58,54,5 Z28,16 Z40,20
+ajito salto mor | E17,40,6,5 C42,54,50,40,7 H24,46,16,42,8 P42,38,40,30,4 B18,54,14,60,4
+picanteon resp mor | E10,29,5,4 J10,36,8,41,6 F22,26,24,17,7 F36,30,44,26,7 F44,38,52,36,6 C50,52,60,50,7
+fosilin resp gir | E17,43,6,6 H26,48,17,44,9 B22,54,16,60,6 B46,54,52,58,5
+templuga roca apl | E8,33,6,5 H20,44,8,36,10 P46,22,50,14,7 P56,36,60,32,6 T50,30,52,52,5
+velin flota pic | E24,45,5,5 A32,42,36,33,7 C42,50,48,58,6 A28,50,31,58,4
+tajamar flota pic | E26,32,4,4 A28,28,44,14,14 C44,52,30,60,7 J18,38,14,42,4
+carboncho resp emb | E22,41,6,6 O32,34,38,30,6 C48,44,53,40,4 F38,38,40,33,4
+volcazan resp emb | E17,39,6,4 F24,26,28,19,6 F38,28,42,20,6 F48,38,52,32,6 C54,46,62,46,5 H22,42,10,42,9
+nevin salto gir | E27,24,6,7 B20,36,16,44,5 C44,40,52,32,6 H28,38,26,26,11
+glaciarca roca apl | E16,21,6,4 H26,36,16,22,14 C46,56,60,58,7 T30,36,28,46,6
+solumbre flota tel | E19,24,4,3 E27,26,4,3 T32,48,36,62,7 T40,42,56,42,7 T18,46,14,54,6 T20,40,8,42,4 T36,40,56,50,3 F32,8,32,2,8
+lunaria vuela tel | E18,24,4,5 A26,32,56,18,13 A28,38,56,58,10 A14,30,2,24,7 A16,40,12,58,7 O14,20,10,10,5 O22,20,32,9,5
+albaluna vuela tel | E18,23,5,4 A26,32,58,18,13 A28,38,56,58,10 A14,30,2,24,7 A16,40,12,58,7 O14,20,10,10,5 O22,20,32,9,5 Z32,4 Z54,30
+agnite salto sal | E21,23,4,4 F27,21,27,9,14 C39,46,50,45,6
+agnidon resp emb | E15,27,3,3 F29,27,25,11,14 C50,37,51,22,9
+agnigon resp mor | E16,16,3,3 F27,19,31,5,14 C47,45,57,48,7 A36,45,38,17,6
+kroki goma mor | E25,28,3,4 E30,28,4,4
+krokivip onda mor | E27,18,4,5 O25,15,22,4,5 O31,15,37,8,6 C46,56,51,46,7
+leviadile onda mor | E20,15,4,4 T14,31,2,42,7 C47,50,54,27,10
+elofly salto pic | H27,34,26,20,14 B32,40,46,48,7
+elowind vuela pic | A20,32,5,10,14 A35,32,57,16,14
+elostorm resp pic | B26,26,6,46,10 H37,34,37,12,16
+flacono salto pic | E36,20,4,3 B36,38,14,43,8
+corvix vuela pic | E32,21,3,3 A20,22,2,10,12 A40,22,62,10,12
+gryfix resp pic | E27,22,3,2 E38,22,3,2 B14,14,10,44,8 B48,14,52,44,8
+noctula vuela pic | E24,30,3,3 A23,36,13,24,10 A34,40,50,42,12
+noctalo vuela pic | E26,24,3,2 E31,24,3,2 A24,24,12,6,14 A36,28,56,20,16
+grintot roca apl | E24,29,4,4 E31,29,4,5 B14,38,10,30,6
+grinflare roca apl | E23,26,3,3 E29,26,3,3 F48,12,54,3,8 F31,14,29,5,4 F14,18,12,9,4 F48,32,53,28,3
+grintrock roca apl | E23,26,3,3 E30,26,3,3 Z16,14 Z32,8
+rockitten salto gir | E21,29,3,4 E30,29,3,4
+rockat resp sal | E42,18,4,4 C10,28,10,10,7 O38,15,36,8,3
+jemuar resp taj | E35,19,3,3 E42,19,3,3 H36,32,40,16,12 Z15,24
+dollfin flota emb | E9,32,3,3 E23,33,3,3 C42,30,54,20,14 P20,22,19,10,10 B34,34,42,36,6
+bigfin flota apl | E27,31,4,4 P21,26,21,12,10 C40,28,52,10,14
+sharpfin onda mor | E19,11,3,3 P34,14,46,12,9 P40,28,58,42,9 C36,44,14,52,12 J28,14,8,18,7
+delfeco onda pic | E15,35,5,4 P11,16,6,8,9 C46,24,56,46,12
+squink flota lat | E21,13,5,4 E31,15,5,6 T24,46,10,34,10 T42,46,58,34,11
+hectapod flota lat | E33,27,5,5 T16,30,10,4,9 T28,46,8,58,8 T46,46,59,34,8
+nebufin flota tel | E30,22,4,4 E35,22,4,4 C38,38,20,38,9 B36,32,46,26,6 B30,31,23,30,5
+galasces flota lat | E20,18,4,4 E26,18,4,4 A30,24,45,21,6 A24,26,15,34,6 T34,32,32,50,14
+novaquarius flota lat | E27,11,4,4 E33,11,4,4 T20,38,20,54,8 T34,38,35,58,6 T44,38,46,54,8 A28,22,14,25,6
+axolightl resp lat | E13,35,3,3 E18,37,4,3 O12,26,4,15,6 C56,26,50,48,9 Z50,49
+ampystoma resp lat | E23,20,3,3 C19,50,6,27,7 C48,18,46,6,7 Z6,27
+fluoresfin flota mor | O30,30,22,27,6 C40,30,46,26,6 Z21,28
+incandesfin flota mor | O24,29,14,23,7 C46,27,52,26,6 P40,38,44,38,5 Z14,24
+lightmare flota mor | O29,22,20,17,7 C44,26,54,17,9 J34,40,11,44,8 P44,34,50,32,5 Z20,18
+cardiling salto pic | E26,20,3,3 A35,34,51,22,9
+cardiwing salto pic | E28,21,3,3 B36,38,50,44,8 C44,30,53,22,7
+cardinale vuela pic | E17,20,3,3 A32,30,56,14,16 A14,22,7,14,5 C28,44,40,52,7
+pantherafira resp sal | E16,24,3,3 E22,24,4,3 C52,34,60,28,6 F48,24,49,12,7
+criniotherme resp mor | E11,16,3,3 E19,16,3,3 C48,44,58,40,6 F57,42,59,28,6 H22,38,18,16,16
+hissiorite onda mor | E25,40,3,5 C36,54,49,50,8 H34,46,20,40,12
+cobarett onda mor | E19,32,5,5 T14,44,9,50,4 C44,36,54,24,6 H28,46,20,32,12
+pythonova onda mor | E11,32,3,4 F22,22,42,12,7 F26,32,44,26,6 H22,42,10,32,10
+metesaur vuela pic | E21,20,4,5 F24,16,26,9,9 A40,30,50,16,9 A18,34,9,34,5 F30,46,38,52,22
+qetzlrokilus resp pic | E23,12,5,4 A38,50,52,6,12 F52,44,60,46,7 F30,16,38,6,8 H26,34,20,16,14
+ignibus roca emb | E8,38,3,3 F53,34,57,16,6 H14,36,6,42,9
+eruptibus roca apl | E16,23,3,3 F36,14,42,3,10 H18,38,12,26,9
+embazook resp mor | E12,26,3,3 C50,22,54,48,10 F42,50,32,51,5
+devidin resp emb | E14,35,4,4 E24,35,5,5 C54,30,38,18,10 O16,30,13,20,4
+devidra resp lat | E21,14,3,4 C12,48,3,50,6 H28,28,20,14,14
+deviraptor resp mor | E26,17,4,4 P38,10,50,6,7 T50,36,58,26,8 C20,38,10,16,10
+banling vaiven apl | E27,32,3,4 E36,32,3,4 P18,24,19,38,5 P46,28,49,44,5
+bansaken vaiven taj | E25,26,4,3 E34,26,4,3 P18,16,19,32,4 P46,16,47,36,6 B22,40,12,42,6
+banvengeance roca apl | E23,29,4,3 E32,29,4,3 B20,44,4,28,8 B40,38,54,52,7 P46,22,46,40,3 P52,22,55,38,3
+chloragon salto emb | E28,19,3,4 C40,46,47,36,6
+sapragon resp lat | E22,15,3,3 C38,50,58,38,8 B28,30,36,27,4
+dragarbor resp lat | E28,10,3,3 C48,44,50,16,16 B22,30,12,29,5 B38,28,44,33,5
+fordin resp emb | E18,46,4,4 C48,40,47,29,8
+stegofor resp emb | E7,41,3,3 C56,44,50,58,9 P38,24,38,17,16
+brachifor resp lat | E13,13,3,3 H44,8,12,16,12 C16,48,22,56,10
+vamporm goma mor | E37,31,5,6 O34,26,38,20,5 O41,26,46,20,5 C36,48,18,50,7
+dracune vaiven gir | E30,41,5,7
+fluttaflap vuela pic | E28,30,3,3 E34,30,3,3 A26,30,11,14,12 A42,30,56,14,12
+eskipup salto sal | E22,35,5,4 C40,42,44,28,7
+houndice resp sal | E15,31,3,3 C46,36,60,52,6
+chillimp salto apl | E24,22,4,5 E33,22,5,5 B18,34,10,16,8 B42,36,52,50,8
+snowrilla roca apl | E15,14,4,5 E24,14,5,5 B14,30,8,56,9
+caper salto emb | O36,34,44,42,7 P28,22,28,12,10
+crankus roca emb | E13,34,6,4 O26,30,29,42,6
+tweesher salto pic | E23,23,4,4 C38,38,47,30,5 B32,34,40,40,5
+heronquak resp pic | E30,8,4,4 A28,28,12,8,12 H32,26,30,8,9
+eaglace vuela pic | E8,35,4,4 A28,24,6,16,9 A26,30,52,8,12 C40,40,60,46,6
+tadcool salto lat | E11,26,6,7 E24,27,7,8 C34,46,58,42,10
+fribbit salto lat | E13,14,5,7 E27,12,8,13 T24,36,27,56,7
+waysprite flota gir | E28,33,3,4 E34,33,4,4 P28,24,26,14,5 P36,24,40,14,5
+angesnow flota lat | E27,30,3,3 E33,30,3,3 A24,36,16,30,6 A40,36,47,30,6
+seraphice flota lat | E32,9,5,4 A30,18,13,8,10 A40,18,58,8,10 A30,22,16,30,6 A40,22,52,30,6 P26,30,10,44,8 P42,30,54,46,8
+wrougon salto emb | E24,19,4,4 H28,36,24,20,12 C38,50,45,40,6
+allagon resp taj | E23,9,4,4 B26,28,6,26,7 C46,50,56,34,9 H30,24,22,10,12
+ferricran resp taj | E29,3,5,5 B26,24,5,22,7 C56,30,54,4,9 H34,20,26,6,12
+boltnu meca gir | E25,19,5,5 Z28,16
+exclawvate roca taj | E11,17,6,7 B19,14,8,6,9 B52,28,48,8,9 H22,30,12,24,12
+grimachin salto sal | E40,28,3,3 E45,28,3,3 C26,30,8,36,6
+tigrock resp sal | E46,12,3,3 E53,12,3,3 C18,20,4,30,6 H46,28,50,14,10
+poinchin goma gir | E21,41,4,5 E32,41,4,5
+saurchin resp mor | E16,23,6,3 J24,28,6,37,5 C52,16,60,14,6
+selket tiembla lat | C44,40,24,22,14
+selmatek roca lat | E12,32,9,6 C50,24,30,12,14
+memnomnom resp sal | C46,44,44,16,12 O14,28,10,24,4 O32,28,35,25,4
+miaownolith resp sal | C46,32,30,18,12
+pyraminx resp mor | E13,14,3,3 E19,14,3,3 C52,16,60,38,6 H26,36,18,16,14
+mauai resp taj | E17,13,3,3 B38,36,58,16,7 C24,44,6,40,5
+pharfan salto emb | E28,27,3,4 E38,27,3,4 T34,28,37,14,6 O22,28,18,26,5 O44,28,46,25,5 C18,42,17,36,4
+pharavion flota lat | E21,18,5,4 E34,18,5,4 O20,16,10,14,9 O42,16,54,14,9 T32,30,36,46,8 C48,48,57,36,6
+vivipere onda mor | E30,30,4,3 H44,30,28,34,12
+vivicinder onda mor | F32,24,34,15,12 F46,36,50,30,6 H42,40,22,30,12
+viviphyta onda lat | E26,13,5,3 P44,8,50,4,7 C24,46,8,60,8 H36,30,22,14,14
+viviteel onda mor | E29,13,4,3 H48,30,28,12,14 C54,46,60,52,5
+vivitrans onda mor | H38,40,24,26,14 C44,50,58,38,7 Z14,36
+vivitron onda lat | H24,40,10,22,14 C40,50,58,44,8 Z30,16
+vividactil vuela pic | A34,32,52,22,12 O20,10,18,3,5 O26,12,30,4,5 H24,34,12,22,14
+vivisource onda mor | E18,27,3,3 T8,32,1,33,3 C38,48,62,40,7 H36,30,16,28,10
+drokoro resp mor | E9,27,4,4 A20,20,10,6,8 A32,26,52,6,14 C52,36,54,14,9 H22,34,8,26,12
