@@ -1,12 +1,13 @@
 // Vida en el mapa: criaturas salvajes a la vista y la compañera que camina detrás de quien juega.
 import { sp } from "./data.js";
-import { G, IMG, ctx } from "./core.js";
+import { G, ctx } from "./core.js";
 import { mini, rect, text } from "./gfx.js";
 import { chance, makeMon, name, pick, rnd, weighted } from "./mon.js";
 import { cry, sfx } from "./audio.js";
 import { shadow } from "./fx.js";
 import { flag } from "./state.js";
 import { DIR, DIR8 } from "./ruta.js";
+import { grass } from "./paisaje.js";
 
 const OPP = { d: "u", u: "d", l: "r", r: "l" }, MAX = 6;
 // Carácter según el cuerpo o el tipo: tranquila, huidiza o brava
@@ -45,7 +46,7 @@ export class Vida {
   sprites(Q, cx, cy) {
     if (this.map !== G.S.map) return; for (const b of this.L) Q.push([b.y * 16 + b.py, b.x * 16 + b.px - cx, b.y * 16 + b.py - cy, { vida: (x, y) => {
       const s = b.m.alfa ? 40 : 28, hop = b.t ? Math.abs(Math.sin(b.t / b.n * Math.PI * 2)) * 3 : Math.sin((G.t + b.w) * 0.09) > 0.6 ? 1 : 0; if (b.m.alfa) { ctx.globalAlpha = 0.3 + 0.15 * Math.sin(G.t * 0.1); ctx.fillStyle = "#ffc030"; ctx.beginPath(); ctx.ellipse(x + 8, y + 12, 15, 7, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
-      shadow(x + 8, y + 13, s / 4); mini(b.m.s, b.m.sh, x + 8 - s / 2, y + 15 - s - hop, s, b.d === "r" || (b.d !== "l" && b.x % 2 === 0)); if (this.w.cell(G.S.map, b.x, b.y) === "g" && !b.t) { const f = { pasto: 3, arena: 3, tierra: 3, bosque: 4, gris: 4, menta: 4, claro: 5, nieve: 6 }[this.w.m.base]; ctx.drawImage(IMG.fx, f * 16, 6, 16, 10, x, y + 6, 16, 10); }
+      shadow(x + 8, y + 13, s / 4); mini(b.m.s, b.m.sh, x + 8 - s / 2, y + 15 - s - hop, s, b.d === "r" || (b.d !== "l" && b.x % 2 === 0)); if (this.w.cell(G.S.map, b.x, b.y) === "g" && !b.t) grass(this.w.m.base, x, y, b.x, b.y, 1);
       if (b.m.sh && G.t % 40 < 20) rect(x + 2 + G.t % 13, y - 6 + (G.t * 7) % 14, 2, 2, "#fff8a0"); if (b.alert && G.t - b.alert < 60) { const Y = y - s + 8; text(b.mood === "huye" ? "..." : "!", x + 8, Y, b.mood === "huye" ? "#ffffff" : "#ff4020", "#202020", 1); }
     } }]);
   }
