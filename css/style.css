@@ -12,7 +12,7 @@ canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%
 .ficha { position: absolute; inset: 0; margin: auto; width: min(92%, 340px); height: fit-content; padding: 14px; display: grid; gap: 10px; background: #fcfcf4; color: #303040; border: 4px solid #3868a8; border-radius: 10px; user-select: text; -webkit-user-select: text; }
 .ficha input, .ficha textarea { font: inherit; font-size: 16px; width: 100%; padding: 8px; color: #202030; background: #fff; border: 2px solid #90a8c0; border-radius: 6px; resize: none; }
 .ficha button { font: inherit; font-weight: 600; padding: 9px 18px; border: 0; border-radius: 6px; background: #3868a8; color: #fff; }
-.ficha div { display: flex; gap: 8px; } .ficha pre { white-space: pre-wrap; font-size: 11px; }
+.ficha div { display: flex; gap: 8px; } .ficha pre { white-space: pre-wrap; font-size: 11px; overflow-wrap: anywhere; max-height: 45vh; overflow: auto; }
 button:focus-visible { outline: 3px solid #ffd838; outline-offset: 2px; }
 /* Palanca de Cala Lumbre: base con marcas y perilla dorada */
 .palanca { position: relative; width: var(--t, 150px); height: var(--t, 150px); display: grid; place-items: center; touch-action: none; border-radius: 50%; background: radial-gradient(circle, #081c2a 35%, #183b48 67%, #224a56 68%); border: 2px solid #467178; box-shadow: inset 0 4px 12px #0005; }
@@ -37,12 +37,12 @@ button:focus-visible { outline: 3px solid #ffd838; outline-offset: 2px; }
 /* Acostado: pantalla completa con los controles encima */
 @media (orientation: landscape) {
   #juego { grid-template: minmax(0, 1fr) / 1fr 1fr; padding: 0; }
-  .marco { grid-area: 1 / 1 / 2 / 3; width: 100%; height: 100%; max-width: 225dvh; justify-self: center; }
+  .marco { grid-area: 1 / 1 / 2 / 3; width: 100%; height: 100%; max-width: 300dvh; justify-self: center; }
   .palanca, .ab, .start { position: relative; opacity: .8; } .palanca.on, .ab:active { opacity: .95; }
   .palanca { grid-area: 1 / 1; align-self: end; justify-self: start; --t: min(17vw, 38dvh, 160px); margin: 0 0 16px max(12px, env(safe-area-inset-left)); }
   .ab { grid-area: 1 / 2; align-self: end; justify-self: end; gap: 2px; --b: min(7.2vw, 17dvh, 70px); margin: 0 max(6px, env(safe-area-inset-right)) 40px 0; } .start { display: none; }
 }
 /* Computadora: sin controles táctiles */
 @media (hover: hover) and (pointer: fine) and (min-height: 480px) {
-  #juego { grid-template: minmax(0, 1fr) / 1fr; padding: 0; } .marco { grid-area: 1 / 1; width: 100%; height: 100%; max-width: 225dvh; max-height: none; border: 0; justify-self: center; } .palanca, .ab, .start { display: none; }
+  #juego { grid-template: minmax(0, 1fr) / 1fr; padding: 0; } .marco { grid-area: 1 / 1; width: 100%; height: 100%; max-width: 300dvh; max-height: none; border: 0; justify-self: center; } .palanca, .ab, .start { display: none; }
 }

@@ -13,7 +13,7 @@ export let ctx = null;
 let scale = 2; // puntos reales por píxel del juego: el escenario es de 240x160, pero las criaturas tienen el doble de detalle
 /** Ajusta la nitidez al tamaño real de la pantalla. */
 function fit(cv) {
-  const a = (cv.clientWidth || 3) / (cv.clientHeight || 2); V.w = a > 1.5 ? Math.min(360, Math.round(H * a / 2) * 2) : W; V.h = a > 1.5 ? H : Math.min(320, Math.round(W / a / 2) * 2); V.ox = (V.w - W) / 2; V.oy = V.h - H;
+  const a = (cv.clientWidth || 3) / (cv.clientHeight || 2); V.w = a > 1.5 ? Math.min(480, Math.round(H * a / 2) * 2) : W; V.h = a > 1.5 ? H : Math.min(320, Math.round(W / a / 2) * 2); V.ox = (V.w - W) / 2; V.oy = V.h - H;
   const k = Math.max(2, Math.min(4, Math.round(cv.clientWidth * (globalThis.devicePixelRatio || 1) / V.w))) || 2; if (cv.width !== V.w * k || cv.height !== V.h * k) { cv.width = V.w * k; cv.height = V.h * k; } scale = k;
 }
 /** Desde dónde dibuja cada capa: el mapa (full) usa toda la pantalla, las pantallas de menú (top) van arriba (las `tall` se estiran solas) y lo demás, abajo. */
@@ -36,6 +36,8 @@ function tick() {
 }
 export function draw() { ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = 1; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, V.w, V.h); for (const l of G.layers) if (!l.hidden) { G.cur = l; const [x, y] = origin(l); ctx.setTransform(scale, 0, 0, scale, x * scale, y * scale); l.draw?.(ctx); } }
 
+/** Un dibujo que falla no corta el juego: se avisa una vez en la consola y se sigue con el cuadro siguiente. */
+const flaws = new Set(); function flaw(e) { ctx.reset?.(); if (!flaws.has(e.message)) { flaws.add(e.message); console.error(e); } }
 export function start(canvas) {
   ctx = canvas.getContext("2d"); fit(canvas); new ResizeObserver(() => fit(canvas)).observe(canvas); let last = performance.now(), acc = 0; const ch = new MessageChannel(); let wake;
   ch.port1.onmessage = () => wake?.(); const macro = () => new Promise((r) => { wake = r; ch.port2.postMessage(0); });
@@ -43,7 +45,7 @@ export function start(canvas) {
     acc = Math.min(acc + (now - last), 100); last = now;
     if (G.turbo) { const end = performance.now() + 40; while (performance.now() < end && G.turbo) { for (let i = 0; i < G.turbo; i++) { tick(); await macro(); } } acc = 0; }
     else for (const dt = 1000 / 60 / (G.fast || 1); acc >= dt;) { acc -= dt; tick(); for (let i = 0; i < 6; i++) await null; }
-    if (!G.nodraw) draw(); requestAnimationFrame(loop);
+    if (!G.nodraw) try { draw(); } catch (e) { flaw(e); } requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
 }
