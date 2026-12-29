@@ -1,0 +1,2 @@
+// Generado por mundo.py: dónde está cada dibujo en assets/cosas.png [x, y, ancho, alto].
+export const TABLA = {"tocon1": [0, 32, 16, 16], "brote": [16, 16, 16, 32], "cajon": [32, 32, 16, 16], "barril": [48, 26, 16, 22], "tambores": [64, 32, 16, 16], "cristal": [80, 32, 16, 16], "farol": [96, 11, 16, 37], "banner": [112, 16, 16, 32], "roca": [128, 32, 16, 16], "hongo": [144, 32, 16, 16], "maceta": [160, 32, 16, 16], "matraz": [176, 19, 32, 29], "computadora": [208, 24, 16, 24], "silla": [224, 32, 16, 16], "tronco": [240, 32, 64, 16]};

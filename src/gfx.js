@@ -1,4 +1,5 @@
 // Dibujo: texto, ventanas, criaturas, personajes, íconos y barras.
+import { JUEGO } from "./juego.js";
 import { D, ITEMS, STATUS, TYPES, sp } from "./data.js";
 import { G, IMG, W, asTop, canvas, cover, ctx } from "./core.js";
 import { gender, maxHp, name, xpFor } from "./mon.js";
@@ -85,7 +86,7 @@ export function item(id, x, y, z = 24) { const i = D.meta.items.indexOf(id.start
 
 /** Retratos: quién habla según el nombre con que empieza la frase. */
 const CARA = { Vera: "vera", "Inés": "ines", Tilo: "tilo", Nilo: "nilo", "Ámbar": "ambar", Elio: "elio", Lina: "lina", Rosa: "rosa", "Profesora Ceibo": "profe", Nox: "jefe", Recluta: "umbra", Beto: "umbra", "Mamá": "mama", Roco: "capataz", Marino: "capitan", Voltio: "cientifico", Flora: "florista", Elvira: "bruja", Acerina: "caballero", Nieves: "helada", Astor: "mago", "Titán": "guerrero", "Ponzoña": "ninja", "Céfiro": "dragonero", "Ígnea": "ignea", Alma: "nena", Mili: "nena", "Doña Chola": "abuela", Tito: "nene", Coqui: "modelo", Luz: "nena", Benja: "nene", "Hécuba": "bruja", Pipo: "nene", Guada: "nena", "Rómulo": "coleccionista" };
-export const face = (n) => n === G.S?.rival ? "rival" : CARA[n];
+export const face = (n) => n === G.S?.rival ? "rival" : JUEGO.caras?.[n] ?? CARA[n];
 export function portrait(k, y) { trainer(k, W - 76, y - 62); }
 
 /** Tarjeta de una criatura del equipo. */

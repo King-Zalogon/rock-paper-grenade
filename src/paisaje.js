@@ -1,4 +1,5 @@
 // Paisaje dibujado por código: agua, pasto alto, luces y sombras del suelo, clima y fondos de los combates.
+import { JUEGO } from "./juego.js";
 import { G, V, canvas, ctx } from "./core.js";
 
 const mod = (a, n) => ((a % n) + n) % n;
@@ -159,23 +160,23 @@ const noise = (x, y) => { const X = Math.floor(x), Y = Math.floor(y), s = (t) =>
 /** Isla vista desde arriba: costa irregular, sierras, bosques, nieve y el volcán. */
 function makeRegion(towns, roads) {
   const W = 240 + RX * 2, H = 160 + RY * 2, [cv, c] = canvas(W, H), im = c.createImageData(W, H), P = [], put = (i, q) => { im.data[i * 4] = q >> 16; im.data[i * 4 + 1] = q >> 8 & 255; im.data[i * 4 + 2] = q & 255; im.data[i * 4 + 3] = 255; };
-  for (const [a, b] of roads) { const [x, y] = towns[a], [u, v] = towns[b]; for (let i = 0; i <= 4; i++) P.push([x + (u - x) * i / 4, y + (v - y) * i / 4, a === "bruma" ? 0 : 1]); }
-  P.push([84, 104, 0.9], [30, 90, 0.8], [180, 44, 1], [168, 40, 1], [30, 60, 0.7]); const land = new Float32Array(W * H);
+  for (const [a, b] of roads) { const [x, y] = towns[a], [u, v] = towns[b]; for (let i = 0; i <= 4; i++) P.push([x + (u - x) * i / 4, y + (v - y) * i / 4, a === JUEGO.terreno.barco ? 0 : 1]); }
+  P.push(...JUEGO.terreno.tierra); const land = new Float32Array(W * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const mx = x - RX, my = y - RY; let v = 0; for (const [a, b, k] of P) if (k) { const d = (mx - a) ** 2 + (my - b) ** 2; v = Math.max(v, k * Math.exp(-d / 620)); } land[y * W + x] = v + (noise(x / 13, y / 13) - 0.5) * 0.34 + (noise(x / 5, y / 5) - 0.5) * 0.14 - 0.42; }
-  const biome = (x, y) => { x += (noise(x / 8 + 40, y / 8 + 40) - 0.5) * 14; y += (noise(x / 8 + 90, y / 8 + 90) - 0.5) * 10; if (x > 132 && x < 184 && y < 23) return 3; if (x > 134 && x < 172 && y < 46) return 2; if (Math.hypot(x - 60, y - 88) < 13 || Math.hypot(x - 66, y - 26) < 18) return 1; if (x > 180) return 4; return 0; };
+  const biome = (x, y) => { x += (noise(x / 8 + 40, y / 8 + 40) - 0.5) * 14; y += (noise(x / 8 + 90, y / 8 + 90) - 0.5) * 10; return JUEGO.terreno.bioma(x, y); };
   const C = [[0x7cc85c, 0x6cb850, 0x94d86c], [0x4c9c54, 0x3c8848, 0x64b060], [0xc4a070, 0xb08c5c, 0xd8b884], [0xeef6ff, 0xd4e4f4, 0xffffff], [0x84cc94, 0x70b880, 0x9cdca8]];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, v = land[i], n = land[Math.max(0, i - W - 1)]; if (v > 0) { if (v < 0.045) put(i, 0xf4e2a4); else { const q = C[biome(x - RX, y - RY)], k = noise(x / 3, y / 3); put(i, v - n < -0.012 ? q[1] : k > 0.72 ? q[2] : k < 0.26 ? q[1] : q[0]); } } else { const up = y > 2 && land[i - W * 2] > 0; put(i, up ? 0x2c68ac : v > -0.07 ? 0x84d4ec : v > -0.17 ? 0x58b0e0 : v > -0.28 ? 0x4494d0 : (x + y * 3) % 23 === 0 && (y & 3) === 0 ? 0x4490cc : 0x3880c0); } }
   c.putImageData(im, 0, 0); const px = (x, y, w, h, q) => { c.fillStyle = q; c.fillRect(x + RX, y + RY, w, h); }, near = (x, y, r) => Object.values(towns).some(([a, b]) => Math.hypot(a - x, b - y) < r);
-  c.lineCap = "round"; for (const [q, w] of [["#8c6c3c", 5], ["#f0dca0", 3]]) for (const [a, b] of roads) { const [x, y] = towns[a], [u, v] = towns[b]; if (a === "bruma") { if (w === 3) for (let i = 1; i < 16; i++) px(Math.round(x + (u - x) * i / 16), Math.round(y + (v - y) * i / 16), 2, 1, "#ffffff"); continue; } c.strokeStyle = q; c.lineWidth = w; c.beginPath(); c.moveTo(x + RX, y + RY); c.lineTo(u + RX, v + RY); c.stroke(); }
+  c.lineCap = "round"; for (const [q, w] of [["#8c6c3c", 5], ["#f0dca0", 3]]) for (const [a, b] of roads) { const [x, y] = towns[a], [u, v] = towns[b]; if (a === JUEGO.terreno.barco) { if (w === 3) for (let i = 1; i < 16; i++) px(Math.round(x + (u - x) * i / 16), Math.round(y + (v - y) * i / 16), 2, 1, "#ffffff"); continue; } c.strokeStyle = q; c.lineWidth = w; c.beginPath(); c.moveTo(x + RX, y + RY); c.lineTo(u + RX, v + RY); c.stroke(); }
   const S = []; for (let y = -10; y < 150; y += 5) for (let x = 4 + (y / 5 & 1) * 3; x < 236; x += 7) { const X = x + (hash(x, y) * 4 | 0), Y = y + (hash(y, x) * 3 | 0), v = land[(Y + RY) * W + X + RX]; if (v < 0.09 || near(X, Y, 9)) continue; const b = biome(X, Y), d = c.getImageData(X + RX, Y + RY, 1, 1).data; if (d[0] === 0xf0 && d[1] === 0xdc) continue; const h = hash(X + 7, Y); if (b === 1 ? h < 0.85 : b === 3 ? h < 0.5 : b === 2 ? h < 0.4 : h < 0.2) S.push([X, Y, b, h]); }
   for (const [x, y, b, h] of S) if (b === 2 || b === 3 && h < 0.2 || b === 4 && h < 0.09) { const n = 6 + (h * 20 & 3); for (let j = 0; j < n; j++) { px(x - j, y - n + j, j, 1, j < 2 || b === 3 && j < 4 ? "#ffffff" : "#b89078"); px(x, y - n + j, j + 1, 1, j < 2 ? "#dce8f4" : b === 3 && j < 3 ? "#c4d8ec" : "#806050"); } } else { const q = b === 3 ? ["#e4f0fc", "#5c98a0", "#38707c"] : ["#6cbc5c", "#2f8044", "#1e6038"]; px(x - 1, y - 5, 2, 1, q[0]); px(x - 2, y - 4, 4, 1, q[1]); px(x - 1, y - 3, 3, 1, q[0]); px(x - 3, y - 2, 6, 1, q[1]); px(x - 2, y - 1, 5, 1, q[2]); px(x, y, 1, 1, "#604028"); }
-  for (let j = 0; j < 12; j++) { px(138 - 3 - j, 28 + j, j + 3, 1, "#a06450"); px(138, 28 + j, j + 4, 1, "#6c3c38"); } px(135, 28, 7, 2, "#ff9038"); px(137, 30, 2, 4, "#ffc850"); px(139, 34, 1, 3, "#ff9038"); region = cv;
+  const [vx, vy] = JUEGO.terreno.volcan; for (let j = 0; j < 12; j++) { px(vx - 3 - j, vy + j, j + 3, 1, "#a06450"); px(vx, vy + j, j + 4, 1, "#6c3c38"); } px(vx - 3, vy, 7, 2, "#ff9038"); px(vx - 1, vy + 2, 2, 4, "#ffc850"); px(vx + 1, vy + 6, 1, 3, "#ff9038"); region = cv;
 }
 /** Dibuja la región en todo el fondo; (ox, oy) es la esquina del menú de 240x160 en la pantalla. */
 export function regionMap(ox, oy, towns, roads) {
   if (!region) makeRegion(towns, roads); ctx.fillStyle = "#3880c0"; ctx.fillRect(0, 0, V.w, V.h); ctx.drawImage(region, Math.round(ox - RX), Math.round(oy - RY)); ctx.fillStyle = "#ffffff";
   for (let i = 0; i < 26; i++) { const x = mod(i * 67 + G.t * 0.05, V.w) | 0, y = i * 53 % V.h, k = Math.sin(G.t * 0.03 + i * 1.7); if (k > 0.3 && region) { const d = 3 + (i & 3); ctx.globalAlpha = 0.35 * k; if (mapSea(x - ox + RX, y - oy + RY) && mapSea(x - ox + RX + d, y - oy + RY)) ctx.fillRect(x, y, d, 1); } }
-  for (let i = 0; i < 4; i++) { const k = (G.t * 0.4 + i * 14) % 56; ctx.globalAlpha = 0.5 * (1 - k / 56); ctx.beginPath(); ctx.arc(ox + 139 + k * 0.25, oy + 27 - k * 0.3, 1.5 + k * 0.07, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
+  for (let i = 0; i < 4; i++) { const k = (G.t * 0.4 + i * 14) % 56; ctx.globalAlpha = 0.5 * (1 - k / 56); ctx.beginPath(); ctx.arc(ox + JUEGO.terreno.volcan[0] + 1 + k * 0.25, oy + JUEGO.terreno.volcan[1] - 1 - k * 0.3, 1.5 + k * 0.07, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
 }
 let seaPx = null;
 function mapSea(x, y) { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= region.width || y >= region.height) return true; seaPx ??= region.getContext("2d").getImageData(0, 0, region.width, region.height).data; const i = (y * region.width + x) * 4; return seaPx[i] < 0x60 && seaPx[i + 2] > 0xb8; }

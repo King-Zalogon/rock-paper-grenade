@@ -15,6 +15,7 @@ import { grass, paint, rain, rainy, sea, shafts } from "./paisaje.js";
 import { Vida } from "./vida.js";
 import { count, mark, talk as errand } from "./encargos.js";
 import { objective, objectiveTarget } from "./guia.js";
+import { JUEGO } from "./juego.js";
 
 const m0 = { pasto: ["#a8f060", "#58c040"], bosque: ["#80c850", "#388838"], nieve: ["#ffffff", "#c0e0f0"], tierra: ["#e8c878", "#a88848"], menta: ["#b0f8d8", "#48b890"], claro: ["#d0f878", "#78c040"], gris: ["#d0d0d8", "#888898"] };
 export { DIR }; const IDX = "dlru", OPP = { d: "u", u: "d", l: "r", r: "l" }, SIDE = { u: "n", d: "s", l: "w", r: "e" }, KEY = { up: "u", down: "d", left: "l", right: "r" };
@@ -38,7 +39,7 @@ export class World {
     const [t, o] = c[s], b = D.maps[t]; return s === "n" ? [t, x - o, b.h + y] : s === "s" ? [t, x - o, y - m.h] : s === "w" ? [t, b.w + x, y - o] : [t, x - m.w, y - o];
   }
   list(id) { return this.ents[id] ||= (D.maps[id].np || []).map((n) => ({ n, map: id, x: n.x, y: n.y, d: n.d, px: 0, py: 0, f: 1 })); }
-  vis(e) { const n = e.n; return !e.gone && !(n.no && flag(n.no)) && !(n.si && !flag(n.si)) && !(n.s[0] === "*" && n.id && flag(n.id)) && !(n.s === "*barrera" && !closed(e.map, this.puzzle(), n)); }
+  vis(e) { const n = e.n; return !e.gone && !(n.no && flag(n.no)) && !(n.si && !flag(n.si)) && !(n.s[0] === "*" && n.id && flag(n.id)) && !(n.s === "*barrera" && !closed(e.map, this.puzzle(), n)) && (!JUEGO.ve || JUEGO.ve(n)); }
   /** Quién está en una celda. `fixed` no cuenta barreras ni piedras que se empujan. */
   at(id, x, y, fixed) { return this.list(id).find((e) => e.x === x && e.y === y && !(fixed && (e.n.s === "*barrera" || e.n.s === "*bocha")) && this.vis(e)); }
   /** Estado del acertijo del mapa actual (ver ruta.js). */
@@ -72,11 +73,11 @@ export class World {
       if ((!e || e.n.s[0] !== "*") && !p.h) this.wade(L, x + cx, y + cy, cx, cy, !e);
     }
     this.parts.draw(-cx, -cy); blit(1); for (const [, x, y, e] of Q) if (e?.n?.dy) ctx.drawImage(IMG.objetos, 0, 0, 16, 16, x, y + e.n.dy, 16, 16);
-    for (const [, x, y, e] of Q) { const k = e?.n && mark(e.n.sc); if (k) { const b = Math.round(Math.sin(G.t * 0.08) * 1.5); round(x + 2, y - 31 + b, 12, 13, "#283848"); round(x + 3, y - 30 + b, 10, 11, k === "!" ? "#ffd040" : "#70e080"); text(k, x + 8, y - 30 + b, "#283848", null, 1); } }
+    for (const [, x, y, e] of Q) { const k = e?.n && (mark(e.n.sc) || JUEGO.marca?.(e.n)); if (k) { const b = Math.round(Math.sin(G.t * 0.08) * 1.5); round(x + 2, y - 31 + b, 12, 13, "#283848"); round(x + 3, y - 30 + b, 10, 11, k === "!" ? "#ffd040" : "#70e080"); text(k, x + 8, y - 30 + b, "#283848", null, 1); } }
     this.trail(cx, cy); if (this.fly) this.fly(cx, cy); if (this.bub) { const [e, k, t] = this.bub, X = e ? (e.x * 16 + e.px - cx) : CX(), Y = (e ? e.y * 16 + e.py - cy : CY()) - 30 - Math.min(6, (G.t - t) * 1.5); box(X - 1, Y - 2, 18, 16); text(k, X + 8, Y, "#d03020", null, 1); }
-    if (m.nieva) { ctx.fillStyle = "#fff"; const a = V.w + 10, b = V.h + 10; for (let i = 0; i < 70; i++) ctx.fillRect(((i * 73 + G.t * 0.5 - cx) % a + a) % a, ((i * 41 + G.t * 0.9 - cy) % b + b) % b, 2, 2); }
+    const cl = JUEGO.clima(S.map); if (m.nieva && cl?.nieve !== 0) { ctx.fillStyle = "#fff"; const a = V.w + 10, b = V.h + 10; for (let i = 0; i < 70 * (cl?.nieve ?? 1); i++) ctx.fillRect(((i * 73 + G.t * 0.5 - cx) % a + a) % a, ((i * 41 + G.t * 0.9 - cy) % b + b) % b, 2, 2); }
     if (m.tint) { ctx.globalAlpha = 0.2; rect(0, 0, V.w, V.h, "#7080b0"); ctx.globalAlpha = 0.08; ctx.fillStyle = "#fff"; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.ellipse(((i * 97 + G.t * 0.3) % (V.w + 100)) - 50, 20 + i * V.h / 6, 70, 16, 0, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }
-    if (this.wet) rain(cx, cy); this.lights(m, L, cx, cy); if (this.eclipse) shade(this.eclipse);
+    if (this.wet) rain(cx, cy); if (!cl?.luz) this.lights(m, L, cx, cy); cl?.pinta?.(cx, cy, this, L); if (this.eclipse) shade(this.eclipse);
     if (this.banner) { const t = G.t - this.banner[1], y = t < 12 ? -22 + t * 2 : t > 110 ? 2 - (t - 110) * 2 : 2; if (t > 124) this.banner = null; else { const w = textW(this.banner[0]) + 24; box(4, y, w, 20); text(this.banner[0], 4 + w / 2, y + 5, "#404048", "#d0d0c8", 1); } }
     this.hud(); if (this.fade) shade(this.fade);
   }
@@ -104,7 +105,7 @@ export class World {
   /** El dedo empezó a arrastrar: deja el camino automático y maneja la palanca. */
   grab() { this.plan = null; }
   /** Ir solo hacia el objetivo de la historia. Se corta con cualquier botón, un combate o un personaje. */
-  seek() { const o = objective(); if (!o) return; const t = objectiveTarget(o), r = route(this, t.goal); if (!r && puzzling(this.S.map)) { this.toast("Este acertijo lo resolvés vos"); return; } if (!r) { this.toast("No encuentro el camino desde acá"); return; } sfx("ok"); this.plan = { r, goal: t.goal, act: t.e || null, far: true, tries: 0 }; }
+  seek() { const o = objective(); if (!o) return; if (o.elegir) return void this.script(o.elegir).then((ok) => ok && this.seek()); if (o.pista && this.asked !== o.f + o.n) { this.asked = o.f + o.n; this.openT = G.t; this.toast("Primero mirá vos. Tocá otra vez y te llevo"); return; } const t = objectiveTarget(o), r = route(this, t.goal); if (!r && puzzling(this.S.map)) { this.toast("Este acertijo lo resolvés vos"); return; } if (!r) { this.toast("No encuentro el camino desde acá"); return; } sfx("ok"); this.plan = { r, goal: t.goal, act: t.e ? { q: [o.map, t.e.x, t.e.y] } : null, far: true, tries: 0 }; }
   /** Camina hasta la celda tocada; si ahí hay alguien o algo, interactúa al llegar. */
   goTo(X, Y, quiet) {
     const S = this.S, M = S.map, raw = X + "," + Y; let q = this.norm(M, X, Y); if (!q) return; let e = this.at(...q); if (!e) { const b = this.norm(M, X, Y + 1), f = b && this.at(...b); if (f && /^[\w#]/.test(f.n.s)) { e = f; q = b; } }
@@ -119,7 +120,7 @@ export class World {
   face(q) { const S = this.S; for (const d of "udlr") { const z = this.norm(S.map, S.x + DIR[d][0], S.y + DIR[d][1]); if (z && z[0] === q[0] && z[1] === q[1] && z[2] === q[2]) this.dir = d; } }
   /** Un paso del camino elegido con el dedo. */
   async follow() {
-    const p = this.plan, S = this.S, here = [S.map, S.x, S.y]; if (p.far && p.maze !== S.map && puzzling(S.map)) { p.maze = S.map; const r = route(this, p.goal); if (!r) { this.plan = null; this.toast("Acá hay un acertijo. ¡Es tuyo!"); return; } p.r = r; } if (p.goal(here) || !p.r.length) { this.plan = null; const a = p.act; if (a && p.goal(here)) { const q = a.q || [S.map, a.x, a.y]; this.face(q); if (p.far) { const e = this.at(...q); if (!e) return; } await this.interact(); } return; }
+    const p = this.plan, S = this.S, here = [S.map, S.x, S.y]; if (p.far && p.maze !== S.map && puzzling(S.map)) { p.maze = S.map; const r = route(this, p.goal); if (!r) { this.plan = null; this.toast("Acá hay un acertijo. ¡Es tuyo!"); return; } p.r = r; } if (p.goal(here) || !p.r.length) { this.plan = null; const a = p.act; if (a && p.goal(here)) { const { q } = a; this.face(q); if (p.far) { const e = this.at(...q); if (!e) return; } await this.interact(); } return; }
     const d = p.r[0], z = next(this, here, d), q = this.norm(S.map, S.x + DIR8[d][0], S.y + DIR8[d][1]), e = q && this.at(...q); if (!z || (e && !/^\*(arb|pie|boc)/.test(e.n.s))) { if (++p.tries > 4) { this.plan = null; return; } await wait(14); const r = route(this, p.goal, p.far ? {} : { near: true, max: 2600 }); if (r) p.r = r; else this.plan = null; return; }
     if (d.length === 1) this.dir = d; if (e && e.n.s !== "*bocha") { await this.interact(); return; } if (this.cell(...q) === "w" && !S.surf) { if (!has("tabla")) { this.plan = null; return; } S.surf = 1; sfx("agua"); }
     p.r.shift(); const n = this.busyN; await this.move(d, true); if (this.plan !== p) return; if (this.busyN !== n) { this.plan = p.far && [S.map, S.x, S.y].join() !== here.join() && !this.fought ? p : null; if (!this.plan) return; }
@@ -159,12 +160,12 @@ export class World {
     const c = this.cell(S.map, S.x, S.y), x = S.x * 16 + 8, y = S.y * 16 + 12; if (c !== "g" && !S.surf) sfx(this.m.base === "nieve" && this.m.k === "out" ? "nieve" : this.m.k === "cave" ? "piedra" : ""); if (c === "g") { this.stepT = G.t; sfx("pasto"); for (let i = 0; i < 6; i++) this.parts.add({ x: x + rnd(12) - 6, y, vx: (rnd(100) - 50) / 70, vy: -0.6 - rnd(60) / 80, g: 0.07, c: m0[this.m.base] || m0.pasto, s: 2, gr: 1, n: 22 }); } else if (held.b && !S.surf) this.parts.dust(x, y, ["#ffffff", "#e0d8c0"], 3, 0.5);
   }
   sprite(e, x, y) {
-    const s = e.n.s; if (s === "*barrera") return gate(e.n, x, y, D.maps[e.map].gs); if (s === "*bocha") return tile("bocha", x, y);
+    const s = e.n.s; if (s === "*barrera") return gate(e.n, x, y, D.maps[e.map].gs); if (s === "*bocha") return tile("bocha", x, y); if (JUEGO.dibujar?.(e, x, y)) return;
     if (s === "*item") return void (e.n.dy || ctx.drawImage(IMG.objetos, 0, 0, 16, 16, x, y, 16, 16)); if (s === "*arbusto") return void ctx.drawImage(IMG.objetos, 16, 0, 16, 16, x, y, 16, 16); if (s === "*piedra") return void ctx.drawImage(IMG.objetos, 32, 0, 16, 16, x, y, 16, 16);
     if (s[0] === "#") return void mon(s.slice(1), x - 24, y - 48 + Math.round(Math.sin(G.t / 20) * 2)); if (s[0] === "~") return void icon(s.slice(1), x - 4, y - 8); char(s, x, y - 18, IDX.indexOf(e.d), e.f);
   }
   update() {
-    if (!this.S) return; this.S.time += 1 / 60; if (G.t % 90 === 0 && !G.bot) { this.wet = rainy(this.S.map, this.m); this.hear(); } if (this.wet && G.t % 1500 === 30) sfx("trueno"); this.parts.update(); this.steps(); if (this.busy) { this.idle = 0; return; } this.vida.update(); if (this.p.px || this.p.py || this.plan) { this.idle = 0; this.hint = null; } else if (++this.idle === 60 && S0(this.S)) { const o = objective(); this.hint = o ? route(this, objectiveTarget(o).goal) : null; } if (G.t % 600 === 0) { const h = new Date().getHours(); this.night = h >= 20 || h < 6; }
+    if (!this.S) return; this.S.time += 1 / 60; if (G.t % 90 === 0 && !G.bot) { this.wet = rainy(this.S.map, this.m); this.hear(); } if (this.wet && G.t % 1500 === 30) sfx("trueno"); this.parts.update(); this.steps(); if (this.busy) { this.idle = 0; return; } this.vida.update(); if (this.p.px || this.p.py || this.plan) { this.idle = 0; this.hint = null; } else if (++this.idle === 60 && S0(this.S)) { const o = objective(); this.hint = o && !o.pista && !o.elegir ? route(this, objectiveTarget(o).goal) : null; } if (G.t % 600 === 0) { const h = new Date().getHours(); this.night = h >= 20 || h < 6; }
     for (const e of this.list(this.S.map)) if (e.n.mv && !e.mov && this.vis(e) && rnd(140) === 0) { const d = "udlr"[rnd(4)], [dx, dy] = DIR[d], X = e.x + dx, Y = e.y + dy; e.d = d; if (Math.abs(X - e.n.x) <= 2 && Math.abs(Y - e.n.y) <= 2 && ".g".includes(this.cell(e.map, X, Y) || "#") && this.free(e.map, X, Y, d, true) && !(this.m.wp || []).some((w) => w[0] === X && w[1] === Y)) this.walk(e, d); }
   }
 
@@ -227,14 +228,14 @@ export class World {
   async after(from) {
     const S = this.S, m = this.m; S.steps++; await this.tread(); const wild = this.pend || this.vida.at(S.x, S.y); if (wild) return this.meet(wild, false); if (S.care) { S.care.xp++; if (S.care.xp >= xpFor(sp(S.care.s).g, S.care.lv + 1)) levelUp(S.care); }
     const w = (m.wp || []).find((w) => w[0] === S.x && w[1] === S.y); if (w) return this.warp(w, from);
-    const t = (m.tg || []).find((t) => S.x >= t.x && S.y >= t.y && S.x < t.x + t.w && S.y < t.y + t.h && !(t.no && flag(t.no)) && !(t.si && !flag(t.si))); if (t && this.story[t.sc]) { await this.script(() => this.story[t.sc](null, t)); return; }
+    const t = (m.tg || []).find((t) => S.x >= t.x && S.y >= t.y && S.x < t.x + t.w && S.y < t.y + t.h && !(t.no && flag(t.no)) && !(t.si && !flag(t.si)) && (!JUEGO.ve || JUEGO.ve(t))); if (t && this.story[t.sc]) { await this.script(() => this.story[t.sc](null, t)); return; }
     if (S.party.length && await this.spotted()) return;
     if (S.rep > 0 && --S.rep === 0) { await this.script(() => say("Se terminó el efecto del repelente.")); }
     const c = this.cell(S.map, S.x, S.y), L = c === "w" ? m.en?.w : "gc".includes(c) ? m.en?.g : null; if (c === "g") sfx("pasto"); if (this.calm > 0) this.calm--; else if (L && S.party.length && !G.noEnc && chance(c === "g" ? 11 : c === "c" ? 7 : 5)) await this.wild(L); // tras un combate hay tres pasos de respiro
   }
   async wild(L) {
-    const S = this.S, [id, , a, b] = weighted(L), lv = a + rnd(b - a + 1), lead = S.party.find((x) => x.hp > 0); if (!lead || (S.rep > 0 && lv < lead.lv)) return;
-    await this.script(() => this.battle({ foes: [makeMon(id, lv)] })); this.calm = 3;
+    const S = this.S, [id, , a, b] = weighted(L), lv = JUEGO.nivel(a + rnd(b - a + 1)), lead = S.party.find((x) => x.hp > 0); if (!lead || (S.rep > 0 && lv < lead.lv)) return;
+    await this.script(() => this.battle({ foes: [makeMon(JUEGO.especie(id, lv), lv)] })); this.calm = 3;
   }
   /** Choque con una criatura del mapa. `mine`: fue quien juega el que se acercó. */
   async meet(b, mine) { this.pend = null; const S = this.S; this.vida.drop(b); if (!S.party.some((m) => m.hp > 0) || (S.rep > 0 && !mine)) return; await this.script(() => this.battle({ foes: [b.m], edge: this.vida.edge(b, mine), ai: b.m.alfa ? 2 : 0 })); this.calm = 3; }
@@ -263,7 +264,7 @@ export class World {
   bg() { return this.S.surf ? "agua" : this.m.bg; }
   /** o: {foes, trainer?, soft?, legend?, ai?, potions?, music?}. Si se pierde (y no es soft) lanza Lost. */
   async battle(o) {
-    const S = this.S; S.party.forEach((m) => delete m.evoReady); const b = await fight({ party: S.party, bg: this.bg(), wet: this.wet, cave: this.m.k === "cave", share: has("repartir") && !!S.opts.share, ...o }); S.dex.seen[b.e.m.s] = 2; this.fought = true; this.plan = null;
+    const S = this.S; S.party.forEach((m) => delete m.evoReady); const b = await fight({ party: o.solo ? [S.party.find((m) => m.hp > 0)] : S.party, bg: this.bg(), wet: this.wet, cave: this.m.k === "cave", share: has("repartir") && !!S.opts.share, ...o }); S.dex.seen[b.e.m.s] = 2; this.fought = true; this.plan = null;
     if (b.result === "win" || b.result === "catch") { for (const m of b.e.party) count("vencer", sp(m.s).t, 1); if (b.e.m.alfa) { count("alfa"); const it = chance(50) ? "caramelo" : "pepita"; give(it); jingle("objeto"); await say(`El alfa cuidaba algo. ¡{J} encontró ${itemInfo(it).n}!`); } } if (b.imps) count("impulso", null, b.imps); if (b.guards) count("guardia", null, b.guards);
     if (b.result === "lose" && !o.soft) throw new Lost(); if (b.result === "lose") healAll();
     if (b.caught) { const m = b.caught, fresh = !S.dex.own[m.s]; if (fresh) { sfx("sube"); await say(`¡Los datos de ${sp(m.s).n} se registraron en la FreeDex!`); } await nameMon(m); const k = addMon(m); if (k > 0) await say(`${name(m)} fue enviado a la caja ${k}.`); else if (k < 0) await say("¡No hay más lugar! Lo dejaste ir."); }
@@ -271,14 +272,14 @@ export class World {
     await checkEvolutions(S.party); this.tune(); return b;
   }
   /** Combate contra un personaje entrenador: {c, n, p, l, i} + opciones de jefe. */
-  async duel(t, sprite, o = {}) { return this.battle({ foes: t.p.map(([id, lv, mv]) => makeMon(id, lv, { iv: o.iv ?? 10, sh: 0, na: 0, mv })), trainer: { name: t.n || t.c, full: [t.c, t.n].filter(Boolean).join(" "), sprite, lose: t.l, pay: t.pay, boss: o.boss }, ai: o.ai ?? 1, potions: o.potions || 0, music: o.music || (/Umbra/.test(t.c) ? "umbra_c" : undefined), soft: o.soft }); }
+  async duel(t, sprite, o = {}) { return this.battle({ foes: t.p.map(([id, n, mv]) => [id, JUEGO.nivel(n), mv]).map(([id, lv, mv]) => makeMon(JUEGO.especie(id, lv), lv, { iv: o.iv ?? 10, sh: 0, na: 0, mv })), trainer: { name: t.n || t.c, full: [t.c, t.n].filter(Boolean).join(" "), sprite, lose: t.l, pay: t.pay, boss: o.boss }, ai: o.ai ?? 1, potions: o.potions || 0, music: o.music || (/Umbra/.test(t.c) ? "umbra_c" : undefined), soft: o.soft, aguanta: o.aguanta, solo: o.solo }); }
   async trainer(e) { const t = e.n.tr; await say(t.i); await this.duel(t, e.n.s, { ai: 1 }); setFlag(e.n.id); }
   async script(f) {
     this.busy++; this.busyN = (this.busyN || 0) + 1; this.fought = false; try { return await f(); } catch (x) { if (!(x instanceof Lost)) throw x; await this.whiteout(); } finally { this.busy--; flush(); }
   }
   async whiteout() {
     const S = this.S; this.fade = 1; music(null); for (const k of ["elite1", "elite2", "elite3", "elite4", "campeon"]) delete S.flags[k + "_ok"]; const l = Math.floor(S.money * 0.1); S.money -= l; jingle("derrota"); await say(`{J} se quedó sin FreeMon en condiciones de pelear...|Perdiste $${l} en el apuro.`); healAll(); S.surf = 0;
-    if (S.heal) { Object.assign(S, { map: "centro", x: 6, y: 5, door: S.heal }); this.dir = "u"; } else { Object.assign(S, { map: "casa_j", x: 6, y: 4, door: ["albor", 6, 9, 0] }); this.dir = "r"; } this.entered(); await this.fadeTo(0); await say(S.heal ? "Tus FreeMon ya están como nuevos. ¡No te rindas!" : "¡Ay, corazón! Descansá un ratito. Tus FreeMon ya están bien.");
+    if (S.heal) { Object.assign(S, { map: "centro", x: 6, y: 5, door: S.heal }); this.dir = "u"; } else { const c = JUEGO.casa; Object.assign(S, { map: c.map, x: c.x, y: c.y, door: [...c.door] }); this.dir = c.dir; } this.entered(); await this.fadeTo(0); await say(S.heal ? "Tus FreeMon ya están como nuevos. ¡No te rindas!" : JUEGO.casa.t);
   }
 
   // ---------- Interacción ----------
@@ -289,6 +290,7 @@ export class World {
   }
   async talk(e) {
     const n = e.n; if (n.s === "*item" && n.it) { setFlag(n.id); give(n.it, n.n || 1); jingle("objeto"); return say(`¡{J} encontró ${n.n > 1 ? n.n + " × " : ""}${itemInfo(n.it).n}!`); }
+    if (JUEGO.hablar && await JUEGO.hablar(n, this) !== undefined) return;
     if (n.s === "*arbusto") { if (!has("machete")) return say("Este arbusto parece fácil de cortar."); sfx("romper"); setFlag(n.id); return say("¡Cortaste el arbusto con el machete!"); }
     if (n.s === "*bocha" || n.s === "*barrera") { await say(n.s === "*bocha" ? "Es pesada, pero rueda. Se empuja caminando contra ella." : "Está cerrada. Algo en esta sala la abre."); return this.restart(); } if (n.s === "*piedra") { if (!has("pico")) return say("Esta roca está llena de grietas. Con la herramienta justa se rompería."); sfx("romper"); setFlag(n.id); return say("¡Rompiste la roca con el pico!"); }
     if (/^\w/.test(n.s)) { while (e.mov) await frame(); e.d = OPP[this.dir]; }
@@ -296,7 +298,7 @@ export class World {
   }
   async fish() {
     const S = this.S, [dx, dy] = DIR[this.dir], q = this.norm(S.map, S.x + dx, S.y + dy), L = this.m.en?.f; if (!q || this.cell(...q) !== "w" || S.surf) return say("Acá no se puede pescar. Ponete de frente al agua."); if (!L) return say("No parece haber nada en estas aguas.");
-    sfx("agua"); await say("Lanzaste la línea...", { auto: 60 }); if (chance(20)) return say("Nada. Ni una mojarrita."); await this.emote(null); await say("¡Picó algo!"); const [id, , a, b] = weighted(L); await this.battle({ foes: [makeMon(id, a + rnd(b - a + 1))] });
+    sfx("agua"); await say("Lanzaste la línea...", { auto: 60 }); if (chance(20)) return say("Nada. Ni una mojarrita."); await this.emote(null); await say("¡Picó algo!"); const [id, , a, b] = weighted(L); const lv = JUEGO.nivel(a + rnd(b - a + 1)); await this.battle({ foes: [makeMon(JUEGO.especie(id, lv), lv)] });
   }
   async action(a) {
     if (a === "rope") { sfx("evo"); const [m, x, y] = this.S.door; await this.teleport(m, x, y); } else if (a === "fish") await this.script(() => this.fish());

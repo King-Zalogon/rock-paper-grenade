@@ -100,7 +100,10 @@ save(ic, "items.png", 0); META["items"] = list(ITEMS)
 
 # Objetos del mapa: cápsula en el suelo, arbusto cortable, roca rompible, roca empujable, dragón, cartel
 ob = Image.new("RGBA", (16 * 8, 48)); nat = rgba(TUX / "gfx/tilesets/core_outdoor_nature.png"); out = rgba(TUX / "gfx/tilesets/core_outdoor.png")
-ob.paste(rgba(TUX / "sprites_obj/tuxeball_red.png").crop((0, 0, 16, 16)), (0, 0))
+CAPSULA = ["....kkkk....", "..kkrrrrkk..", ".krrwwrrrrk.", ".krwwrrrrRk.", "krrwrrrrrRRk", "krrrrkkrrRRk", "kkkkkwwkkkkk", "kwwwkwwkwwgk", "kwwwwkkwwwgk", ".kwwwwwwwgk.", "..kgwwwggk..", "....kkkk...."]  # la hoja original deja este cuadro vacío
+for y, r in enumerate(CAPSULA):
+    for x, c in enumerate(r):
+        if c != ".": ob.putpixel((2 + x, 3 + y), dict(k=(40, 32, 48, 255), r=(224, 64, 56, 255), R=(168, 40, 48, 255), w=(248, 248, 248, 255), g=(184, 192, 208, 255))[c])
 ob.paste(nat.crop((52 * 16, 5 * 16, 53 * 16, 6 * 16)), (16, 0)); ob.paste(nat.crop((43 * 16, 5 * 16, 44 * 16, 6 * 16)), (32, 0))
 ob.paste(nat.crop((42 * 16, 4 * 16, 43 * 16, 5 * 16)), (48, 0))
 im = rgba(TUX / "sprites_obj/drokoro.png"); print("drokoro", im.size)

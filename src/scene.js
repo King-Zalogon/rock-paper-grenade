@@ -195,6 +195,7 @@ class Scene {
       if (i === 0) { if (b.p.m.mv.every((v) => v.pp <= 0)) return { t: "move", i: 0 }; const k = await this.moves(b); if (k >= 0) return { t: "move", i: k, imp: this.useImp }; }
       else if (i === 1) { this.li = 0; return { t: "guard" }; }
       else if (i === 2) { const r = await bagScreen({ battle: b }); if (r) return { t: "item", ...r }; }
+      else if (i === 3 && b.solo) await this.msg("¡Es uno contra uno! No se puede cambiar.");
       else if (i === 3) { const k = await partyScreen({ mode: "cambio", cur: b.p.m }); if (k >= 0) return { t: "switch", i: k }; }
       else if (i === 4) await this.analyze(b);
       else { if (b.trainer) await this.msg("¡No se puede huir de un combate contra otro entrenador!"); else return { t: "run" }; }
@@ -243,7 +244,7 @@ class Scene {
   }
   async ran() { sfx("puerta"); }
   async end(b) {
-    if (b.trainer && b.result === "win") { music(b.trainer.boss ? "gloria" : "victoria"); this.e.show = false; this.e.tr = b.trainer.sprite; this.tr = 1; await tween(18, (t) => { this.tr = 1 - t; }); await this.msg(`¡Le ganaste a ${b.trainer.full}!`); for (const p of (b.trainer.lose || "").split("|")) if (p) await this.say(p); }
+    if (b.trainer && b.result === "win") { music(b.trainer.boss ? "gloria" : "victoria"); this.e.show = false; this.e.tr = b.trainer.sprite; this.tr = 1; await tween(18, (t) => { this.tr = 1 - t; }); await this.msg(b.held ? `¡Aguantaste ${b.aguanta} turnos!` : `¡Le ganaste a ${b.trainer.full}!`); for (const p of (b.trainer.lose || "").split("|")) if (p) await this.say(p); }
     if (b.result === "lose") await this.msg("¡No te quedan FreeMon para pelear!");
   }
   async say(p) { await this.msg(p); await this.key(30); }

@@ -4,23 +4,23 @@ import { G, frame } from "../src/core.js";
 import { applyItem } from "../src/battle.js";
 import { maxHp, stats } from "../src/mon.js";
 import { DIR, DIR8, next, route, target } from "../src/ruta.js";
-import { PLAN } from "../src/guia.js";
+import * as guia from "../src/guia.js";
 import { stock } from "../src/menus.js";
 
-export { PLAN };
 const inLiga = (id) => /^liga[1-5]$|^fama$/.test(id);
 
 export class Bot {
-  constructor(o = {}) { Object.assign(this, { log: [], i: 0, path: null, losses: 0, battles: 0, wilds: 0, need: null, steps: 0, starter: "fosquin", stuck: 0, grind: 0, catchAll: true }, o); }
+  constructor(o = {}) { Object.assign(this, { log: [], i: 0, path: null, losses: 0, battles: 0, wilds: 0, need: null, steps: 0, starter: "fosquin", stuck: 0, grind: 0, catchAll: true, dec: 1 }, o); this.plan = o.orden ? guia.plan(o.orden, o.letra) : guia.PLAN; }
   note(...a) { const s = a.join(" "); this.log.push(s); console.log("[bot] " + s); }
   btn() { return "a"; }
-  menu(items, o) { if (items[0] === "Comprar") return 2; if (o.force || items.length === 2 || /^Sí/.test(items[0])) { if (this.noNext) { this.noNext = false; return 1; } return 0; } return items.length - 1; }
+  /** `dec`: qué opción de cada decisión elige (1, 2 o "alterna"). En las preguntas con una sola respuesta buena va probando. */
+  menu(items, o) { if (o.prueba) return Math.floor(Math.random() * items.length); if (o.force && items.length === 2 && !/^S[íi]/.test(items[0])) return this.dec === "alterna" ? (this.alt = !this.alt) ? 1 : 0 : this.dec - 1; if (items[0] === "Comprar") return 2; if (o.force || items.length === 2 || /^Sí/.test(items[0])) { if (this.noNext) { this.noNext = false; return 1; } return 0; } return items.length - 1; }
   forget(m, k) { const v = (id) => this.value(m, D.moves[id], m.mv.filter((x) => x.id !== id)); const L = m.mv.map((x, i) => [v(x.id), i]).sort((a, b) => a[0] - b[0]); return v(k) > L[0][0] ? L[0][1] : -1; }
   value(m, mv, rest) { if (mv.c === "S") return 12; const st = stats(m), a = (mv.c === "F" ? st[1] : st[3]) / Math.max(st[1], st[3]); let v = mv.p * a * (mv.a || 100) / 100 * (sp(m.s).t.includes(mv.t) ? 1.5 : 1); if (mv.e.some((e) => /charge|recharge|boom/.test(e))) v *= 0.45; if (rest.some((x) => D.moves[x.id].t === mv.t && D.moves[x.id].p >= mv.p)) v *= 0.5; return v; }
   bestMove(b, m, foe) { const s = { m, sg: b.p.sg, v: {} }, r = m.mv.map((v, i) => { const mv = D.moves[v.id]; if (v.pp <= 0 || mv.c === "S") return [0, i]; const e = effect(mv.t, sp(foe.s).t); return [e ? b.calc(s, b.e, mv, e, false, true)[0] * (mv.a || 100) / 100 * (mv.e.some((q) => /charge|boom/.test(q)) ? 0.5 : 1) : 0, i]; }); return r.sort((x, y) => y[0] - x[0])[0]; }
   threat(b, m) { return Math.max(1, ...b.e.m.mv.map((v) => { const mv = D.moves[v.id]; if (mv.c === "S") return 0; const e = effect(mv.t, sp(m.s).t); return e ? b.calc(b.e, { m, sg: Array(8).fill(0), v: {} }, mv, e, false, true)[0] : 0; })); }
   choose(b) {
-    const P = G.S.party, m = b.p.m, bag = G.S.bag, foe = b.e.m; const [d, i] = this.bestMove(b, m, foe); const th = this.threat(b, m);
+    const P = b.p.party, m = b.p.m, bag = G.S.bag, foe = b.e.m; const [d, i] = this.bestMove(b, m, foe); const th = this.threat(b, m);
     if (!b.trainer && !b.noCatch) { const want = b.legend || (P.length < 6 && !G.S.dex.own[foe.s] && !P.some((q) => q.s === foe.s)); const ball = ["ultracapsula", "supercapsula", "capsula"].find((k) => bag[k]); if (want && ball && b.turn < 25) { if (foe.hp > maxHp(foe) * 0.4 && d < foe.hp * 0.9 && b.turn < 6) return { t: "move", i }; if (--bag[ball] <= 0) delete bag[ball]; return { t: "item", id: ball }; } }
     if (!b.trainer && !b.legend && !this.training && m.hp < maxHp(m) * 0.3) return { t: "run" };
     if (b.trainer || b.legend) {
@@ -49,14 +49,14 @@ export class Bot {
   async step(w) {
     this.world = w; const S = G.S; if (this.dead || this.done) { G.turbo = 0; await frame(); return; } this.pots = 0;
     if (S.party.length) { const f = this.fights ||= 0; void f; }
-    const [f, map, what] = PLAN[this.i] || []; if (!f) { this.done = true; this.note("FIN", JSON.stringify(this.summary())); return; }
+    const [f, map, what] = this.plan[this.i] || []; if (!f) { this.done = true; this.note("FIN", JSON.stringify(this.summary())); return; }
     if (S.flags[f] || (f[0] === "@" && S.visited[f.slice(1)] && S.map === f.slice(1))) { this.note(`${f} ✓ ${Math.floor(S.time / 60)}min pasos=${S.steps} perdidas=${this.losses} plata=${S.money} equipo=${S.party.map((m) => m.s + m.lv).join(" ")}`); if (f[0] === "@") this.need = "heal"; this.i++; this.path = null; this.grind = 0; return; }
     if (S.map === "casa_j" && this.lastMap === "?" || S.party.length && this.wasLost) { this.wasLost = false; }
-    if (/^elite|^campeon_ok/.test(f) && f !== "elite1_ok" && !S.flags.elite1_ok) { this.i = PLAN.findIndex((p) => p[0] === "@meseta"); this.grind = 6; return; }
+    if (/^elite|^campeon_ok/.test(f) && f !== "elite1_ok" && !S.flags.elite1_ok) { this.i = this.plan.findIndex((p) => p[0] === "@meseta"); this.grind = 6; return; }
     this.fieldHeal(); if (S.steps % 50 === 0) this.discs(); if (S.party.length && !inLiga(S.map)) this.order();
     // Curarse: caminar hasta el Centro más cercano (o a casa) y hablar
     if (!inLiga(S.map) && S.party.length && (this.weak() || (this.need === "heal"))) {
-      this.need = "heal"; const r = this.route(w, (c) => (D.maps[c[0]].wp || []).some((g) => g[2] === "centro" && g[0] === c[1] && g[1] === c[2])) || this.route(w, this.target(w, "casa_j", "mama").goal);
+      this.need = "heal"; const r = this.route(w, (c) => (D.maps[c[0]].wp || []).some((g) => g[2] === "centro" && g[0] === c[1] && g[1] === c[2])) || (D.maps.casa_j && this.route(w, this.target(w, "casa_j", "mama").goal));
       if (S.map === "centro") { while (S.x !== 6 || S.y !== 5) { const r2 = this.route(w, (c) => c[0] === "centro" && c[1] === 6 && c[2] === 5); if (!r2) break; await this.walk(w, r2[0]); } w.dir = "u"; await w.interact(); this.shop(); this.need = null; this.path = null; return; }
       if (S.map === "casa_j") { const t = this.target(w, "casa_j", "mama"); if (t.goal([S.map, S.x, S.y])) { this.face(w, t.e); await w.interact(); this.need = null; this.path = null; return; } }
       if (r) { await this.follow(w, r); return; } this.need = null; }

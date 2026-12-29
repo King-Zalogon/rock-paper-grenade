@@ -50,6 +50,24 @@ python3 tools/check_maps.py            # mapas: todo alcanzable, acertijos con s
 MAX=45 node tests/partida.mjs rizal 3  # un jugador automático termina el juego entero (inicial: fosquin, brotopo o rizal; semilla)
 ```
 
+## FreeMon 2: Las ocho voces
+
+Es otro juego, con historia, mapas y encargos propios, que usa el mismo motor, las mismas criaturas y la misma música. La carpeta `freemon2/` tiene solo lo que cambia; lo demás sale de este mismo repositorio.
+
+- No hay gimnasios: hay ocho pueblos con un faro apagado y alguien acusado de algo. Se escucha, se buscan pistas y se decide. Los pueblos se recorren en cualquier orden y el nivel se acomoda.
+- Lo que se elige cambia los mapas, lo que dice la gente, la votación final y el epílogo.
+- Su partida se guarda aparte (`freemon2.partida`), así los dos juegos pueden vivir en el mismo sitio.
+
+```bash
+python3 tools/juntar.py freemon2                              # arma el juego completo en salida/freemon2
+python3 -m http.server 8000 -d salida/freemon2                # y se juega en http://localhost:8000
+python3 tools/check_maps.py freemon2                          # revisa sus mapas
+RAIZ=salida/freemon2 ORDEN=3,1,7,4,2,5,6,8 DEC=alterna node tests/partida.mjs ajito 2   # lo juega entero: orden de los pueblos y decisiones (1, 2 o alterna)
+python3 tools/build_maps.py ../tux --juego freemon2           # regenera sus mapas desde freemon2/mundo.py
+```
+
+Qué hay en `freemon2/src`: `juego.js` (configuración), `ganchos.js` (condiciones, niveles, clima y dibujos), `casos.js` (casos, pistas y decisiones), `guia.js` (objetivos), `story.js` (guion), `encargos.js` y `apertura.js`. Lo mismo, para FreeMon 1, está en `src/`.
+
 ## Estructura
 
 - `src/`: motor y juego en JavaScript, sin dependencias. `battle.js` son las reglas, `scene.js` la pantalla de combate, `world.js` el mundo y `story.js` la historia. `ruta.js` busca caminos, `vida.js` maneja las criaturas del mapa, `guia.js` el objetivo y el Diario, y `encargos.js` las misiones secundarias. `piezas.js` dibuja las piezas de los acertijos. `rig.js` anima a cada criatura y `fx.js` hace las partículas, los ambientes y la luz. `paisaje.js` dibuja el agua, el pasto alto, la lluvia, los fondos de los combates y el mapa de la región. `audio.js` maneja la música, el ambiente y los efectos.

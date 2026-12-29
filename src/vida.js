@@ -5,7 +5,8 @@ import { mini, rect, text } from "./gfx.js";
 import { chance, makeMon, name, pick, rnd, weighted } from "./mon.js";
 import { cry, sfx } from "./audio.js";
 import { shadow } from "./fx.js";
-import { flag } from "./state.js";
+import { badges, flag } from "./state.js";
+import { JUEGO } from "./juego.js";
 import { DIR, DIR8 } from "./ruta.js";
 import { grass } from "./paisaje.js";
 
@@ -16,12 +17,12 @@ const BOLD = new Set(["fuego", "heroico", "sombra", "metal"]), SHY = new Set(["p
 export class Vida {
   constructor(w) { this.w = w; this.L = []; this.map = null; this.t = 0; this.rel = [0, 0]; this.k = 1; this.face = "d"; }
   at(x, y) { return this.map === G.S.map ? this.L.find((b) => b.x === x && b.y === y) : null; }
-  ok(x, y, b) { const S = G.S, c = this.w.cell(S.map, x, y); return (c === "g" || c === "c") && !this.w.at(S.map, x, y) && !this.L.some((o) => o !== b && o.x === x && o.y === y) && !(this.w.m.wp || []).some((q) => Math.abs(q[0] - x) + Math.abs(q[1] - y) < 2) && !(this.w.m.tg || []).some((t) => x >= t.x && y >= t.y && x < t.x + t.w && y < t.y + t.h && !flag(t.no)); }
+  ok(x, y, b) { const S = G.S, c = this.w.cell(S.map, x, y); return (c === "g" || c === "c") && !this.w.at(S.map, x, y) && !this.L.some((o) => o !== b && o.x === x && o.y === y) && !(this.w.m.wp || []).some((q) => Math.abs(q[0] - x) + Math.abs(q[1] - y) < 2) && !(this.w.m.tg || []).some((t) => x >= t.x && y >= t.y && x < t.x + t.w && y < t.y + t.h && !flag(t.no) && (!JUEGO.ve || JUEGO.ve(t))); }
   reset() { this.L = []; this.map = G.S.map; this.t = 0; this.rel = [0, 0]; for (let i = 0; i < 40 && this.L.length < MAX - 1; i++) this.spawn(4); }
   spawn(min = 6) {
     const S = G.S, L = this.w.m.en?.g; if (!L || !S.party.length || G.noEnc) return; const x = S.x + rnd(25) - 12, y = S.y + rnd(23) - 11, far = Math.abs(x - S.x) + Math.abs(y - S.y); if (far < min || !this.ok(x, y)) return;
-    const [id, , a, b] = weighted(L), alfa = badgesOk() && chance(3), lv = a + rnd(b - a + 1) + (alfa ? 4 : 0), lead = S.party.find((m) => m.hp > 0); if (S.rep > 0 && lead && lv < lead.lv) return;
-    const m = makeMon(id, lv, alfa ? { iv: 26 + rnd(6), vigor: 1 } : { vigor: 1 }); if (alfa) m.alfa = 1; const t = sp(id).t[0]; const mood = alfa ? "brava" : BOLD.has(t) && chance(60) ? "brava" : SHY.has(t) && chance(45) ? "huye" : "calma";
+    const [id, , a, b] = weighted(L), alfa = badgesOk() && chance(3), lv = JUEGO.nivel(a + rnd(b - a + 1)) + (alfa ? 4 : 0), lead = S.party.find((m) => m.hp > 0); if (S.rep > 0 && lead && lv < lead.lv) return;
+    const m = makeMon(JUEGO.especie(id, lv), lv, alfa ? { iv: 26 + rnd(6), vigor: 1 } : { vigor: 1 }); if (alfa) m.alfa = 1; const t = sp(id).t[0]; const mood = alfa ? "brava" : BOLD.has(t) && chance(60) ? "brava" : SHY.has(t) && chance(45) ? "huye" : "calma";
     this.L.push({ m, x, y, x0: x, y0: y, px: 0, py: 0, d: pick(["d", "u", "l", "r"]), t: 0, n: 0, w: rnd(90), mood, alert: 0, born: G.t });
   }
   update() {
@@ -65,4 +66,4 @@ export class Vida {
     return pick([`${N} te mira y mueve todo el cuerpo de contento.`, `${N} está atento a cada ruido.`, `${N} se apoya en tu pierna.`, m.st ? `${N} no se siente bien...` : `${N} tiene ganas de pelear.`, { fuego: `${N} te calienta las manos.`, agua: `${N} te salpica y se ríe.`, planta: `${N} huele a lluvia recién caída.`, hielo: `${N} te congela los cordones.`, electrico: `${N} te da una chispita sin querer.`, sombra: `${N} se escondió adentro de tu sombra.`, tierra: `${N} te regaló una piedrita.`, volador: `${N} mira el cielo.` }[t] || `${N} da una vuelta alrededor tuyo.`]);
   }
 }
-const badgesOk = () => flag("m1");
+const badgesOk = () => badges() > 0;

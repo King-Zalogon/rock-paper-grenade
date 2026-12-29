@@ -1,37 +1,20 @@
 // Guion: cada función corresponde a un `sc` de los mapas. Reciben el personaje (o null) y corren dentro de World.script.
-import { D, itemInfo, sp } from "./data.js";
-import { G, H, V, W, cover, ctx, drop, flush, btn, push, tween, wait } from "./core.js";
-import { backdrop, box, icon, mon, rect, shade, text, trainer, white } from "./gfx.js";
-import { evolution, heal, makeMon, maxHp, name, newMove, pick } from "./mon.js";
-import { cry, jingle, music, sfx } from "./audio.js";
-import { evolveScene, forgetScreen, nameMon, partyScreen, pcScreen, shop, showMon } from "./menus.js";
+import { D, sp } from "./data.js";
+import { cover, ctx, drop, push, tween, wait } from "./core.js";
+import { rect } from "./gfx.js";
+import { makeMon, name } from "./mon.js";
+import { jingle, music, sfx } from "./audio.js";
+import { nameMon, showMon } from "./menus.js";
 import { GYMS, addMon, flag, give, has, healAll, picked, save, setFlag } from "./state.js";
-import { ask, menu, say, yes } from "./ui.js";
+import { ask, say, yes } from "./ui.js";
 import { PAGES } from "./guia.js";
-
-
-let w; // el mundo
-export const useWorld = (x) => { w = x; };
-const S = () => G.S;
-const el = () => S().g === "chica" ? "a" : "o";
+import { S, Servicios, approach, choice, creditos, gift, go, hallOfFame, legend, me, once, push1, readPage, team, vanish, w } from "./escena.js";
 
 // ---------- Ayudas ----------
-async function gift(id, n = 1, intro) { if (intro) await say(intro); give(id, n); jingle("objeto"); await say(`¡{J} recibió ${n > 1 ? n + " × " : ""}${itemInfo(id).n}!`); }
-/** Regalo de una sola vez: si ya lo dio, dice `after`. */
-async function once(f, intro, id, n, after) { if (flag(f)) return say(after); await gift(id, n, intro); setFlag(f); if (after) await say(after); }
-async function go(e, path, n = 14) { for (const d of path) await w.walk(e, d, n); }
-async function me(path, n = 14) { for (const d of path) await w.stepTo(d, n); }
-/** Camina hasta quedar pegado a quien juega (primero en vertical o en horizontal). */
-async function approach(e, vertical = true) { const t = S(); for (let k = 0; k < 24; k++) { const dx = t.x - e.x, dy = t.y - e.y; if (Math.abs(dx) + Math.abs(dy) <= 1) break; const v = dy > 0 ? "d" : "u", h = dx > 0 ? "r" : "l"; await w.walk(e, vertical ? (dy ? v : h) : (dx ? h : v), 10); } faceMe(e); }
-function faceMe(e) { const t = S(), dx = t.x - e.x, dy = t.y - e.y; e.d = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "r" : "l") : dy > 0 ? "d" : "u"; w.dir = { u: "d", d: "u", l: "r", r: "l" }[e.d]; }
+const CREDITS = ["#FREEMON", "", "Una aventura en Liria", "", "#Idea y producción", "Zalo", "", "#Programación, guion y mapas", "Claude", "", "#Criaturas y personajes", "Zalo (Cala Lumbre)", "", "#Más criaturas y escenarios", "Proyecto Tuxemon", "y toda su comunidad de artistas", "(CC BY-SA 4.0, CC BY y CC0)", "", "#Música", "Yubatake", "JRPG Collection 1 y 2", "(CC BY)", "", "#Mapas hechos con piezas de", "Buch, Hyptosis, Redshrike,", "PixTiles, Kelvin Shadewing", "y más colaboradores", "", "La lista completa está", "en CREDITS.md", "", "", "#¡Gracias por jugar!", "", "", "FIN"];
+export const credits = (epilogue) => creditos(CREDITS, epilogue);
 const n0 = (n) => approach(n);
-async function vanish(...ids) { await w.fadeTo(1); for (const i of ids) { const e = w.ent(i); if (e) e.gone = true; } await wait(6); await w.fadeTo(0); }
-const push1 = async (d) => { await w.stepTo(d, 14); };
 function starterLine() { const L = ["brotopo", "fosquin", "rizal"]; return L[(L.indexOf(S().starter) + 1) % 3]; }
-/** Especie de una línea a cierto nivel. */
-function grown(id, lv) { let e; while ((e = (sp(id).evo || []).find((x) => x.lv && x.lv <= lv))) id = e.to; return id; }
-const team = (...L) => L.map(([id, lv, mv]) => [grown(id, lv), lv, mv]);
-
 
 async function leader(n, k, o) {
   const f = "m" + k; if (flag(f)) return say(o.after);
@@ -40,14 +23,11 @@ async function leader(n, k, o) {
 }
 /** La luz de la medalla revela una página de la Bitácora. */
 async function page(k) { const [t, x] = PAGES[k]; await say("La medalla brilla y la Bitácora de Inés se abre sola. ¡Aparece una página nueva!"); await readPage(t, x); }
-export async function readPage(t, x) { const l = push({ draw() { cover("#1c1830"); paper(t); } }); sfx("sube"); try { await say(x); } finally { drop(l); } }
-export function paper(t) { rect(34, 8, 172, 104, "#5a3a28"); rect(37, 10, 166, 100, "#f4e8c8"); rect(119, 10, 2, 100, "#d8c8a0"); ctx.fillStyle = "#e4d4ac"; for (let i = 0; i < 6; i++) { ctx.fillRect(44, 34 + i * 12, 68, 1); ctx.fillRect(128, 34 + i * 12, 68, 1); } text(t, 78, 18, "#8a4a20", null, 1); ctx.strokeStyle = "#c08040"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(162, 62, 24, 0, 7); ctx.stroke(); ctx.globalAlpha = 0.8; ctx.fillStyle = "#f0b040"; ctx.beginPath(); ctx.arc(162, 62, 15, 0, 7); ctx.fill(); ctx.fillStyle = "#4a3a70"; ctx.beginPath(); ctx.arc(162 + Math.sin(G.t * 0.01) * 14, 62, 14, 0, 7); ctx.fill(); ctx.globalAlpha = 1; ctx.lineWidth = 1; }
-/** Decisión que la historia recuerda. Guarda 1 o 2. */
-async function choice(f, q, a, b) { const k = await ask(q, [a, b], { force: true }); setFlag(f, k + 1); return k + 1; }
 const tip = (k, a, b) => async () => say(flag("m" + k) ? b : a);
 
 // ---------- Escenas ----------
 export const Story = {
+  ...Servicios, legend,
   // Pueblo Albor
   async alto_ruta() { await say("¡Eh, esperá! ¡No salgas!"); await say("Al pasto alto no se va sin un FreeMon.|La profesora Ceibo te estaba buscando, y parecía serio. El laboratorio es el edificio blanco, al sur."); await push1("d"); },
   async mama() {
@@ -96,10 +76,6 @@ export const Story = {
   },
   cana: () => once("cana", "Me voy a jubilar de la pesca. ¿Te interesa mi caña vieja?", "cana", 1, "Parate frente al agua y usá la caña desde la mochila. ¡Paciencia!"),
   guardia_coral: () => say("Hacia el norte está el Túnel Eco, y es peligroso. Volvé con la medalla del capitán Marino."),
-  async trade(f, want, get, lv, who) {
-    if (flag(f)) return say("¡Estamos felices los dos! ¿Vos también con el tuyo?"); if (!await yes(`¿Tenés un ${sp(want).n}? Te lo cambio por mi ${sp(get).n}.`)) return say("Bueno, si conseguís uno, avisame."); const i = await partyScreen({ mode: "elegir", title: "INTERCAMBIO" }); if (i < 0) return; const m = S().party[i]; if (m.s !== want) return say(`Eso no es un ${sp(want).n}...`);
-    S().party[i] = makeMon(get, Math.max(m.lv, lv), { ot: who, iv: 22 }); S().dex.seen[get] = 2; S().dex.own[get] = 1; setFlag(f); jingle("captura"); await showMon(get, () => say(`¡{J} cambió a ${name(m)} por ${sp(get).n}!`)); await say("¡Cuidalo mucho!");
-  },
   cambio1: () => Story.trade("cambio1", "pizcar", "mechin", 14, "Nélida"), cambio2: () => Story.trade("cambio2", "orqui", "carboncho", 26, "Milagros"), cambio3: () => Story.trade("cambio3", "corvix", "bosquen", 32, "Teo"),
   async regalo_piedra() { if (flag("piedra")) return say("Vivipere y otras especies cambian con piedras. Las venden en las tiendas de las ciudades grandes."); const k = await ask("Colecciono piedras evolutivas. Me caíste bien: elegí una.", ["Fuego", "Agua", "Hoja", "Trueno"], { force: true }); await gift(["p_fuego", "p_agua", "p_hoja", "p_trueno"][k]); setFlag("piedra"); },
   // Umbra en el Túnel Eco
@@ -108,24 +84,11 @@ export const Story = {
     await w.duel({ c: "Admin Umbra", n: "Vera", p: team(["vamporm", 20], ["noctula", 21]), l: "Peleás igual que ella.", pay: 70 }, "admin", { ai: 2, potions: 1, boss: true, music: "umbra_c", iv: 8 }); setFlag("tunel_ok"); await say("Vera: ¿Un cuaderno en blanco? No. No puede ser.|Volvé a tu casa, {J}. Hay cosas que el mar se queda. ¡Nos vamos!"); await vanish("vera1", "vu1", "vu2", "vu3");
   },
   guardia_volt: () => say(flag("usina_ok") ? "El camino al oeste se abre con la medalla del Dr. Voltio. ¡Ya hay luz, el gimnasio está abierto!" : "Sin luz no andan los semáforos y nadie sale de la ciudad. Alguien tendría que revisar la usina."),
-  async tragamonedas() { // ¿Quién es ese FreeMon?
-    if (!await yes("¡Bienvenido a «¿Quién es ese FreeMon?»! Cinco siluetas, un premio por acierto. ¿Jugamos?")) return say("¡Te lo perdés!"); let ok = 0;
-    for (let i = 0; i < 5; i++) { const L = []; while (L.length < 3) { const s = pick(D.species); if (!L.includes(s)) L.push(s); } const t = pick(L); let dark = true; const l = push({ draw() { backdrop("#e05048", "#d04038"); ctx.fillStyle = "#fff8c0"; for (let k = 0; k < 12; k++) { ctx.beginPath(); ctx.moveTo(70, 66); ctx.arc(70, 66, 130, k * Math.PI / 6 + G.t / 200, k * Math.PI / 6 + G.t / 200 + 0.24); ctx.fill(); } mon(t.id, 38, 34, { dark }); } }); const k = await ask("¿Quién es ese FreeMon?", L.map((s) => s.n), { force: true }); dark = false; cry(t.id); const win = L[k] === t; if (win) ok++; sfx(win ? "ok" : "no"); await say(win ? `¡Correcto! ¡Es ${t.n}!` : `¡Uh! Era ${t.n}.`); drop(l); }
-    if (ok) { S().money += ok * 150; sfx("dinero"); await say(`¡${ok} de 5! Ganaste $${ok * 150}.`); } if (ok === 5 && !flag("quiz")) { setFlag("quiz"); await gift("caramelo", 3, "¡Puntaje perfecto! ¡Premio especial!"); }
-  },
-  async recordador() {
-    if (!await yes("Recuerdo todo lo que los FreeMon olvidan. ¿Querés que uno recupere un ataque?")) return say("Nada se pierde del todo."); const i = await partyScreen({ mode: "elegir", title: "RECORDAR" }); if (i < 0) return; const m = S().party[i], L = [...new Set(sp(m.s).ls.filter(([l, k]) => l <= m.lv && !m.mv.some((v) => v.id === k)).map(([, k]) => k))]; if (!L.length) return say(`${name(m)} no olvidó nada.`);
-    const k = await menu([...L.map((x) => D.moves[x].n), "Nada"], { rows: 8 }); if (k < 0 || k >= L.length) return; if (m.mv.length < 4) m.mv.push(newMove(L[k])); else { const j = await forgetScreen(m, L[k]); if (j < 0) return; m.mv[j] = newMove(L[k]); } jingle("nivel"); await say(`¡${name(m)} recordó ${D.moves[L[k]].n}!`);
-  },
   async vera2() {
     const v = w.ent("vera2"); await w.emote(v); await say("Vera: Otra vez vos. Esta energía va a abrir una puerta, {J}. Del otro lado hay gente. ¿Entendés lo que te digo?|Una ciudad a oscuras un par de semanas es barato. ¡No voy a dejar que la apagues!"); await approach(v);
     await w.duel({ c: "Admin Umbra", n: "Vera", p: team(["vamporm", 22], ["pantherafira", 22], ["eco", 22], ["noctula", 24]), l: "¡Basta! ¡Ya entendí!", pay: 70 }, "admin", { ai: 2, potions: 1, boss: true, music: "umbra_c", iv: 10 }); setFlag("usina_ok"); await say("Vera: Quedate con la usina. Ya juntamos lo que hacía falta. Ahora faltan las reliquias.|...Tu hermana me debe una cena. O yo a ella. Nunca terminamos la apuesta."); await vanish("vera2"); await say("¡La luz volvió a Ciudad Voltaje!"); await say("La radio de la usina se enciende sola. Entre el ruido se oyen tres golpes cortos y uno largo.|Tres cortos, uno largo. «Volvé a casa.» Es la señal que inventaron ustedes, en la ventana."); await say("Nilo: ¿Hola? ¿Usina? ¡Acá Nilo! ¿Ustedes también lo oyen? ¡Esa señal viene del mar, y no hay ningún barco!");
   },
   async tabla() { if (!flag("m4")) return say("¡Surfeo desde los cinco! Si le ganás a Flora, te regalo una de mis tablas."); await once("tabla", "¡La Medalla Pétalo! Promesa es promesa.", "tabla", 1, "Hablale al agua y la tabla se usa sola. ¡Cuidado con las olas!"); },
-  async guarderia() {
-    const c = S().care; if (!c) { if (S().party.length < 2) return say("Cuido FreeMon ajenos. Si alguna vez tenés más de uno, pasá."); if (!await yes("¿Querés que te cuide un FreeMon? Va a crecer mientras caminás.")) return say("Cuando quieras, corazón."); const i = await partyScreen({ mode: "elegir", title: "GUARDERÍA" }); if (i < 0) return; const m = S().party[i]; if (!S().party.some((q) => q !== m && q.hp > 0)) return say("¡No te podés quedar sin nadie que te defienda!"); S().party.splice(i, 1); m.lv0 = m.lv; heal(m); S().care = m; return say(`¡Voy a cuidar muy bien a ${name(m)}!`); }
-    const n = c.lv - c.lv0, p = 100 + n * 100; if (!await yes(`¡${name(c)} creció ${n} ${n === 1 ? "nivel" : "niveles"}! ¿Te lo llevás? Son $${p}.`)) return say("Acá está de maravillas."); if (S().party.length >= 6) return say("Ya tenés seis en el equipo. Hacé lugar primero."); if (S().money < p) return say("Uy, no te alcanza. No hay apuro."); S().money -= p; delete c.lv0; c.hp = maxHp(c); S().party.push(c); S().care = null; sfx("dinero"); await say(`¡${name(c)} volvió con vos!`); const to = evolution(c); if (to) await evolveScene(c, to);
-  },
   guardia_jaca: () => say("La Ruta 6 está llena de hojas y de FreeMon fuertes. Con la medalla de Flora podés pasar."),
   async silbato() { if (!flag("torre_ok")) return say("...(señala la torre y se tapa los oídos)."); await once("ninja", "La torre descansa gracias a vos. Un ninja paga sus deudas.", "caramelo", 3, "..."); },
   async rival3() {
@@ -154,15 +117,7 @@ export const Story = {
     await say("Los FreeMon encerrados corren hacia la salida. ¡Los liberaste a todos!");
   },
   // Servicios
-  async curar() {
-    const s = S(); if ((await ask("¡Hola! Bienvenid" + el() + " al Centro FreeMon. ¿Curamos a tu equipo?", ["Sí, por favor", "No, gracias"])) !== 0) return say("¡Que tengas un lindo día!"); await say("Un momentito...", { auto: 10 }); const l = push({ draw() { box(20, 20, 52, 24); s.party.forEach((_, i) => { if (i < k) rect(27 + i * 7, 28, 5, 5, G.t % 16 < 8 && k >= s.party.length ? "#fff" : "#e84838"); }); } }); let k = 0; for (; k < s.party.length; k++) { sfx("clic"); await wait(14); } jingle("curar"); await wait(80); drop(l); healAll(); s.heal = s.door; await say("¡Listo! Tus FreeMon están en perfecto estado. ¡Volvé cuando quieras!");
-  },
-  async pc() { sfx("pc"); if (!S().party.length) return say("No tenés FreeMon guardados todavía."); await say("Se encendió la computadora.", { auto: 10 }); await pcScreen(); },
-  tienda: () => shop(),
   // Legendarios
-  async legend(id, lv, f, intro, need) {
-    if (need && !has(need)) return say("Una presencia enorme duerme profundamente."); await say(intro); cry(id); await wait(20); const b = await w.battle({ foes: [makeMon(id, lv, { iv: 26 })], legend: true, music: "lider" }); if (b.result === "catch" || b.result === "win") { setFlag(f); if (b.result === "win") await say(`${sp(id).n} se aleja en silencio. Quizás vuelva cuando ganes la Liga otra vez.`); }
-  },
   mingdyn: () => Story.legend("solumbre", 45, "mingdyn_ok", "La Reliquia del Sol arde en tus manos. Solumbre abre los ojos. No está enojado: te está midiendo.", "reliquia_sol"), lunight: () => Story.legend("lunaria", 48, "lunight_ok", "La Reliquia de la Luna brilla. Lunaria despliega las alas y toda la gruta contiene el aliento.", "reliquia_luna"),
   drokoro: () => Story.legend("drokoro", 53, "drokoro_ok", "¡Un rugido hace temblar la cueva entera!"),
   async yiinaang() {
@@ -241,14 +196,3 @@ export const Story = {
     healAll(); Object.assign(s, { map: "cuarto", x: 4, y: 5, d: 0, door: ["albor", 6, 9, 0], surf: 0 }); save(); if (flag("fin")) await credits(false); w.fade = 1; w.entered(); await wait(30); await w.fadeTo(0); if (first) await say("A la mañana siguiente, en casa...|Mamá: Llamó la profesora. La guardia de la isla, en la Ruta 7, ya sabe que sos vos.|Mamá: Andá a buscar a tu hermana.");
   },
 };
-
-async function hallOfFame(P) {
-  let i = 0, k = 0; const l = push({ draw() { cover("#101828"); for (let j = 0; j < 40; j++) { ctx.fillStyle = j % 3 ? "#405080" : "#a0b0e0"; ctx.fillRect((j * 67) % W, (j * 41 + G.t / 4) % H, 1, 1); } const m = P[i]; ctx.fillStyle = "#28406c"; ctx.beginPath(); ctx.ellipse(120, 112, 60, 14, 0, 0, 7); ctx.fill(); mon(m.s, 88 + (1 - k) * 120, 46, { sh: m.sh }); if (i === P.length) return; white("SALÓN DE LA FAMA", 120, 8, 1); white(`${name(m)}   Nv ${m.lv}`, 120, 130, 1); P.forEach((_, j) => rect(96 + j * 9, 146, 5, 5, j <= i ? "#f8d050" : "#405070")); } });
-  for (i = 0; i < P.length; i++) { k = 0; if (i === 0) jingle("medalla"); await tween(24, (t) => { k = 1 - (1 - t) ** 3; }); cry(P[i].s); await wait(80); if (i === P.length - 1) break; }
-  const f = push({ draw() { cover("#101828"); trainer(G.S.g, 88, 24); white("¡Felicitaciones, " + G.S.name + "!", 120, 100, 1); white("Entraste al Salón de la Fama", 120, 116, 1); P.forEach((m, j) => icon(m, 40 + j * 27, 132)); } }); await wait(60); flush(); await btn(); drop(f); drop(l);
-}
-const CREDITS = ["#FREEMON", "", "Una aventura en Liria", "", "#Idea y producción", "Zalo", "", "#Programación, guion y mapas", "Claude", "", "#Criaturas y personajes", "Zalo (Cala Lumbre)", "", "#Más criaturas y escenarios", "Proyecto Tuxemon", "y toda su comunidad de artistas", "(CC BY-SA 4.0, CC BY y CC0)", "", "#Música", "Yubatake", "JRPG Collection 1 y 2", "(CC BY)", "", "#Mapas hechos con piezas de", "Buch, Hyptosis, Redshrike,", "PixTiles, Kelvin Shadewing", "y más colaboradores", "", "La lista completa está", "en CREDITS.md", "", "", "#¡Gracias por jugar!", "", "", "FIN"];
-export async function credits(epilogue) {
-  music("titulo"); let y = 0; const N = CREDITS.length * 16 + 110, l = push({ draw() { cover("#0c1424"); for (let j = 0; j < 60; j++) { ctx.fillStyle = "#6070a0"; ctx.fillRect((j * 83) % W, (((j * 47 - y * 0.3) % H) + H) % H, 1, 1); } const a = Math.floor(G.t / 150) % 9 * 27; mon(D.species[(a + 3) % D.species.length].id, 172, 90); CREDITS.forEach((s, i) => { const Y = H + i * 16 - y; if (Y > -14 && Y < H) { if (s[0] === "#") text(s.slice(1), 86, Y, "#f8d870", "#403010", 1); else white(s, 86, Y, 1); } }); shade(Math.max(0, 1 - y / 30)); } });
-  flush(); while (y < N) { y += 0.55; await wait(1); if (!epilogue && G.skip?.()) break; } await wait(30); flush(); await btn(); drop(l);
-}
