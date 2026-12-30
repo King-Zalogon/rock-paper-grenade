@@ -19,7 +19,8 @@ D = dict(u=(0, -1), d=(0, 1), l=(-1, 0), r=(1, 0))
 for id, m in M.items():
     for n in m.get("np", []):
         s = n["s"]
-        if at(m, n["x"], n["y"]) in ("#", None) and not s.startswith("*") and "ini_" not in str(n.get("id")): err(id, "personaje en celda sólida", s, n["x"], n["y"])
+        if s == "nadador" and at(m, n["x"], n["y"]) not in ("w", "#"): err(id, "nadador fuera del agua", n["x"], n["y"])  # en los acertijos el agua es sólida; mapkit.py mira el dibujo
+        if at(m, n["x"], n["y"]) in ("#", None) and s != "nadador" and not s.startswith("*") and "ini_" not in str(n.get("id")): err(id, "personaje en celda sólida", s, n["x"], n["y"])
         if (s[1:] not in S if s[0] == "~" else s[0] not in "*#" and s not in META["chars"]): err(id, "sin sprite", s)
         for sp, lv in n.get("tr", {}).get("p", []):
             if sp not in S: err(id, "especie", sp)
