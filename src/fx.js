@@ -1,5 +1,6 @@
 // Partículas, ambientes de combate y luz según la hora.
 import { TYPES } from "./data.js";
+import { JUEGO } from "./juego.js";
 import { G, V, canvas, ctx } from "./core.js";
 import { rect } from "./gfx.js";
 
@@ -8,6 +9,7 @@ export const HUES = {
   normal: ["#ffffff", "#e8e0c0", "#b0a888"], fuego: ["#fff0a0", "#ffa830", "#f04818"], agua: ["#e0f8ff", "#70c0ff", "#2870d8"], planta: ["#d8ff90", "#68c848", "#2c8838"], electrico: ["#ffffff", "#fff060", "#f0b018"], hielo: ["#ffffff", "#b8f0ff", "#60b8e0"],
   heroico: ["#ffe0c0", "#f08050", "#c03030"], veneno: ["#f0b0ff", "#b858d0", "#703090"], tierra: ["#f0dca0", "#c09850", "#806030"], volador: ["#ffffff", "#d0d8ff", "#98a0e8"], cosmico: ["#ffffff", "#ffb0e0", "#d060c0"], sombra: ["#c8a0ff", "#7050a8", "#302048"], metal: ["#ffffff", "#c8d0d8", "#8890a0"],
 };
+for (const [t, o] of Object.entries(JUEGO.tipos)) HUES[t] = o.luz;
 const R = (a, b) => a + Math.random() * (b - a);
 
 /** Conjunto de partículas. Cada una es un píxel (o cuadradito) con velocidad, peso y vida. */

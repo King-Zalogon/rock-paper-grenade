@@ -1,5 +1,6 @@
 // Criaturas: creación, características, experiencia, ataques y evolución.
 import { D, NATURES, sp } from "./data.js";
+import { JUEGO } from "./juego.js";
 
 export const R = { f: Math.random };
 export const rnd = (n) => Math.floor(R.f() * n);
@@ -25,7 +26,7 @@ export const name = (m) => m.nick || sp(m.s).n;
 /** Las criaturas que andan a la vista tienen vigor: un 5 % más en todo (al menos 1 punto), también después de atraparlas. */
 export const VIGOR = 1.05;
 export function stats(m) {
-  const b = sp(m.s).st, [, up, dn] = NATURES[m.na];
+  const e = sp(m.s), [, up, dn] = NATURES[m.na], g = e.crece, k = g ? g[2] + (1 - g[2]) * Math.max(0, Math.min(1, (m.lv - g[0]) / (g[1] - g[0]))) : 1, b = g ? e.st.map((v) => v * k) : e.st; // `crece`: especies sin evolución que se fortalecen de a poco
   const vg = (v) => m.vg ? Math.ceil(v * VIGOR) : v;
   return b.map((v, i) => {
     const c = Math.floor((2 * v + m.iv[i] + Math.floor(m.ev[i] / 4)) * m.lv / 100);
@@ -52,7 +53,7 @@ export function levelUp(m) {
 export const movesAt = (m, lv = m.lv) => sp(m.s).ls.filter(([l, k]) => l === lv && !m.mv.some((v) => v.id === k)).map(([, k]) => k);
 
 export function evolution(m, item) {
-  const L = (sp(m.s).evo || []).filter((e) => item ? e.item === item : e.lv && m.lv >= e.lv);
+  const L = (sp(m.s).evo || []).filter((e) => (item ? e.item === item : e.lv && m.lv >= e.lv) && (!e.si || JUEGO.condicion(e.si)));
   return L.length ? L[item ? 0 : m.pid % L.length].to : null;
 }
 export function evolve(m, to) { const a = maxHp(m); m.s = to; if (m.hp > 0) m.hp += maxHp(m) - a; }

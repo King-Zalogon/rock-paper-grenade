@@ -1,11 +1,14 @@
 // Motor de combate por turnos. No dibuja nada: avisa lo que pasa a través de `ui` (métodos async).
 import { D, STATS, STATUS, ITEMS, effect, sp } from "./data.js";
+import { JUEGO } from "./juego.js";
 import { addEffort, chance, evolution, levelUp, maxHp, movesAt, name, newMove, pick, rnd, stats, weighted, xpYield } from "./mon.js";
 
 const SK = { atk: 1, def: 2, spa: 3, spd: 4, spe: 5, acc: 6, eva: 7 };
 const SNAME = [...STATS, "Precisión", "Evasión"];
 const mult = (s) => s >= 0 ? (2 + s) / 2 : 2 / (2 - s);
 const multA = (s) => s >= 0 ? (3 + s) / 3 : 3 / (3 - s);
+/** Habilidades que potencian un tipo cuando queda poca vida. */
+const APURO = { mar_llamas: "fuego", torrente: "agua", espesura: "planta", ...Object.fromEntries(Object.entries(JUEGO.tipos).map(([t, o]) => [o.apuro, t])) };
 const parse = (e) => { const [k, a, b] = e.split(":"); return { k, a, b }; };
 
 /** Interfaz vacía: sirve para simular combates sin pantalla. */
@@ -150,8 +153,8 @@ export class Battle {
     let x = Math.floor(Math.floor(Math.floor(2 * s.m.lv / 5 + 2) * mv.p * a / d) / 50) + 2;
     if (this.weather === "sun") x *= mv.t === "fuego" ? 1.5 : mv.t === "agua" ? 0.5 : 1; if (this.weather === "rain") x *= mv.t === "agua" ? 1.5 : mv.t === "fuego" ? 0.5 : 1;
     if (this.types(s).includes(mv.t)) x *= 1.5;
-    if (s.m.hp * 3 <= maxHp(s.m) && { mar_llamas: "fuego", torrente: "agua", espesura: "planta" }[this.ab(s)] === mv.t) x *= 1.5;
-    if (s.v.boost) x *= 1.6; if (s.v.power) x *= 1.5; if (f.v.guard) x *= s.v.power ? 0.25 : 0.4;
+    if (s.m.hp * 3 <= maxHp(s.m) && APURO[this.ab(s)] === mv.t) x *= 1.5;
+    if (ph && this.ab(f) === "cuerpo_vapor") x *= 0.75; if (s.v.boost) x *= 1.6; if (s.v.power) x *= 1.5; if (f.v.guard) x *= s.v.power ? 0.25 : 0.4;
     x *= eff * (crit ? 1.5 : 1) * (avg ? 0.92 : (85 + rnd(16)) / 100); return [Math.max(1, Math.floor(x)), crit];
   }
   async statusMove(s, f, mv, fx, id) {
@@ -197,6 +200,7 @@ export class Battle {
     }
     for (const s of this.order()) {
       if (s.m.hp <= 0) continue; const M = maxHp(s.m), f = this.other(s);
+      if (this.ab(s) === "luz_lunar" && s.m.hp < M) { await this.cure(s, Math.max(1, M >> 4)); await this.ui.msg(`¡${this.tag(s)} junta luz de luna!`, true); }
       if (s.v.leech && f.m.hp > 0) { const d = Math.min(s.m.hp, Math.max(1, M >> 3)); await this.ui.msg(`¡Las drenadoras le quitan energía a ${this.tag(s)}!`); await this.damage(s, d); await this.cure(f, d); }
       if (s.m.hp > 0 && s.m.st === "psn") { await this.ui.msg(`¡El veneno lastima a ${this.tag(s)}!`); await this.damage(s, Math.max(1, M >> 3)); }
       else if (s.m.hp > 0 && s.m.st === "tox") { s.v.tox = (s.v.tox || 0) + 1; await this.ui.msg(`¡El veneno lastima a ${this.tag(s)}!`); await this.damage(s, Math.max(1, Math.floor(M * s.v.tox / 16))); }

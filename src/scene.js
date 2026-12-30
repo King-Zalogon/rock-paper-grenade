@@ -1,4 +1,5 @@
 // Pantalla de combate: implementa la interfaz que usa el motor de battle.js.
+import { JUEGO } from "./juego.js";
 import { ABILITIES, D, STATS, TYPE_IDS, effect, sp } from "./data.js";
 import { Battle } from "./battle.js";
 import { G, IMG, V, W, btn, cover, ctx, drop, flush, frame, held, press, pressed, push, tween, wait } from "./core.js";
@@ -127,7 +128,7 @@ class Scene {
   async anim(s, f, mv) {
     if (G.S?.opts?.fx === 0) return; const self = mv.c === "S" && !mv.e.some((e) => /^(foe|psn|tox|par|slp|brn|frz|cnf|leech)/.test(e)), t = this.me(self ? s : f), u = this.me(s), foe = t === this.e, x = (foe ? EX : PX) + 32, y = (foe ? EY : PY) + 34, big = mv.c !== "S" && mv.p >= 85;
     if (big) { this.lines = [mv.t, 0, s.id ? -1 : 1]; tween(10, (k) => { if (this.lines) this.lines[1] = k; }); } u.front = true;
-    const n = D.meta.anims[mv.an][3], sp2 = n > 11 ? 2 : n > 7 ? 3 : 4, go = async () => { this.fx = { an: mv.an, x, y, t: 0, sp: sp2 }; pan(x > 120 ? 0.4 : -0.4); sfx(mv.c === "S" ? "evo" : "t_" + mv.t); pan(0); while (this.fx.t < n * sp2) { this.fx.t++; await frame(); } this.fx = null; };
+    const n = D.meta.anims[mv.an][3], sp2 = n > 11 ? 2 : n > 7 ? 3 : 4, go = async () => { this.fx = { an: mv.an, x, y, t: 0, sp: sp2 }; pan(x > 120 ? 0.4 : -0.4); sfx(mv.c === "S" ? "evo" : "t_" + (JUEGO.tipos[mv.t]?.suena ?? mv.t)); pan(0); while (this.fx.t < n * sp2) { this.fx.t++; await frame(); } this.fx = null; };
     if (!u.m || !u.show) await go(); else if (mv.c === "F") await this.strike(u, s.id ? -1 : 1, mv, go); else if (mv.c === "E") await this.cast(u, s.id ? -1 : 1, mv, [x, y], go); else await this.trick(u, mv, self, [x, y], go);
     u.front = false; u.trail = null; Object.assign(u, { dx: 0, dy: 0, rot: 0, al: 1, tint: null }); u.a = calm(); if (this.lines) { const L = this.lines; tween(8, (k) => { L[1] = 1 - k; }).then(() => { if (this.lines === L) this.lines = null; }); }
   }
@@ -227,7 +228,7 @@ class Scene {
   tip(t, x, y) { const w = textW(t) + 8; round(x, y, w, 12, "#283040"); white(t, x + 4, y + 1); }
   /** Ficha rápida del rival: tipos, qué le duele, qué no y cómo viene. */
   async analyze(b) {
-    const m = b.e.m, T = sp(m.s).t, by = (f) => TYPE_IDS.filter((t) => f(effect(t, T))), W1 = by((e) => e > 1), R1 = by((e) => e < 1), st = ["", "At", "De", "AE", "DE", "Ve"], ch = b.e.sg.slice(1, 6).map((v, k) => v ? `${st[k + 1]} ${v > 0 ? "+" : ""}${v}` : "").filter(Boolean).join("  "), dot = (L, y) => L.slice(0, 8).forEach((t, k) => typeTag(t, 12 + (k % 4) * 54, y + (k >> 2) * 12, 52));
+    const m = b.e.m, T = sp(m.s).t, by = (f) => TYPE_IDS.filter((t) => f(effect(t, T))), W1 = by((e) => e > 1), R1 = by((e) => e < 1), st = ["", "At", "De", "AE", "DE", "Ve"], ch = b.e.sg.slice(1, 6).map((v, k) => v ? `${st[k + 1]} ${v > 0 ? "+" : ""}${v}` : "").filter(Boolean).join("  "), dot = (L, y) => { const n = L.length > 8 ? 5 : 4, a = 216 / n; L.slice(0, n * 2).forEach((t, k) => typeTag(t, 12 + (k % n) * a, y + Math.floor(k / n) * 12, a - 2)); };
     this.over = () => { box(4, 4, W - 8, 152); text(sp(m.s).n, 12, 10); T.forEach((t, k) => typeTag(t, 130 + k * 50, 11, 48)); text("Le hace mucho daño:", 12, 26, "#208030"); dot(W1, 40); text("Resiste:", 12, 67, "#a04030"); dot(R1, 81); text(`Habilidad: ${G.S.dex.own[m.s] ? ABILITIES[sp(m.s).ab][0] : "???"}`, 12, 110); text(ch ? `Cambios: ${ch}` : `Velocidad: ${b.stat(b.e, 5) > b.stat(b.p, 5) ? "más que la tuya" : "menos que la tuya"}`, 12, 124); if (!b.trainer) text(`Captura con cápsula común: ${b.noCatch ? 0 : Math.max(1, Math.round(b.odds("capsula") * 100))}%`, 12, 138, "#3868a8"); };
     this.onTap = () => false; flush(); await btn(); this.over = this.onTap = null; sfx("no");
   }

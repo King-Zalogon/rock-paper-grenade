@@ -13,5 +13,16 @@ export const JUEGO = {
   },
   imagenes: ["cosas"],
   caras: { Bento: "bombero", Remo: "pescador", Ohm: "cientifica", Melisa: "florista", Silencio: "monje", "Juez Fiel": "mago", Fiscal: "empresario", Nahuel: "discipulo", Amparo: "modelo", Alma: "moza", Cruz: "soldado", Mecha: "umbra", "Fósforo": "umbra", Lola: "nena", Evaristo: "coleccionista", Inspector: "soldado", Eusebio: "capitan", Obrero: "minero", Mora: "nena", Dora: "abuela", "Simón": "nene", Chola: "abuela", Cata: "nena", Perla: "modelo", "Nélida": "abuela", Tuca: "nene", Lucho: "nene", Emi: "nena", Teo: "nene" },
-  nivel: (lv) => lv, especie: (id) => id, clima: () => null, dibujar: null, hablar: null, ve: null, marca: null,
+  // Tres tipos nuevos. pega y recibe: [supereficaz, poco eficaz, sin efecto], al atacar y al defenderse de los tipos comunes.
+  // La ronda: la bestia desarma a la máquina, la máquina no le teme al espíritu y el espíritu asusta a la bestia.
+  tipos: {
+    bestia: { n: "Bestia", c: "#a8602c", luz: ["#fff0d0", "#e89048", "#8c4820"], suena: "heroico", genio: "brava", apuro: "terquedad", pega: ["maquina planta normal", "espiritu metal tierra", ""], recibe: ["fuego heroico", "planta normal", ""] },
+    maquina: { n: "Máquina", c: "#4c8c94", luz: ["#ffffff", "#60f0f8", "#c08030"], suena: "metal", apuro: "sobremarcha", pega: ["espiritu hielo tierra", "bestia agua electrico", ""], recibe: ["agua electrico tierra", "normal volador veneno cosmico", ""] },
+    espiritu: { n: "Espíritu", c: "#6a58d8", luz: ["#e0ffff", "#60c8ff", "#5038b8"], suena: "sombra", genio: "huye", apuro: "llama_queda", pega: ["bestia heroico veneno", "maquina metal normal", ""], recibe: ["sombra cosmico", "normal veneno heroico", ""] },
+  },
+  habilidades: {
+    terquedad: ["Terquedad", "Con poca vida, sus ataques de bestia pegan más."], sobremarcha: ["Sobremarcha", "Con poca vida, sus ataques de máquina pegan más."], llama_queda: ["Llama Queda", "Con poca vida, sus ataques de espíritu pegan más."],
+    cuerpo_vapor: ["Cuerpo Vapor", "Los golpes físicos lo atraviesan y le hacen menos."], luz_lunar: ["Luz Lunar", "Junta luz de luna y se cura un poco cada turno."],
+  },
+  condicion: () => true, nivel: (lv) => lv, especie: (id) => id, clima: () => null, dibujar: null, hablar: null, ve: null, marca: null,
 };
