@@ -72,6 +72,15 @@ Las criaturas propias se definen en `freemon2/especies.py` y sus dibujos salen d
 
 Qué hay en `freemon2/src`: `juego.js` (configuración), `ganchos.js` (condiciones, niveles, clima y dibujos), `casos.js` (casos, pistas y decisiones), `guia.js` (objetivos), `story.js` (guion), `encargos.js` y `apertura.js`. Lo mismo, para FreeMon 1, está en `src/`.
 
+## Fichas de criaturas
+
+`criaturas/` tiene una carpeta por criatura, con sus imágenes actuales y su concepto, para encargarle a ChatGPT el arte nuevo. La guía de qué crear está en [criaturas/README.md](criaturas/README.md) y el orden de trabajo, en [criaturas/INDICE.md](criaturas/INDICE.md). El juego todavía no usa nada de esa carpeta.
+
+```sh
+python3 tools/fichas.py            # rehace los conceptos desde tools/criaturas.txt, tools/criaturas-extra/ y los datos del juego; no toca referencias/ ni nuevo/
+python3 tools/revisar_fichas.py    # qué falta y qué imágenes nuevas no cumplen el formato
+```
+
 ## Estructura
 
 - `src/`: motor y juego en JavaScript, sin dependencias. `battle.js` son las reglas, `scene.js` la pantalla de combate, `world.js` el mundo y `story.js` la historia. `ruta.js` busca caminos, `vida.js` maneja las criaturas del mapa, `guia.js` el objetivo y el Diario, y `encargos.js` las misiones secundarias. `piezas.js` dibuja las piezas de los acertijos. `rig.js` anima a cada criatura y `fx.js` hace las partículas, los ambientes y la luz. `paisaje.js` dibuja el agua, el pasto alto, la lluvia, los fondos de los combates y el mapa de la región. `audio.js` maneja la música, el ambiente y los efectos.
