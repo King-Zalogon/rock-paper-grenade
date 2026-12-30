@@ -17,6 +17,10 @@ const PI2 = Math.PI, EX = 156, PX = 22, PY = 50; let UP = 0, EY = 6; // en panta
 const FLOOR_E = 62;
 const calm = () => ({ sq: 0, lean: 0, open: 0, flap: 0, lash: 0 });
 
+/** Fondo de la opción marcada: un poco más grande que las demás, con un borde dorado grueso que late. */
+const elegida = (x, y, w, h, c) => { round(x - 2, y - 2, w + 4, h + 4, "#141828"); round(x - 1, y - 1, w + 2, h + 2, G.t % 40 < 20 ? "#ffd020" : "#fff6b8"); round(x + 1, y + 1, w - 2, h - 2, c); };
+/** El mismo color, a media luz. */
+const apagado = (c) => "#" + [1, 3, 5].map((i, k) => Math.round(parseInt(c.slice(i, i + 2), 16) * 0.5 + [30, 36, 56][k] * 0.5).toString(16).padStart(2, "0")).join("");
 class Scene {
   constructor(o) { Object.assign(this, { bg: "pasto", msgL: [""], n: 0, off: 1, e: null, p: null, fx: null, wx: null, shake: 0, tr: 0, mask: 0, balls: null, parts: new Parts(), lines: null, flash: 0, ring: null, stop: 0 }, o); }
   update() { this.parts.update(); if (this.p?.show && this.p.m?.hp > 0 && this.p.m.hp < maxHp(this.p.m) * 0.2 && G.t % 70 === 0 && !G.bot) sfx("latido"); if (this.shake > 0) this.shake = Math.max(0, this.shake - 0.22); if (this.flash > 0) this.flash = Math.max(0, this.flash - 0.09); if (this.ring && ++this.ring.t > this.ring.n) this.ring = null; for (const v of [this.e, this.p]) if (v?.m && v.show) this.aura(v); }
@@ -204,7 +208,8 @@ class Scene {
   }
   /** Los seis comandos del turno. */
   async commands(L, C, i) {
-    const X = 116, w = 61, h = 14, at = (k) => [X + 2 + (k & 1) * w, 115 + (k >> 1) * h]; this.over = () => { box(X - 3, 112, W - X + 3, 48); L.forEach((t, k) => { const [x, y] = at(k), on = k === i; round(x, y, w - 2, h - 1, on ? "#283040" : C[k]); if (on) round(x + 1, y + 1, w - 4, h - 3, C[k]); ctx.globalAlpha = on ? 0.25 : 0; rect(x + 2, y + 2, w - 6, 4, "#fff"); ctx.globalAlpha = 1; white(t, x + (w - 2) / 2, y + 1, 1); if (on) { ctx.strokeStyle = "#ffe060"; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 3, h - 2); } }); };
+    const X = 116, w = 61, h = 14, at = (k) => [X + 2 + (k & 1) * w, 115 + (k >> 1) * h]; this.over = () => { box(X - 3, 112, W - X + 3, 48); L.forEach((t, k) => { if (k === i) return; const [x, y] = at(k); round(x, y, w - 2, h - 1, apagado(C[k])); text(t, x + (w - 2) / 2, y + 1, "#d4d8e4", "#20263c", 1); });
+      const [x, y] = at(i); elegida(x, y, w - 2, h - 1, C[i]); ctx.globalAlpha = 0.25; rect(x + 1, y + 1, w - 4, 4, "#fff"); ctx.globalAlpha = 1; white(L[i], x + (w - 2) / 2, y + 1, 1); }; // las demás se apagan y la elegida queda a todo color
     this.onTap = (x, y) => { if (x < X || y < 113) return; const k = (x >= X + 1 + w ? 1 : 0) + Math.min(2, Math.floor((y - 114) / h)) * 2; i = k; press("a"); }; const out = (r) => { this.over = this.onTap = null; return r; };
     flush(); for (;;) { const b = await btn(); if (b === "left" || b === "right") i ^= 1; else if (b === "up") i = (i + 4) % 6; else if (b === "down") i = (i + 2) % 6; else if (b === "a") { sfx("ok"); return out(i); } else if (b === "b") { sfx("no"); return out(-1); } sfx("mover"); }
   }
@@ -213,7 +218,7 @@ class Scene {
     const m = b.p.m, L = m.mv; this.n = 0; if (this.lm?.m !== m) this.lm = { m, i: 0 }; let i = Math.min(this.lm.i, L.length - 1); this.useImp = false; const H1 = 22, foe = b.e.m, M = maxHp(foe);
     const info = () => { const v = L[i], mv = D.moves[v.id], e = effect(mv.t, sp(foe.s).t); this.fc = b.forecast(b.p, v.id, this.useImp); return { v, mv, e }; };
     this.over = () => {
-      const { v, mv, e } = info(); box(0, 112, W, 48); L.forEach((q, k) => { const z = D.moves[q.id], x = 4 + (k & 1) * 78, y = 115 + (k >> 1) * (H1 - 1), on = k === i, c = typeColor(z.t); round(x, y, 76, H1 - 2, on ? "#283040" : c); round(x + 1, y + 1, 74, H1 - 4, on ? c : "#f4f2e6"); rect(x + 1, y + 3, 4, H1 - 8, c); const nw = textW(z.n), sq = Math.min(1, 66 / nw); ctx.save(); ctx.translate(x + 7, y + 4); ctx.scale(sq, 1); if (on) white(z.n, 0, 0); else text(z.n, 0, 0, q.pp ? "#404048" : "#b0a0a0"); ctx.restore(); if (on) { ctx.strokeStyle = "#ffe060"; ctx.strokeRect(x + 0.5, y + 0.5, 75, H1 - 3); } });
+      const { v, mv, e } = info(); box(0, 112, W, 48); L.forEach((q, k) => { const z = D.moves[q.id], x = 4 + (k & 1) * 78, y = 115 + (k >> 1) * (H1 - 1), on = k === i, c = typeColor(z.t); if (on) elegida(x, y, 76, H1 - 2, c); else { round(x, y, 76, H1 - 2, c); round(x + 1, y + 1, 74, H1 - 4, "#d3d1c6"); } rect(x + 1, y + 3, 4, H1 - 8, c); const nw = textW(z.n), sq = Math.min(1, 66 / nw); ctx.save(); ctx.translate(x + 7, y + 4); ctx.scale(sq, 1); if (on) white(z.n, 0, 0); else text(z.n, 0, 0, q.pp ? "#404048" : "#b0a0a0"); ctx.restore(); });
       typeTag(mv.t, 164, 117, 44); text(`×${v.pp}`, 234, 116, v.pp ? "#404048" : "#d04030", "#d0d0c8", 2); const r = this.fc;
       text(mv.c === "S" ? "Efecto" : e === 0 ? "No afecta" : e > 1 ? "¡Supereficaz!" : e < 1 ? "Poco eficaz" : `Poder ${mv.p || "-"}`, 164, 128, e > 1 && mv.c !== "S" ? "#208030" : e < 1 && mv.c !== "S" ? "#a04030" : "#606068");
       const full = b.imp >= 3; round(163, 141, 72, 15, this.useImp ? "#f08020" : full ? "#fff0b0" : "#e0ddd0"); const t = r && r[1] ? r[0] >= foe.hp ? "¡KO!" : `${Math.min(99, Math.round(r[0] / M * 100))}-${Math.min(100, Math.round(r[1] / M * 100))}%` : "-";

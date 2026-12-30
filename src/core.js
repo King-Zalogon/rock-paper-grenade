@@ -46,10 +46,12 @@ export function start(canvas) {
     acc = Math.min(acc + (now - last), 100); last = now;
     if (G.turbo) { const end = performance.now() + 40; while (performance.now() < end && G.turbo) { for (let i = 0; i < G.turbo; i++) { tick(); await macro(); } } acc = 0; }
     else for (const dt = 1000 / 60 / (G.fast || 1); acc >= dt;) { acc -= dt; tick(); for (let i = 0; i < 6; i++) await null; }
-    if (!G.nodraw) try { draw(); } catch (e) { flaw(e); } requestAnimationFrame(loop);
+    if (!G.nodraw) try { draw(); clear(); } catch (e) { flaw(e); } requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
 }
+/** Con una pelea, un texto o un menú abierto, los controles se vuelven casi transparentes para que se pueda leer (`.leer` en el CSS). */
+function clear() { const on = !G.layers.findLast((l) => !l.hidden)?.grab; if (on !== clear.on) { clear.on = on; document.getElementById("juego")?.classList.toggle("leer", on); } }
 export const push = (l) => { G.layers.push(l); return l; };
 export const drop = (l) => { const i = G.layers.indexOf(l); if (i >= 0) G.layers.splice(i, 1); };
 

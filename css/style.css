@@ -39,6 +39,7 @@ button:focus-visible { outline: 3px solid #ffd838; outline-offset: 2px; }
   #juego { grid-template: minmax(0, 1fr) / 1fr 1fr; padding: 0; }
   .marco { grid-area: 1 / 1 / 2 / 3; width: 100%; height: 100%; max-width: 300dvh; justify-self: center; }
   .palanca, .ab, .start { position: relative; opacity: .8; } .palanca.on, .ab:active { opacity: .95; }
+  .leer .palanca { background: #0a202c26; border-color: #82b8bf40; box-shadow: none; opacity: 1; } .leer .palanca::before { opacity: .22; } .leer .palanca b { opacity: .5; box-shadow: none; } .leer .palanca.on b { opacity: .75; } .leer .ab { opacity: .7; }
   .palanca { grid-area: 1 / 1; align-self: end; justify-self: start; --t: min(17vw, 38dvh, 160px); margin: 0 0 16px max(12px, env(safe-area-inset-left)); }
   .ab { grid-area: 1 / 2; align-self: end; justify-self: end; gap: 0; --b: min(7.2vw, 17dvh, 70px); margin: 0 calc(max(6px, env(safe-area-inset-right)) + 3vw) calc(52px + 7dvh) 0; } .ab button:first-child { transform: translateY(42px); margin-right: -9px; } .start { display: none; }
 }
