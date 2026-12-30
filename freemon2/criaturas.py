@@ -2,7 +2,7 @@
 """Arma los dibujos de las criaturas que solo existen en FreeMon 2: freemon2/assets/monsters_mas.png y minis_mas.png.
 
 Uso: python3 freemon2/criaturas.py
-Los recortes de freemon2/arte/ salen de los diseños de Zalo para Mossvale. Selenautilus y Selenutria se dibujaron para el juego según su descripción (arte/dibujar.py).
+Los recortes de freemon2/arte/ salen de los diseños de Zalo para Mossvale.
 tools/juntar.py pega estas hojas a continuación de las comunes."""
 import json
 from pathlib import Path

@@ -25,7 +25,7 @@ export function especie(id, lv) { for (;;) { const L = sp(id).evo.filter((e) => 
 const MIMOS = {
   rumblet: (N) => `${N} apoya la placa en tu rodilla y empuja. Es un abrazo.`, coglet: (N) => `${N} hace clic, gira el engranaje y anota algo que no vas a entender.`, wispurr: (N) => `La máscara de ${N} se pone contenta. Después se da cuenta y se esconde.`,
   parrocket: (N) => `${N} sale disparado, da la vuelta y vuelve a ver si lo seguís.`, blastoucan: (N) => `${N} apunta al horizonte y dice «pum» bajito.`, nebulo: (N) => `${N} se te enreda en las piernas. Quedaste con las medias húmedas.`, nebulon: (N) => `${N} te tapa del sol con la cola.`, cumulo: (N) => `${N} abre un ala para que te metas abajo.`,
-  selenautilus: (N) => `${N} entorna la concha. Adentro se oye una marea que ya pasó.`, selenutria: (N) => `${N} te muestra tu reflejo en la cola y se ríe antes que vos.`,
+  selenautilus: (N) => `${N} levanta la cabeza hacia el cielo. La espiral de la concha se enciende despacio.`, selenutria: (N) => `${N} te muestra tu reflejo en la cola y se ríe antes que vos.`,
 };
 
 /** Vínculo de Selenewt: crece al jugar con él cuando camina al lado, hasta una vez por minuto; de noche, a la luz de la luna, el doble. */

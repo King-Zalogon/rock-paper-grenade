@@ -69,10 +69,10 @@ ESPECIES = [
      "Donde hay nubes, hay un Cúmulo cuidándolas. Lleva a los Nébulo perdidos en el lomo, de vuelta a casa.", "flota taj | E11,21,5,7 O5,19,4,28,5 O27,18,30,28,5 A32,40,50,25,9 C46,42,56,22,10 J10,28,10,31,3"),
     ("selenewt", "Selenewt", "agua cosmico", (55, 45, 50, 62, 58, 45), [dict(to="selenautilus", item="caracola", min=26), dict(to="selenutria", lv=26, si="vinculo")], LUNA, 150, 30, 2, "luz_lunar",
      "Tímido y curioso. Su piel es una luna chiquita: clara, con cráteres y un lado oscuro que se corre según su energía.", "resp lat | E15,48,7,7 C37,54,46,36,9 P22,43,26,39,4"),
-    ("selenautilus", "Selenautilus", "agua espiritu", (90, 60, 115, 85, 110, 30), [], LUNA + [[18, "fortaleza"], [26, "marea_viva"], [30, "lamento"], [35, "recuperacion"], [40, "defensa_ferrea"], [46, "procesion"]], 70, 130, 58, "concha_marea",
-     "Una reliquia viva de las mareas. Guarda en la concha la luz de cada luna que vio, y la abre sin ningún apuro.", "resp apl | E9,46,9,6 C42,53,61,50,6"),
+    ("selenautilus", "Selenautilus", "agua cosmico", (90, 60, 115, 85, 110, 30), [], LUNA + [[18, "fortaleza"], [26, "marea_viva"], [30, "psicorrayo"], [35, "recuperacion"], [40, "defensa_ferrea"], [46, "lluvia_astral"]], 70, 130, 58, "concha_marea",
+     "Una antigua criatura mareal. Guarda los ciclos de la Luna en la concha, y su calma ordena las mareas de la noche.", "resp apl | E6,36,7,5 O17,34,25,26,5 O21,39,31,33,5 Z44,42"),
     ("selenutria", "Selenutria", "agua cosmico", (75, 75, 65, 100, 75, 100), [], LUNA + [[18, "acua_jet"], [26, "doble_equipo"], [31, "surf"], [36, "agilidad"], [41, "psiquico"], [47, "lluvia_astral"]], 70, 110, 19, "espejismo",
-     "Juguetona y astuta. Rema con la cola y la usa de espejo: en el agua hace aparecer lunas que no están.", "salto sal | E8,29,8,8 C45,52,58,34,12 B14,49,4,46,4"),
+     "Sociable y juguetona. Rema con la cola y deja en el agua estelas de luz que parecen lunas en movimiento.", "salto sal | E9,33,6,5 C42,51,56,37,12 P19,37,28,40,5 B9,52,5,57,5"),
 ]
 # Especies comunes que en Austra tienen uno de los tipos nuevos: [tipos, ataque nuevo al nivel 13, ataque nuevo al nivel 30]
 PARCHE = {
