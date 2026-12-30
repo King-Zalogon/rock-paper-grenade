@@ -3,7 +3,7 @@ import { D, ITEMS, effect, sp } from "../src/data.js";
 import { G, frame } from "../src/core.js";
 import { applyItem } from "../src/battle.js";
 import { maxHp, stats } from "../src/mon.js";
-import { DIR, DIR8, next, route, target } from "../src/ruta.js";
+import { DIR, next, route, target } from "../src/ruta.js";
 import * as guia from "../src/guia.js";
 import { stock } from "../src/menus.js";
 
@@ -37,7 +37,7 @@ export class Bot {
   route(w, goal) { return route(w, goal, { solve: true }); }
   target(w, map, what) { return target(map, what === "inicial_" ? what + this.starter : what); }
   async walk(w, d) {
-    const S = G.S, a = [S.map, S.x, S.y].join(), [dx, dy] = DIR8[d]; if (DIR[d]) w.dir = d; const q = w.norm(S.map, S.x + dx, S.y + dy), e = q && w.at(...q); if (e && DIR[d] && e.n.s[0] === "*" && e.n.s !== "*bocha") { await w.interact(); return; } if (q && w.cell(...q) === "w" && !S.surf) S.surf = 1;
+    const S = G.S, a = [S.map, S.x, S.y].join(), [dx, dy] = DIR[d]; w.dir = d; const q = w.norm(S.map, S.x + dx, S.y + dy), e = q && w.at(...q); if (e && e.n.s[0] === "*" && e.n.s !== "*bocha") { await w.interact(); return; } if (q && w.cell(...q) === "w" && !S.surf) S.surf = 1;
     await w.move(d); this.steps++; if ([S.map, S.x, S.y].join() === a) { if (++this.stuck > 3) await w.move("udlr"[Math.floor(Math.random() * 4)]); if (this.stuck > 200) { this.note("TRABADO en", a, "yendo", d); this.dead = true; } } else this.stuck = 0;
   }
   weak() { const P = G.S.party; return P.length && (P.filter((m) => m.hp <= 0).length > Math.max(0, P.length / 3) || P.reduce((s, m) => s + m.hp / maxHp(m), 0) / P.length < 0.45 || P.every((m) => m.mv.filter((v) => D.moves[v.id].p).every((v) => v.pp < 3))); }

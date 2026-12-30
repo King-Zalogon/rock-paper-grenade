@@ -16,7 +16,7 @@ Un RPG completo de atrapar y entrenar criaturas, al estilo de los juegos de Game
 
 | | Celular | Teclado |
 |---|---|---|
-| Caminar en ocho direcciones | Tocar el lugar, la palanca o arrastrar el dedo sobre el mapa; poco movimiento es despacio y a fondo es corriendo | Flechas o WASD, dos a la vez para ir en diagonal |
+| Caminar en cuatro direcciones | Tocar el lugar, la palanca o arrastrar el dedo sobre el mapa; poco movimiento es despacio y a fondo es corriendo | Flechas o WASD; con dos a la vez, vale la última |
 | Hablar, aceptar | Tocar, o A | Z o Espacio |
 | Cancelar, correr | B | X o Escape |
 | Menú | MENÚ | Enter |

@@ -8,14 +8,6 @@ const SOLO = new Set(["centro", "tienda"]); // interiores que comparten todas la
 const DOORS = {}; // interior -> celda de afuera
 function door(id) { if (!Object.keys(DOORS).length) for (const [k, m] of Object.entries(D.maps)) if (m.k === "out") for (const [x, y, to] of m.wp || []) if (!SOLO.has(to)) DOORS[to] = [k, x, y + 1]; return DOORS[id]; }
 
-export const DIAG = { ul: [-1, -1], ur: [1, -1], dl: [-1, 1], dr: [1, 1] };
-export const DIR8 = { ...DIR, ...DIAG };
-const EIGHT = Object.keys(DIR8), CROSS = Object.keys(DIR), WALK = ".gcs";
-/** ¿Se puede ir en diagonal? La esquina y las dos celdas de al lado tienen que estar libres. `walk(celda)` dice si una celda sirve. */
-export function diagonal(w, [id, x, y], d, walk) {
-  const [dx, dy] = DIAG[d], q = w.norm(id, x + dx, y + dy), a = w.norm(id, x + dx, y), b = w.norm(id, x, y + dy); return q && a && b && walk(q) && walk(a) && walk(b) ? q : null;
-}
-
 // ---------- Acertijos: barreras, botones, placas, flores y piedras que se empujan ----------
 export const BELT = { 1: "u", 2: "d", 3: "l", 4: "r" }, SPIN = { 5: "u", 6: "d", 7: "l", 8: "r" };
 /** ¿Queda un acertijo sin resolver en este mapa? */
@@ -45,7 +37,6 @@ export const drift = (c, keep) => BELT[c] ? [BELT[c], null] : SPIN[c] ? [SPIN[c]
 export function next(w, [id, x, y], d, st) {
   const ign = st === "libre", S = st && !ign ? { ...st } : null, hit = (q) => { const e = w.at(q[0], q[1], q[2], ign || !!S); if (e) return e; if (!S || q[0] !== id) return null; if (S.b.includes(`${q[1]},${q[2]}`)) return { n: { s: "*bocha" } }; return (D.maps[id].np || []).some((n) => n.s === "*barrera" && n.x === q[1] && n.y === q[2] && closed(id, S, n)) ? { n: { s: "*barrera" } } : null; };
   const end = (q) => { if (!S || q[0] !== id) return q.slice(0, 3); press(id, q[1], q[2], S); return [q[0], q[1], q[2], S]; };
-  if (d.length === 2) { const q = diagonal(w, [id, x, y], d, (z) => WALK.includes(w.cell(...z) || "#") && !hit(z)); return q && end(q); }
   const [dx, dy] = DIR[d]; let q = w.norm(id, x + dx, y + dy); if (!q) return null; let c = w.cell(...q); if (c === "#" || c === null || (c === "w" && !has("tabla"))) return null;
   const e = hit(q); if (e?.n.s === "*bocha") { const live = S || w.puzzle(); if (q[0] !== id || !rolls(w, id, q[1] + dx, q[2] + dy, live)) return null; if (S) S.b = [...S.b.filter((k) => k !== `${q[1]},${q[2]}`), `${q[1] + dx},${q[2] + dy}`]; }
   else if (e && !(e.n.s === "*arbusto" && has("machete")) && !(e.n.s === "*piedra" && has("pico")) && !e.n.mv) return null;
@@ -61,7 +52,7 @@ export function route(w, goal, o = {}) {
   for (let h = 0; h < Q.length && h < (o.max || 1e6); h++) {
     const c = Q[h], ck = key(c); if (goal(c) && h) return path(ck);
     if (o.best) { const v = o.best(c); if (v < bd) { bd = v; bk = ck; } }
-    for (const d of c[3] ? CROSS : EIGHT) {
+    for (const d in DIR) {
       let n = next(w, c, d, c[3] || (c[0] === S.map ? undefined : "libre")); if (!n) continue; if (c[3]?.f.length && n[3] && !n[3].f.length) continue; if (o.near && here && (D.maps[S.map].bt || []).some((q) => q[2] !== "p" && q[0] === n[1] && q[1] === n[2]) && !goal(n)) continue; if (o.near && here && DIR[d] && w.at(c[0], c[1] + DIR[d][0], c[2] + DIR[d][1])?.n.s === "*bocha") continue; if (o.near && n[0] === S.map && w.cell(...n) === "w" && !S.surf) continue;
       if (goal(n) && !prev.has(key(n))) { prev.set(key(n), [ck, d]); return path(key(n)); }
       const m = D.maps[n[0]], g = (m.wp || []).find((v) => v[0] === n[1] && v[1] === n[2]);

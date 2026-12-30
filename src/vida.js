@@ -7,7 +7,7 @@ import { cry, sfx } from "./audio.js";
 import { shadow } from "./fx.js";
 import { badges, flag } from "./state.js";
 import { JUEGO } from "./juego.js";
-import { DIR, DIR8 } from "./ruta.js";
+import { DIR } from "./ruta.js";
 import { grass } from "./paisaje.js";
 
 const OPP = { d: "u", u: "d", l: "r", r: "l" }, MAX = 6;
@@ -55,7 +55,7 @@ export class Vida {
   /** La primera criatura sana del equipo sale de su cápsula y camina atrás. */
   get mate() { const S = G.S; return S.surf || S.opts.sola ? null : S.party.find((m) => m.hp > 0); }
   /** Llamar al empezar un paso en d; `len` 2 si es un salto. */
-  step(d, jump) { this.old = this.rel; this.rel = [-DIR8[d][0], -DIR8[d][1]]; this.k = 0; this.d0 = d; if (jump) this.old = [0, 0]; const [a, b] = this.old; this.face = a === 0 && b === 0 ? d : Math.abs(a) > Math.abs(b) ? (a < 0 ? "r" : "l") : b < 0 ? "d" : "u"; }
+  step(d, jump) { this.old = this.rel; this.rel = [-DIR[d][0], -DIR[d][1]]; this.k = 0; this.d0 = d; if (jump) this.old = [0, 0]; const [a, b] = this.old; this.face = a === 0 && b === 0 ? d : Math.abs(a) > Math.abs(b) ? (a < 0 ? "r" : "l") : b < 0 ? "d" : "u"; }
   /** Posición en píxeles respecto de quien juega. */
   pos() { const k = 1 - this.k, r = this.rel, o = this.old || [0, 0]; return [r[0] * 16 + o[0] * 16 * k, r[1] * 16 + o[1] * 16 * k]; }
   mateSprite(Q, X, Y) {
