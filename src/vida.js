@@ -1,7 +1,7 @@
 // Vida en el mapa: criaturas salvajes a la vista y la compañera que camina detrás de quien juega.
 import { sp } from "./data.js";
 import { G, ctx } from "./core.js";
-import { mini, rect, text } from "./gfx.js";
+import { floats, mini, rect, text, walker, walks } from "./gfx.js";
 import { chance, makeMon, name, pick, rnd, weighted } from "./mon.js";
 import { cry, sfx } from "./audio.js";
 import { shadow } from "./fx.js";
@@ -15,7 +15,7 @@ const OPP = { d: "u", u: "d", l: "r", r: "l" }, MAX = 6;
 const BOLD = new Set(["fuego", "heroico", "sombra", "metal"]), SHY = new Set(["planta", "cosmico", "normal", "hielo"]);
 
 export class Vida {
-  constructor(w) { this.w = w; this.L = []; this.map = null; this.t = 0; this.rel = [0, 0]; this.k = 1; this.face = "d"; }
+  constructor(w) { this.w = w; this.L = []; this.map = null; this.t = 0; this.rel = [0, 0]; this.k = 1; this.face = "d"; this.n = 0; this.went = -99; }
   at(x, y) { return this.map === G.S.map ? this.L.find((b) => b.x === x && b.y === y) : null; }
   ok(x, y, b) { const S = G.S, c = this.w.cell(S.map, x, y); return (c === "g" || c === "c") && !this.w.at(S.map, x, y) && !this.L.some((o) => o !== b && o.x === x && o.y === y) && !(this.w.m.wp || []).some((q) => Math.abs(q[0] - x) + Math.abs(q[1] - y) < 2) && !(this.w.m.tg || []).some((t) => x >= t.x && y >= t.y && x < t.x + t.w && y < t.y + t.h && !flag(t.no) && (!JUEGO.ve || JUEGO.ve(t))); }
   reset() { this.L = []; this.map = G.S.map; this.t = 0; this.rel = [0, 0]; for (let i = 0; i < 40 && this.L.length < MAX - 1; i++) this.spawn(4); }
@@ -47,24 +47,30 @@ export class Vida {
   sprites(Q, cx, cy) {
     if (this.map !== G.S.map) return; for (const b of this.L) Q.push([b.y * 16 + b.py, b.x * 16 + b.px - cx, b.y * 16 + b.py - cy, { vida: (x, y) => {
       const s = b.m.alfa ? 40 : 28, hop = b.t ? Math.abs(Math.sin(b.t / b.n * Math.PI * 2)) * 3 : Math.sin((G.t + b.w) * 0.09) > 0.6 ? 1 : 0; if (b.m.alfa) { ctx.globalAlpha = 0.3 + 0.15 * Math.sin(G.t * 0.1); ctx.fillStyle = "#ffc030"; ctx.beginPath(); ctx.ellipse(x + 8, y + 12, 15, 7, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
-      shadow(x + 8, y + 13, s / 4); mini(b.m.s, b.m.sh, x + 8 - s / 2, y + 15 - s - hop, s, b.d === "r" || (b.d !== "l" && b.x % 2 === 0)); if (this.w.cell(G.S.map, b.x, b.y) === "g" && !b.t) grass(this.w.m.base, x, y, b.x, b.y, 1);
+      shadow(x + 8, y + 13, s / 4); if (walks(b.m.s)) stroll(b.m, x + 8, y + 15, b.d, b.t ? ((b.x + b.y) & 1) + 1 - b.t / b.n : -1, s * 8 / 7); else mini(b.m.s, b.m.sh, x + 8 - s / 2, y + 15 - s - hop, s, b.d === "r" || (b.d !== "l" && b.x % 2 === 0)); if (this.w.cell(G.S.map, b.x, b.y) === "g" && !b.t) grass(this.w.m.base, x, y, b.x, b.y, 1);
       if (b.m.sh && G.t % 40 < 20) rect(x + 2 + G.t % 13, y - 6 + (G.t * 7) % 14, 2, 2, "#fff8a0"); if (b.alert && G.t - b.alert < 60) { const Y = y - s + 8; text(b.mood === "huye" ? "..." : "!", x + 8, Y, b.mood === "huye" ? "#ffffff" : "#ff4020", "#202020", 1); }
     } }]);
   }
   // ---------- Compañera ----------
   /** La primera criatura sana del equipo sale de su cápsula y camina atrás. */
   get mate() { const S = G.S; return S.surf || S.opts.sola ? null : S.party.find((m) => m.hp > 0); }
-  /** Llamar al empezar un paso en d; `len` 2 si es un salto. */
-  step(d, jump) { this.old = this.rel; this.rel = [-DIR[d][0], -DIR[d][1]]; this.k = 0; this.d0 = d; if (jump) this.old = [0, 0]; const [a, b] = this.old; this.face = a === 0 && b === 0 ? d : Math.abs(a) > Math.abs(b) ? (a < 0 ? "r" : "l") : b < 0 ? "d" : "u"; }
-  /** Posición en píxeles respecto de quien juega. */
-  pos() { const k = 1 - this.k, r = this.rel, o = this.old || [0, 0]; return [r[0] * 16 + o[0] * 16 * k, r[1] * 16 + o[1] * 16 * k]; }
+  /** Llamar al empezar un paso en d. */
+  step(d) { this.old = this.rel; this.rel = [-DIR[d][0], -DIR[d][1]]; this.k = 0; this.n++; this.d0 = d; const [a, b] = this.old; this.face = a === 0 && b === 0 ? d : Math.abs(a) > Math.abs(b) ? (a < 0 ? "r" : "l") : b < 0 ? "d" : "u"; }
+  /** Posición en píxeles respecto de donde se ve a quien juega: va de la celda en que estaba a la que él acaba de dejar, sin saltos. */
+  pos() { const k = this.k, r = this.rel, o = this.old || [0, 0]; return [16 * (r[0] * k + o[0] * (1 - k)), 16 * (r[1] * k + o[1] * (1 - k))]; }
   mateSprite(Q, X, Y) {
-    const m = this.mate; if (!m || (!this.rel[0] && !this.rel[1])) return; const [a, b] = this.pos(), x = X + a, y = Y + b; Q.push([Q.py + b - 0.5, x, y, { vida: () => { const mv = this.k < 1, hop = mv ? Math.abs(Math.sin(this.k * Math.PI * 2)) * 3 : Math.sin(G.t * 0.07) > 0.75 ? 1 : 0; shadow(x + 8, y + 13, 7); mini(m.s, m.sh, x - 6, y - 13 - hop, 28, this.face === "r" || (this.face !== "l" && this.rel[0] > 0)); } }]);
+    const m = this.mate; if (!m || (!this.rel[0] && !this.rel[1])) return; const [a, b] = this.pos(), x = X + a, y = Y + b; Q.push([Q.py + b - 0.5, x, y, { vida: () => { if (this.k < 1) this.went = G.t; if (walks(m.s)) { shadow(x + 8, y + 13, 7); return stroll(m, x + 8, y + 15, this.face, G.t - this.went < 5 ? this.n + this.k : -1); } const mv = this.k < 1, hop = mv ? Math.abs(Math.sin(this.k * Math.PI * 2)) * 3 : Math.sin(G.t * 0.07) > 0.75 ? 1 : 0; shadow(x + 8, y + 13, 7); mini(m.s, m.sh, x - 6, y - 13 - hop, 28, this.face === "r" || (this.face !== "l" && this.rel[0] > 0)); } }]);
   }
   talk() {
+    const [a, b] = this.rel; this.face = a > 0 ? "l" : a < 0 ? "r" : b > 0 ? "u" : "d"; // se da vuelta para mirarte
     const m = this.mate, N = name(m), t = sp(m.s).t[0]; cry(m.s);
     const propio = JUEGO.mimo?.(m, N); if (propio) return propio;
     return pick([`${N} te mira y mueve todo el cuerpo de contento.`, `${N} está atento a cada ruido.`, `${N} se apoya en tu pierna.`, m.st ? `${N} no se siente bien...` : `${N} tiene ganas de pelear.`, { fuego: `${N} te calienta las manos.`, agua: `${N} te salpica y se ríe.`, planta: `${N} huele a lluvia recién caída.`, hielo: `${N} te congela los cordones.`, electrico: `${N} te da una chispita sin querer.`, sombra: `${N} se escondió adentro de tu sombra.`, tierra: `${N} te regaló una piedrita.`, volador: `${N} mira el cielo.` }[t] || `${N} da una vuelta alrededor tuyo.`]);
   }
+}
+/** Dibuja a una criatura que camina de verdad: dos cuadros por celda, o sea un paso completo cada dos. `ph` es cuántas celdas lleva andadas; negativo, quieta. */
+function stroll(m, x, y, d, ph, w = 32) {
+  const air = floats(m.s), f = ph >= 0 ? 1 + Math.floor(ph * 2) % 4 : air ? 1 + Math.floor(G.t / 16) % 4 : 0; // las que flotan nunca se quedan duras
+  walker(m.s, m.sh, x, y - (air ? 2 + Math.sin(G.t * 0.07) * 1.5 : 0), d, f, w);
 }
 const badgesOk = () => badges() > 0;
