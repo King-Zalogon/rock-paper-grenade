@@ -9,7 +9,7 @@ import { Parts, air, clouds, darkness, fireflies, phase, ripple, shadow } from "
 import { checkEvolutions, mapScreen, nameMon, startMenu } from "./menus.js";
 import { addMon, flag, give, has, healAll, setFlag } from "./state.js";
 import { say, yes } from "./ui.js";
-import { DIAG, DIR, DIR8, SPIN, diagonal, drift, closed, next, opens, press as step, puzzling, rolls, route } from "./ruta.js";
+import { DIR, SPIN, drift, closed, next, opens, press as step, puzzling, rolls, route } from "./ruta.js";
 import { gate, tile } from "./piezas.js";
 import { grass, paint, rain, rainy, sea, shafts } from "./paisaje.js";
 import { Vida } from "./vida.js";
@@ -130,8 +130,8 @@ export class World {
   /** Un paso del camino elegido con el dedo. */
   async follow() {
     const p = this.plan, S = this.S, here = [S.map, S.x, S.y]; if (p.far && p.maze !== S.map && puzzling(S.map)) { p.maze = S.map; const r = route(this, p.goal); if (!r) { this.plan = null; this.toast("Acá hay un acertijo. ¡Es tuyo!"); return; } p.r = r; } if (p.goal(here) || !p.r.length) { this.plan = null; const a = p.act; if (a && p.goal(here)) { const { q } = a; this.face(q); if (p.far) { const e = this.at(...q); if (!e) return; } await this.interact(); } return; }
-    const d = p.r[0], z = next(this, here, d), q = this.norm(S.map, S.x + DIR8[d][0], S.y + DIR8[d][1]), e = q && this.at(...q); if (!z || (e && !/^\*(arb|pie|boc)/.test(e.n.s))) { if (++p.tries > 4) { this.plan = null; return; } await wait(14); const r = route(this, p.goal, p.far ? {} : { near: true, max: 2600 }); if (r) p.r = r; else this.plan = null; return; }
-    if (d.length === 1) this.dir = d; if (e && e.n.s !== "*bocha") { await this.interact(); return; } if (this.cell(...q) === "w" && !S.surf) { if (!has("tabla")) { this.plan = null; return; } S.surf = 1; sfx("agua"); }
+    const d = p.r[0], z = next(this, here, d), q = this.norm(S.map, S.x + DIR[d][0], S.y + DIR[d][1]), e = q && this.at(...q); if (!z || (e && !/^\*(arb|pie|boc)/.test(e.n.s))) { if (++p.tries > 4) { this.plan = null; return; } await wait(14); const r = route(this, p.goal, p.far ? {} : { near: true, max: 2600 }); if (r) p.r = r; else this.plan = null; return; }
+    this.dir = d; if (e && e.n.s !== "*bocha") { await this.interact(); return; } if (this.cell(...q) === "w" && !S.surf) { if (!has("tabla")) { this.plan = null; return; } S.surf = 1; sfx("agua"); }
     p.r.shift(); const n = this.busyN; await this.move(d, true); if (this.plan !== p) return; if (this.busyN !== n) { this.plan = p.far && [S.map, S.x, S.y].join() !== here.join() && !this.fought ? p : null; if (!this.plan) return; }
     if (!p.far && [S.map, S.x, S.y].join() !== z.join()) this.plan = null; else if (p.far && [S.map, S.x, S.y].join() !== z.join()) { const r = route(this, p.goal); if (r && ++p.tries < 60) p.r = r; else this.plan = null; }
   }
@@ -183,7 +183,7 @@ export class World {
   async walk(e, d, n = 16) { const [dx, dy] = DIR[d]; e.d = d; e.mov = true; e.x += dx; e.y += dy; e.alt = !e.alt; for (let i = 1; i <= n; i++) { const r = 16 - Math.round(i * 16 / n); e.px = -dx * r; e.py = -dy * r; e.f = i < n * 0.6 ? (e.alt ? 0 : 2) : 1; await frame(); } e.px = e.py = 0; e.f = 1; e.mov = false; }
   /** Mueve a quien juega. Cambia de mapa si cruza un borde. */
   async stepTo(d, n, o = {}) {
-    const S = this.S, p = this.p, [dx, dy] = DIR8[d]; const q = this.norm(S.map, S.x + dx * (o.jump ? 2 : 1), S.y + dy * (o.jump ? 2 : 1)); if (!q) return; const len = o.jump ? 32 : 16; if (q[0] !== S.map) { S.map = q[0]; this.entered(true); } S.x = q[1]; S.y = q[2]; if (d.length === 1) S.d = IDX.indexOf(d); p.alt = !p.alt; this.vida.step(d);
+    const S = this.S, p = this.p, [dx, dy] = DIR[d]; const q = this.norm(S.map, S.x + dx * (o.jump ? 2 : 1), S.y + dy * (o.jump ? 2 : 1)); if (!q) return; const len = o.jump ? 32 : 16; if (q[0] !== S.map) { S.map = q[0]; this.entered(true); } S.x = q[1]; S.y = q[2]; S.d = IDX.indexOf(d); p.alt = !p.alt; this.vida.step(d);
     for (let i = 1; i <= n; i++) { const r = len - Math.round(i * len / n); p.px = -dx * r; p.py = -dy * r; p.f = o.slide ? 1 : i < n * 0.6 ? (p.alt ? 0 : 2) : 1; if (o.jump) p.h = Math.round(Math.sin(i / n * Math.PI) * 10); this.vida.k = i / n; await frame(); } p.px = p.py = p.h = 0; p.f = 1;
   }
   /** Música, eco y clima del lugar. Las casas siguen con la música del pueblo. */
@@ -197,22 +197,16 @@ export class World {
   entered(quiet) { const S = this.S, m = this.m; if (m.k === "out") { S.visited[S.map] = 1; } if (this.lastName !== m.n) { this.lastName = m.n; if (m.k !== "in") this.banner = [m.n, G.t]; } this.tune(); if (!quiet) { this.ents = {}; this.vida.rel = [0, 0]; this.vida.L = []; this.vida.map = null; this.pz = { t: [], f: [] }; } this.hint = null; }
   /** Cuadros que tarda un paso: con la palanca depende de cuánto se la mueva. */
   pace() { return this.S.surf || held.b || this.S.opts.run || this.plan?.far ? 8 : stick.on ? Math.round(22 - 14 * stick.m) : this.plan ? 11 : 16; }
-  /** Próximo paso hacia donde apunta la palanca. Combina pasos rectos y diagonales para seguir cualquier ángulo. */
-  aim() {
-    const S = this.S, L = 0.985; let { x, y } = stick; if (Math.abs(x) > L) { x = Math.sign(x); y = 0; } else if (Math.abs(y) > L) { y = Math.sign(y); x = 0; } if (puzzling(S.map)) { const a = Math.round(Math.atan2(y, x) / (Math.PI / 4)) * (Math.PI / 4); x = Math.cos(a); y = Math.sin(a); }
-    const o = this.way; if (!o || G.t - o.t > 4 || o.x * x + o.y * y < 0.94) this.way = { x, y, ex: 0, ey: 0, t: 0 }; const w = this.way; let best = null, bs = 9;
-    for (const [d, [dx, dy]] of Object.entries(DIR8)) { const l = Math.hypot(dx, dy); if ((dx * x + dy * y) / l < 0.6) continue; const ex = w.ex + x * l - dx, ey = w.ey + y * l - dy, s = Math.hypot(ex, ey); if (s < bs) { bs = s; best = { d, ex, ey }; } }
-    if (best.d.length === 1 && Math.min(Math.abs(x), Math.abs(y)) > 0.25) { const [dx, dy] = DIR[best.d]; if (!this.free(S.map, S.x + dx, S.y + dy, best.d)) best = { d: (y < 0 ? "u" : "d") + (x < 0 ? "l" : "r"), ex: 0, ey: 0 }; }
-    w.ex = best.ex; w.ey = best.ey; w.x = x; w.y = y; return best.d;
-  }
-  /** Paso en diagonal. Si la esquina está ocupada, se desliza por el lado que esté libre. */
-  async moveDiag(d) {
-    const S = this.S, [v, h] = d; if (this.dir !== v && this.dir !== h) this.dir = h; const from = [S.map, S.x, S.y], ok = S.surf ? "w" : ".gcs", wild = this.vida.at(S.x + DIAG[d][0], S.y + DIAG[d][1]);
-    if (!diagonal(this, from, d, (q) => ok.includes(this.cell(...q) || "#") && !this.at(...q))) { const can = (k) => next(this, from, k) && !this.at(...this.norm(S.map, S.x + DIR[k][0], S.y + DIR[k][1])) && (this.cell(...this.norm(S.map, S.x + DIR[k][0], S.y + DIR[k][1])) !== "w" || S.surf), k = [this.dir, this.dir === v ? h : v].find(can); return this.move(k || this.dir, true); }
-    if (wild) return this.meet(wild, true); await this.stepTo(d, Math.round(this.pace() * 1.35)); return this.after(from);
+  /**
+   * Próximo paso hacia donde apunta la palanca: siempre arriba, abajo o a un costado.
+   * Una vez que se camina en una dirección, hay que pasarse con claridad (unos 55°) para doblar, así el pulgar torcido no saca del camino.
+   */
+  aim(fresh) {
+    const { x, y } = stick, h = x < 0 ? "l" : "r", v = y < 0 ? "u" : "d", X = Math.abs(x), Y = Math.abs(y), K = 1.43;
+    if (!fresh && this.dir === h && Y < X * K) return h; if (!fresh && this.dir === v && X < Y * K) return v; return X >= Y ? h : v;
   }
   async move(d, sure) {
-    if (d.length === 2) return this.moveDiag(d); const S = this.S; if (this.dir !== d && sure) this.dir = d; else if (this.dir !== d) { this.dir = d; for (let i = 0; i < 4; i++) await frame(); if (!G.bot && !stick.on && !held[{ u: "up", d: "down", l: "left", r: "right" }[d]]) return; }
+    const S = this.S; if (this.dir !== d && sure) this.dir = d; else if (this.dir !== d) { this.dir = d; for (let i = 0; i < 4; i++) await frame(); if (!G.bot && !stick.on && !held[{ u: "up", d: "down", l: "left", r: "right" }[d]]) return; }
     const [dx, dy] = DIR[d], X = S.x + dx, Y = S.y + dy;
     const wild = this.vida.at(X, Y); if (wild) return this.meet(wild, true);
     const ball = this.at(S.map, X, Y); if (ball?.n.s === "*bocha" && rolls(this, S.map, X + dx, Y + dy, this.puzzle())) {
@@ -323,8 +317,8 @@ export class World {
       if (this.busy) { await frame(); continue; }
       const b = pressed(); if (b) this.plan = null; if (b === "start") { sfx("ok"); this.busy++; const r = await startMenu(); this.busy--; flush(); if (r?.act) await this.action(r.act); continue; }
       if (b === "a") { await this.interact(); continue; }
-      if (stick.on) { this.p.f = 1; const fresh = !this.way || G.t - this.way.t > 4; await this.move(this.aim(), !fresh || stick.m > 0.5); this.way.t = G.t; continue; }
-      const k = ["up", "down", "left", "right"].filter((x) => held[x]).sort((x, y) => held[y] - held[x])[0]; if (k) { const v = held.up > held.down ? "u" : held.down ? "d" : held.up ? "u" : "", h = held.left > held.right ? "l" : held.right ? "r" : held.left ? "l" : ""; this.p.f = 1; await this.move(v && h ? v + h : KEY[k]); continue; }
+      if (stick.on) { this.p.f = 1; const fresh = G.t - (this.steerT ?? -9) > 4; await this.move(this.aim(fresh), !fresh || stick.m > 0.5); this.steerT = G.t; continue; }
+      const k = ["up", "down", "left", "right"].filter((x) => held[x]).sort((x, y) => held[y] - held[x])[0]; if (k) { this.p.f = 1; await this.move(KEY[k]); continue; }
       if (this.plan) { await this.follow(); continue; }
       await frame();
     }

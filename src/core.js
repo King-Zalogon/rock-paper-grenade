@@ -83,12 +83,12 @@ export function bindInput(root) {
     const b = el.dataset.b; const on = (e) => { e.preventDefault(); el.setPointerCapture?.(e.pointerId); el.classList.add("on"); down(b); }, off = () => { el.classList.remove("on"); up(b); };
     el.addEventListener("pointerdown", on); for (const n of ["pointerup", "pointercancel", "lostpointercapture"]) el.addEventListener(n, off);
   }
-  // Palanca omnidireccional, como la de Cala Lumbre: el mapa usa el ángulo y la fuerza; los menús, solo la dirección principal.
+  // Palanca: se mueve libre para cualquier lado y el mapa la lleva a una de las cuatro direcciones (`aim` en src/world.js), con la fuerza como velocidad; los menús, solo la dirección principal.
   const pad = root.querySelector("#pad"), knob = pad.querySelector("b"), halo = root.querySelector("#halo"), thumb = halo.firstElementChild, DIR = ["right", "down", "left", "up"]; let grip = null, main = null;
   const steer = (e) => {
     if (grip?.id !== e.pointerId) return; let x = e.clientX - grip.x, y = e.clientY - grip.y, far = Math.hypot(x, y); const R = grip.R;
     if (grip.map) { if (!grip.on && far < 10) return; if (far > R) { const k = 1 - R / far; grip.x += x * k; grip.y += y * k; x -= x * k; y -= y * k; far = R; } if (!grip.on) { grip.on = true; grip.l.grab(); halo.style.display = "block"; } const r = halo.parentElement.getBoundingClientRect(); halo.style.left = grip.x - r.left + "px"; halo.style.top = grip.y - r.top + "px"; }
-    const dead = R * 0.12, m = far <= dead ? 0 : Math.min(1, (far - dead) / (R - dead)); Object.assign(stick, { on: m > 0, x: x / (far || 1), y: y / (far || 1), m }); const k = Math.min(1, R / (far || 1)); (grip.map ? thumb : knob).style.transform = `translate(${x * k}px, ${y * k}px)`;
+    const dead = R * 0.18, m = far <= dead ? 0 : Math.min(1, (far - dead) / (R - dead)); Object.assign(stick, { on: m > 0, x: x / (far || 1), y: y / (far || 1), m }); const k = Math.min(1, R / (far || 1)); (grip.map ? thumb : knob).style.transform = `translate(${x * k}px, ${y * k}px)`;
     if (!grip.map) { const d = m > 0 ? DIR[(Math.round(Math.atan2(y, x) / (Math.PI / 2)) + 4) % 4] : null; if (d !== main) { if (main) up(main); if (d) down(d); main = d; } }
   };
   const letGo = (e) => { if (e && grip?.id !== e.pointerId) return; if (main) up(main); main = grip = null; stick.on = false; stick.m = 0; knob.style.transform = thumb.style.transform = ""; pad.classList.remove("on"); halo.style.display = "none"; };
