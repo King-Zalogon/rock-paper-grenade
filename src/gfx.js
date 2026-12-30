@@ -52,11 +52,15 @@ const shiny = new Map();
 function monSrc(id, sh) {
   const n = D.byId[id].no - 1, x = n % 16 * 128, y = Math.floor(n / 16) * 128; if (!sh) return [IMG.monsters, x, y];
   if (!shiny.has(id)) {
-    const [c, g] = canvas(128, 128); g.drawImage(IMG.monsters, x, y, 128, 128, 0, 0, 128, 128); const im = g.getImageData(0, 0, 128, 128), a = im.data, h = 70 + (n * 47) % 200, r = h * Math.PI / 180, C = Math.cos(r), S = Math.sin(r);
-    for (let i = 0; i < a.length; i += 4) { const [p, q, s] = [a[i], a[i + 1], a[i + 2]]; if (Math.max(p, q, s) - Math.min(p, q, s) < 24) continue; a[i] = p * (0.213 + C * 0.787 - S * 0.213) + q * (0.715 - C * 0.715 - S * 0.715) + s * (0.072 - C * 0.072 + S * 0.928); a[i + 1] = p * (0.213 - C * 0.213 + S * 0.143) + q * (0.715 + C * 0.285 + S * 0.14) + s * (0.072 - C * 0.072 - S * 0.283); a[i + 2] = p * (0.213 - C * 0.213 - S * 0.787) + q * (0.715 - C * 0.715 + S * 0.715) + s * (0.072 + C * 0.928 + S * 0.072); }
-    g.putImageData(im, 0, 0); shiny.set(id, c);
+    shiny.set(id, recolor(IMG.monsters, x, y, 128, 128, n));
   }
   return [shiny.get(id), 0, 0];
+}
+/** Copia un pedazo de una hoja con los colores de la variante brillante de la criatura n. */
+function recolor(img, x, y, w, h, n) {
+  const [c, g] = canvas(w, h); g.drawImage(img, x, y, w, h, 0, 0, w, h); const im = g.getImageData(0, 0, w, h), a = im.data, r = (70 + (n * 47) % 200) * Math.PI / 180, C = Math.cos(r), S = Math.sin(r);
+  for (let i = 0; i < a.length; i += 4) { const [p, q, s] = [a[i], a[i + 1], a[i + 2]]; if (Math.max(p, q, s) - Math.min(p, q, s) < 24) continue; a[i] = p * (0.213 + C * 0.787 - S * 0.213) + q * (0.715 - C * 0.715 - S * 0.715) + s * (0.072 - C * 0.072 + S * 0.928); a[i + 1] = p * (0.213 - C * 0.213 + S * 0.143) + q * (0.715 + C * 0.285 + S * 0.14) + s * (0.072 - C * 0.072 - S * 0.283); a[i + 2] = p * (0.213 - C * 0.213 - S * 0.787) + q * (0.715 - C * 0.715 + S * 0.715) + s * (0.072 + C * 0.928 + S * 0.072); }
+  g.putImageData(im, 0, 0); return c;
 }
 let sil = null; const NN = 64 + PAD * 2, NP = NN * RES;
 /**
@@ -75,6 +79,16 @@ export function mini(id, sh, x, y, w = 28, flip = false) {
   const n = D.byId[id].no - 1; let im = IMG.minis, sx = n % 16 * 56, sy = Math.floor(n / 16) * 56;
   if (sh) { if (!minis.has(id)) { const [c, g] = canvas(56, 56), [b, bx, by] = monSrc(id, 1); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(b, bx, by, 128, 128, 0, 0, 56, 56); minis.set(id, c); } im = minis.get(id); sx = sy = 0; }
   ctx.save(); ctx.imageSmoothingEnabled = true; ctx.translate(x + w / 2, y); if (flip) ctx.scale(-1, 1); ctx.drawImage(im, sx, sy, 56, 56, -w / 2, 0, w, w); ctx.restore();
+}
+const pasos = new Map(), FILA = { d: 0, u: 1, l: 2, r: 3 };
+/** ¿Tiene dibujos de caminata en cuatro direcciones? */
+export const walks = (id) => !!JUEGO.andar?.ids.includes(id);
+export const floats = (id) => !!JUEGO.andar?.flotan.includes(id);
+/** Criatura que camina por el mapa, apoyada en (x, y) por el medio. d: hacia dónde va; f: 0 quieta, 1 a 4 el paso; w: ancho de la celda en pantalla. */
+export function walker(id, sh, x, y, d, f, w = 32) {
+  const A = JUEGO.andar, i = A.ids.indexOf(id); let im = IMG[A.hoja], top = i * 256;
+  if (sh) { if (!pasos.has(id)) pasos.set(id, recolor(im, 0, top, 320, 256, D.byId[id].no - 1)); im = pasos.get(id); top = 0; }
+  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(im, f * 64, top + FILA[d] * 64, 64, 64, x - w / 2, y - w, w, w); ctx.restore();
 }
 export function icon(m, x, y, still) { mini(m.s || m, m.sh, x, y - (!still && G.t % 32 > 15 ? 1 : 0), 24); }
 /** Personaje en el mapa (16x32): d es hacia dónde mira y f el cuadro del paso. */
