@@ -6,7 +6,8 @@ import { G, IMG, V, W, btn, cover, ctx, drop, flush, frame, held, press, pressed
 import { box, hpBar, item, mon, rect, round, shade, statusTag, text, textW, trainer, typeTag, white, wrap, xpBar } from "./gfx.js";
 import { HUES, Parts, ambientBack, ambientFront, phase, speedLines, typeColor, zone } from "./fx.js";
 import { pad, rain, sceneBack, sceneLive } from "./paisaje.js";
-import { emitters, hasPart, traits } from "./rig.js";
+import { FILAS, emitters, hasPart, traits } from "./rig.js";
+import { VIVOS } from "./vivos.js";
 import { gender, maxHp, name, stats } from "./mon.js";
 import { cry, jingle, music, sfx, side as pan } from "./audio.js";
 import { menu, names } from "./ui.js";
@@ -27,7 +28,7 @@ class Scene {
   /** Partículas que una criatura larga sola: llamas, chispas y estados. */
   aura(v) {
     const back = v === this.p, x = (back ? PX : EX) + (v.dx || 0), y = (back ? PY : EY) + (v.dy || 0) - (v.up || 0); if (v.sc < 1 || (v.al ?? 1) < 0.6) return;
-    if (v.m.st !== "frz") for (const [i, [ex, ey, k]] of emitters(v.id).entries()) if ((G.t + i * 5) % (k === "fuego" ? 7 : 13) === 0) this.parts.emit(x + (back ? 64 - ex : ex), y + ey, k);
+    if (v.m.st !== "frz") for (const [i, [ex, ey, k]] of (v.act ? [] : emitters(v.id, back)).entries()) if ((G.t + i * 5) % (k === "fuego" ? 7 : 13) === 0) this.parts.emit(x + ex, y + ey, k);
     if (v.m.sh && G.t % 34 === 0) this.parts.add({ x: x + 10 + Math.random() * 44, y: y + 8 + Math.random() * 44, c: ["#ffffff", "#fff080"], s: 2, n: 14 });
     const st = v.m.hp > 0 && v.m.st, X = x + 14 + Math.random() * 36, Y = y + 20 + Math.random() * 30; if (!st || G.t % 16) return;
     if (st === "psn" || st === "tox") this.parts.emit(X, Y, "veneno"); else if (st === "brn") this.parts.emit(X, Y, "fuego"); else if (st === "par") { this.parts.emit(X, Y, "electrico"); this.parts.emit(X, Y, "electrico"); } else if (st === "frz") this.parts.add({ x: X, y: Y, c: "#ffffff", s: 1, n: 12 });
@@ -65,11 +66,18 @@ class Scene {
   async guard(s) { const v = this.me(s), [x, y] = this.at(v); sfx("clic"); v.a = calm(); v.tint = "#80b8ff"; this.ring = { x, y, t: 0, n: 26, c: "#a0d0ff", r: 38 }; await tween(18, (t) => { v.tk = Math.sin(t * PI2) * 0.6; v.a.sq = -0.12 * Math.sin(t * PI2); }); v.tint = null; v.a = calm(); }
   async warn(s) { const v = this.me(s), [x, y] = this.at(v); sfx("alerta"); this.ring = { x, y, t: 0, n: 30, c: "#ff5030", r: 50 }; for (let i = 0; i < 26; i++) { this.parts.gather(x, y, ["#ff5030", "#ffb040"]); v.dx = i & 2 ? 1 : -1; await frame(); } v.dx = 0; }
   shadow(s, x, y, r) { if (!s?.m || !s.show || (s.sc ?? 1) < 0.4 || s.sink > 30) return; const up = Math.max(0, (s.up || 0) - (s.dy || 0)); ctx.globalAlpha = 0.28 * (s.al ?? 1); ctx.fillStyle = "#081018"; ctx.beginPath(); ctx.ellipse(Math.round(x + 32 + (s.dx || 0)), y + Math.max(0, s.gy || 0), Math.max(8, r - up * 0.22), Math.max(2, 5 - up * 0.05), 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+  /** Empieza una acción de las que tienen dibujos propios; `paso` son los ticks de cada cuadro. Sin nombre, vuelve al reposo. */
+  actuar(v, act = null, paso = 8) { v.act = VIVOS[v.id] ? act : null; v.t0 = G.t; v.paso = paso; v.dio = false; }
+  /** Cuadro que toca. El ataque sigue al movimiento: se agazapa, salta, golpea al llegar y se recompone al volver. */
+  cuadro(v) {
+    if (!v.act) return -1; const f = FILAS[v.act], k = Math.floor((G.t - v.t0) / v.paso); if (v.act === "festejo") return f + k % 4; if (v.act !== "ataque") return f + Math.min(3, k);
+    const lejos = Math.abs(v.dx || 0); if (lejos > 60 || v.a?.open === 1) { v.dio = true; return f + 2; } return f + (v.dio ? 3 : lejos > 14 ? 1 : 0);
+  }
   side(s, x, y, back) {
     if (!s) return;
     if (s.tr) { const dx = Math.round(this.tr * 120) * (back ? -1 : 1); if (back) { const f = this.tr > 0 ? Math.min(1, Math.floor(this.tr * 4)) : 0; ctx.drawImage(IMG.backs, G.S.g === "chica" ? 64 : 0, f * 64, 64, 62, x + dx, y, 64, 62); } else trainer(s.tr, x + dx, y); }
-    if (!s.m || !s.show || (s.blink && G.t % 6 < 3)) return; const sink = s.sink || 0, a = s.a ||= calm(); a.st = s.m.hp > 0 ? s.m.st : null; a.low = s.bar && s.hp > 0 && s.hp / maxHp(s.m) <= 0.25; a.still = s.freeze;
-    const hot = !back && this.b?.e.v?.power && !s.tint; const o = { flip: back, sh: s.m.sh, scale: s.sc ?? 1, flash: s.fl || 0, tint: hot ? "#ff3818" : s.tint, tk: hot ? 0.22 + 0.18 * Math.sin(G.t * 0.2) : s.tk, clip: sink ? Math.max(0, 64 - sink) : undefined, alpha: s.al ?? 1, rot: s.rot || 0, pivot: s.pivot, dark: s.dark, a }, X = x + (s.dx || 0), Y = y + (s.dy || 0) + sink;
+    if (!s.m || !s.show || (s.blink && G.t % 6 < 3)) return; const sink = s.sink || 0, a = s.a ||= calm(); a.st = s.m.hp > 0 ? s.m.st : null; a.low = s.bar && s.hp > 0 && s.hp / maxHp(s.m) <= 0.25; a.still = s.freeze; const vuelta = back && s.act === "festejo"; a.fr = !back || vuelta ? this.cuadro(s) : -1; // al festejar se da vuelta
+    const hot = !back && this.b?.e.v?.power && !s.tint; const o = { back: back && !vuelta, flip: vuelta, sh: s.m.sh, scale: s.sc ?? 1, flash: s.fl || 0, tint: hot ? "#ff3818" : s.tint, tk: hot ? 0.22 + 0.18 * Math.sin(G.t * 0.2) : s.tk, clip: sink ? Math.max(0, 64 - sink) : undefined, alpha: s.al ?? 1, rot: s.rot || 0, pivot: s.pivot, dark: s.dark, a }, X = x + (s.dx || 0), Y = y + (s.dy || 0) + sink;
     if (s.trail) { s.ghosts = [[X, Y], ...(s.ghosts || [])].slice(0, 7); for (const k of [6, 4, 2]) if (s.ghosts[k]) mon(s.id, s.ghosts[k][0], s.ghosts[k][1], { ...o, alpha: 0.14 + (6 - k) * 0.05, tint: s.trail, tk: 0.7 }); } else s.ghosts = null;
     s.up = mon(s.id, X, Y, o);
   }
@@ -92,13 +100,13 @@ class Scene {
   async sparkle(x, y) { this.fx = { an: "starfall", x, y, t: 0, sp: 5 }; sfx("sube"); for (let i = 0; i < 26; i++) { this.fx.t++; await frame(); } this.fx = null; }
   /** Grito: cada cuerpo se presenta a su manera. */
   async roar(v) {
-    const tr = traits(v.id), a = v.a ||= calm(), S = Math.sin, [x, y] = this.at(v); cry(v.id); const T = HUES[tr.type];
+    const tr = traits(v.id), a = v.a ||= calm(), S = Math.sin, [x, y] = this.at(v); cry(v.id); const T = HUES[tr.type]; if (v === this.e) this.actuar(v, "festejo", 9);
     if (tr.ghost) for (let i = 0; i < 26; i++) { v.al = i % 5 < 2 ? 0.35 : 1; a.lean = S(i * 0.5) * 5; await frame(); } else if (tr.body === "vuela") await tween(30, (t) => { v.dy = -Math.round(S(t * Math.PI) * 16); a.flap = 1.5 * S(t * Math.PI); });
     else if (tr.body === "salto") await tween(28, (t) => { const k = Math.abs(S(t * Math.PI * 2)); v.dy = -Math.round(k * 10); a.sq = k < 0.3 ? -0.14 : 0.08; }); else if (tr.body === "flota") await tween(32, (t) => { v.dy = -Math.round(S(t * Math.PI) * 8); a.lean = S(t * Math.PI * 4) * 6; });
     else if (tr.body === "goma") await tween(34, (t) => { a.sq = S(t * Math.PI * 6) * 0.26 * (1 - t); }); else if (tr.body === "roca") { for (let j = 0; j < 2; j++) { await tween(7, (t) => { a.sq = t * 0.1; v.dy = -Math.round(t * 5); }); v.dy = 0; a.sq = -0.12; this.shake = 2.5; sfx("golpe"); this.parts.dust(x, y + 24); await wait(6); } }
     else if (tr.body === "tiembla") for (let i = 0; i < 26; i++) { v.dx = i & 2 ? 2 : -2; await frame(); } else if (tr.body === "meca") for (const [q, l] of [[-0.12, 4], [0.08, -4], [-0.08, 2], [0, 0]]) { a.sq = q; a.lean = l; await wait(6); }
     else if (tr.body === "onda" || tr.body === "vaiven") await tween(34, (t) => { a.lean = S(t * Math.PI * 4) * 9 * (1 - t * 0.6); a.sq = S(t * Math.PI) * 0.1; }); else await tween(32, (t) => { const k = S(t * Math.PI); a.sq = k * 0.14; a.lean = -k * 5; a.open = k; a.flap = k; });
-    if (v.id && hasPart(v.id, "F")) this.parts.burst(x, y - 14, T, 10, 1.4); Object.assign(v, { dx: 0, dy: 0, al: 1 }); Object.assign(a, calm());
+    if (v.id && hasPart(v.id, "F")) this.parts.burst(x, y - 14, T, 10, 1.4); Object.assign(v, { dx: 0, dy: 0, al: 1, act: null }); Object.assign(a, calm());
   }
   /** Cómo llega al campo al salir de su cápsula. */
   async land(v) {
@@ -121,20 +129,22 @@ class Scene {
   async recall(s) { const v = this.me(s), [x, y] = this.at(v); await this.msg(`¡${name(s.m)}, volvé!`, true); v.bar = false; sfx("abrir"); await tween(14, (t) => { v.sc = 1 - t; v.tint = "#ff5040"; v.tk = Math.min(1, t * 2); this.parts.gather(x, y + 12, ["#ffffff", "#ff8070"]); }); Object.assign(v, { show: false, tint: null, sc: 1 }); await wait(8); }
   /** Cada cuerpo cae distinto. */
   async faint(s) {
-    const v = this.me(s), tr = traits(v.id), a = v.a = calm(), d = s.id ? 1 : -1, [x, y] = this.at(v); cry(v.id, true); v.freeze = false; for (let i = 0; i < 14; i++) { v.dx = i & 2 ? 1 : -1; await frame(); } v.dx = 0; sfx("caida");
-    if (tr.ghost) await tween(34, (t) => { v.al = (1 - t) * (G.t % 6 < 3 ? 1 : 0.6); v.dy = -Math.round(t * 18); a.lean = Math.sin(t * 14) * 8; if (G.t % 2) this.parts.emit(x + (Math.random() - 0.5) * 36, y + (Math.random() - 0.5) * 36, "sombra"); });
+    const v = this.me(s), tr = traits(v.id), a = v.a = calm(), d = s.id ? 1 : -1, [x, y] = this.at(v); cry(v.id, true); v.freeze = false; const cae = VIVOS[v.id] && v === this.e; if (cae) this.actuar(v, "desmayo", 13); for (let i = 0; i < 14; i++) { v.dx = i & 2 ? 1 : -1; await frame(); } v.dx = 0; sfx("caida");
+    if (cae) { await wait(46); await tween(20, (t) => { v.al = 1 - t; }); } // tiene dibujos propios: se acurruca y se apaga
+    else if (tr.ghost) await tween(34, (t) => { v.al = (1 - t) * (G.t % 6 < 3 ? 1 : 0.6); v.dy = -Math.round(t * 18); a.lean = Math.sin(t * 14) * 8; if (G.t % 2) this.parts.emit(x + (Math.random() - 0.5) * 36, y + (Math.random() - 0.5) * 36, "sombra"); });
     else if (tr.body === "goma" || tr.type === "agua") await tween(30, (t) => { a.sq = -0.75 * t; v.sink = Math.round(Math.max(0, t - 0.7) / 0.3 * 64); if (t > 0.3 && G.t % 3 === 0) this.parts.dust(x, y + 26, HUES[tr.type], 2); }); else if (tr.body === "vuela" || tr.body === "flota") await tween(32, (t) => { v.dx = Math.round(Math.sin(t * 9) * 9); v.rot = d * t * 0.5; v.sink = Math.round(t * t * 66); });
     else if (tr.body === "roca" || tr.body === "meca") { await tween(16, (t) => { v.pivot = 60; v.rot = d * t * t * 0.6; }); this.shake = 5; sfx("romper"); this.parts.dust(x, y + 24, undefined, 18, 2.2); await tween(12, (t) => { v.sink = Math.round(t * 66); }); }
     else { await tween(10, (t) => { a.sq = -0.22 * t; a.lean = d * 6 * t; }); await tween(18, (t) => { a.lean = d * (6 + t * 10); v.sink = Math.round(t * t * 66); }); this.parts.dust(x, y + 24, undefined, 6); }
-    Object.assign(v, { show: false, bar: false, sink: 0, dx: 0, dy: 0, rot: 0, pivot: undefined, al: 1, a: calm() }); if (s.id === 1 && !this.b.trainer) music("victoria");
+    Object.assign(v, { show: false, bar: false, sink: 0, dx: 0, dy: 0, rot: 0, pivot: undefined, al: 1, act: null, a: calm() }); if (s.id === 1 && !this.b.trainer) music("victoria");
   }
   // ---------- Golpes ----------
   async anim(s, f, mv) {
     if (G.S?.opts?.fx === 0) return; const self = mv.c === "S" && !mv.e.some((e) => /^(foe|psn|tox|par|slp|brn|frz|cnf|leech)/.test(e)), t = this.me(self ? s : f), u = this.me(s), foe = t === this.e, x = (foe ? EX : PX) + 32, y = (foe ? EY : PY) + 34, big = mv.c !== "S" && mv.p >= 85;
     if (big) { this.lines = [mv.t, 0, s.id ? -1 : 1]; tween(10, (k) => { if (this.lines) this.lines[1] = k; }); } u.front = true;
     const n = D.meta.anims[mv.an][3], sp2 = n > 11 ? 2 : n > 7 ? 3 : 4, go = async () => { this.fx = { an: mv.an, x, y, t: 0, sp: sp2 }; pan(x > 120 ? 0.4 : -0.4); sfx(mv.c === "S" ? "evo" : "t_" + (JUEGO.tipos[mv.t]?.suena ?? mv.t)); pan(0); while (this.fx.t < n * sp2) { this.fx.t++; await frame(); } this.fx = null; };
+    if (mv.c !== "S" && u.id) this.actuar(u, "ataque");
     if (!u.m || !u.show) await go(); else if (mv.c === "F") await this.strike(u, s.id ? -1 : 1, mv, go); else if (mv.c === "E") await this.cast(u, s.id ? -1 : 1, mv, [x, y], go); else await this.trick(u, mv, self, [x, y], go);
-    u.front = false; u.trail = null; Object.assign(u, { dx: 0, dy: 0, rot: 0, al: 1, tint: null }); u.a = calm(); if (this.lines) { const L = this.lines; tween(8, (k) => { L[1] = 1 - k; }).then(() => { if (this.lines === L) this.lines = null; }); }
+    u.front = false; u.trail = null; u.act = null; Object.assign(u, { dx: 0, dy: 0, rot: 0, al: 1, tint: null }); u.a = calm(); if (this.lines) { const L = this.lines; tween(8, (k) => { L[1] = 1 - k; }).then(() => { if (this.lines === L) this.lines = null; }); }
   }
   /** Golpe físico: ocho maneras de llegar hasta el rival, según la criatura. */
   async strike(u, d, mv, go) {
@@ -168,8 +178,8 @@ class Scene {
     }); u.rot = 0; await g;
   }
   async hit(s, eff) {
-    const v = this.me(s), tr = traits(v.id), a = v.a = calm(), d = s.id ? 1 : -1, k0 = (eff > 1 ? 13 : eff < 1 ? 4 : 8) * (1.2 - tr.heavy * 0.6), [x, y] = this.at(v); sfx(eff > 1 ? "super" : eff < 1 ? "debil" : "golpe"); this.shake = eff > 1 ? 6 : eff < 1 ? 1 : 3; if (eff > 1) this.flash = 0.55; v.fl = 0.9; v.dx = d * Math.round(k0 * 0.6); a.lean = d * k0 * 0.7; this.parts.burst(x, y, eff > 1 ? ["#ffffff", "#fff080", "#f89030"] : ["#ffffff", "#e0e0d0"], eff > 1 ? 22 : 10, eff > 1 ? 3.2 : 2); this.ring = { x, y, t: 0, n: 12, c: "#ffffff", r: eff > 1 ? 40 : 24 };
-    await wait(3); await tween(18, (t) => { v.fl = Math.max(0, 0.9 - t * 3); v.dx = d * Math.round(k0 * (1 - t) ** 2); a.lean = d * k0 * Math.cos(t * 9) * (1 - t); a.sq = tr.body === "goma" ? Math.sin(t * 16) * 0.22 * (1 - t) : -0.1 * (1 - t); v.blink = t > 0.3 && t < 0.9; }); Object.assign(v, { blink: false, fl: 0, dx: 0, a: calm() });
+    const v = this.me(s), tr = traits(v.id), a = v.a = calm(), d = s.id ? 1 : -1, k0 = (eff > 1 ? 13 : eff < 1 ? 4 : 8) * (1.2 - tr.heavy * 0.6), [x, y] = this.at(v); this.actuar(v, "golpe", 7); sfx(eff > 1 ? "super" : eff < 1 ? "debil" : "golpe"); this.shake = eff > 1 ? 6 : eff < 1 ? 1 : 3; if (eff > 1) this.flash = 0.55; v.fl = 0.9; v.dx = d * Math.round(k0 * 0.6); a.lean = d * k0 * 0.7; this.parts.burst(x, y, eff > 1 ? ["#ffffff", "#fff080", "#f89030"] : ["#ffffff", "#e0e0d0"], eff > 1 ? 22 : 10, eff > 1 ? 3.2 : 2); this.ring = { x, y, t: 0, n: 12, c: "#ffffff", r: eff > 1 ? 40 : 24 };
+    await wait(3); await tween(18, (t) => { v.fl = Math.max(0, 0.9 - t * 3); v.dx = d * Math.round(k0 * (1 - t) ** 2); a.lean = d * k0 * Math.cos(t * 9) * (1 - t); a.sq = tr.body === "goma" ? Math.sin(t * 16) * 0.22 * (1 - t) : -0.1 * (1 - t); v.blink = t > 0.3 && t < 0.9; }); Object.assign(v, { blink: false, fl: 0, dx: 0, act: null, a: calm() });
   }
   async hp(s, a, b) { const v = this.me(s); if (v.m !== s.m) return; const n = Math.max(8, Math.min(40, Math.ceil(Math.abs(a - b) / maxHp(s.m) * 60))); if (b > a && a > 0) { const [x, y] = this.at(v); for (let i = 0; i < 12; i++) this.parts.add({ x: x + (Math.random() - 0.5) * 44, y: y + 22 - i, vy: -0.8 - Math.random() * 0.6, c: ["#ffffff", "#a0ffa0", "#40d060"], s: 2, gr: 1, n: 34 }); } await tween(n, (t) => { v.hp = a + (b - a) * t; }); v.hp = b; }
   async status(s) {
@@ -184,8 +194,8 @@ class Scene {
   // ---------- Experiencia ----------
   async xp(m) { if (m !== this.p.m) return; const a = m.showXp ?? this.lastXp?.get(m) ?? m.xp; (this.lastXp ||= new Map()).set(m, m.xp); if (a !== m.xp) { sfx("xp"); await tween(24, (t) => { m.showXp = a + (m.xp - a) * t; }); } delete m.showXp; }
   async level(m) {
-    jingle("nivel"); if (m === this.p.m) this.p.hp = m.hp; const s = stats(m), old = this.lv?.get(m) || stats({ ...m, lv: m.lv - 1 }); let show = 1;
-    this.over = () => { box(140, 14, 98, 96); STATS.forEach((n, i) => { text(n, 148, 20 + i * 14); text(show ? "+" + (s[i] - old[i]) : s[i], 230, 20 + i * 14, show ? "#3070c0" : "#404048", "#d0d0c8", 2); }); }; await wait(10); await this.key(40); show = 0; await wait(6); await this.key(40); this.over = null;
+    jingle("nivel"); if (m === this.p.m) { this.p.hp = m.hp; if (this.p.show) this.actuar(this.p, "festejo", 9); } const s = stats(m), old = this.lv?.get(m) || stats({ ...m, lv: m.lv - 1 }); let show = 1;
+    this.over = () => { box(140, 14, 98, 96); STATS.forEach((n, i) => { text(n, 148, 20 + i * 14); text(show ? "+" + (s[i] - old[i]) : s[i], 230, 20 + i * 14, show ? "#3070c0" : "#404048", "#d0d0c8", 2); }); }; await wait(10); await this.key(40); show = 0; await wait(6); await this.key(40); this.over = null; this.p.act = null;
   }
   async key(n) { flush(); for (let i = 0; i < n * 3; i++) { if (pressed()) return; await frame(); } }
   jingle(n) { jingle(n); }
@@ -250,7 +260,7 @@ class Scene {
   }
   async ran() { sfx("puerta"); }
   async end(b) {
-    if (b.trainer && b.result === "win") { music(b.trainer.boss ? "gloria" : "victoria"); this.e.show = false; this.e.tr = b.trainer.sprite; this.tr = 1; await tween(18, (t) => { this.tr = 1 - t; }); await this.msg(b.held ? `¡Aguantaste ${b.aguanta} turnos!` : `¡Le ganaste a ${b.trainer.full}!`); for (const p of (b.trainer.lose || "").split("|")) if (p) await this.say(p); }
+    if (b.trainer && b.result === "win") { music(b.trainer.boss ? "gloria" : "victoria"); this.e.show = false; this.e.tr = b.trainer.sprite; this.tr = 1; if (this.p.show) this.actuar(this.p, "festejo", 9); await tween(18, (t) => { this.tr = 1 - t; }); await this.msg(b.held ? `¡Aguantaste ${b.aguanta} turnos!` : `¡Le ganaste a ${b.trainer.full}!`); for (const p of (b.trainer.lose || "").split("|")) if (p) await this.say(p); }
     if (b.result === "lose") await this.msg("¡No te quedan FreeMon para pelear!");
   }
   async say(p) { await this.msg(p); await this.key(30); }

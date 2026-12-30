@@ -9,7 +9,7 @@ from pathlib import Path
 
 def sellar(root, check=False):
     """Devuelve la versión. Con check=True no escribe y devuelve None si index.html quedó viejo."""
-    page = root / "index.html"; files = sorted((f for d in ("css", "src", "data", "assets", "assets/music") for f in (root / d).glob("*") if f.is_file()), key=lambda f: f.relative_to(root).as_posix())
+    page = root / "index.html"; files = sorted((f for d in ("css", "src", "data", "assets", "assets/music", "assets/criaturas") for f in (root / d).glob("*") if f.is_file()), key=lambda f: f.relative_to(root).as_posix())
     h = hashlib.sha256()
     for f in files: h.update(f.name.encode() + b"\0" + f.read_bytes())
     v = h.hexdigest()[:10]

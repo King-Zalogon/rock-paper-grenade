@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Lleva al juego las criaturas de criaturas/NNN-id/nuevo/ que ya están aprobadas: assets/criaturas/ID.png y src/vivos.js.
+
+Uso: python3 tools/build_vivos.py      (después, python3 tools/version.py)
+Para sumar una criatura hay que agregarla a VIVOS. Quien no está ahí sigue con su dibujo de siempre, deformado por código."""
+import json, sys
+from pathlib import Path
+import numpy as np
+from PIL import Image, ImageEnhance
+
+ROOT = Path(__file__).resolve().parent.parent
+CELDA, MINI, PASO, PISO = 176, 56, 64, 232  # PISO: línea del suelo en las celdas de 256
+# Escalas: combate, espalda, miniatura y caminata; mantienen el tamaño que la criatura ya tenía en el juego.
+# frente y espalda: partes que se mueven, como en tools/rigs.txt (F llama, O oreja: raíz, punta y radio), en puntos de
+# la primera celda de combate.png y de espalda.png.
+VIVOS = dict(
+    fosquin=dict(combate=.49, espalda=.112, mini=.24, andar=.2,
+        frente=["F 160 165 200 85 26", "O 85 105 95 55 16", "O 112 100 145 58 18"], atras=["F 400 640 270 260 170", "O 530 330 470 90 80", "O 790 330 745 55 90"]),
+    fogarron=dict(combate=.64, espalda=.122, mini=.3, andar=.25,
+        frente=["F 122 135 162 66 18", "F 145 145 205 97 18", "F 155 155 203 182 16", "O 62 105 77 66 9", "O 92 102 113 68 9"], atras=["F 480 430 350 60 110", "F 480 440 90 260 100", "F 480 450 150 640 90", "O 730 200 640 70 45", "O 830 190 840 50 45"]),
+)
+
+
+def achicar(im, z):
+    """Reduce sin que el fondo transparente ensucie los bordes."""
+    a = np.array(im.convert("RGBA")).astype(float); a[..., 3][a[..., 3] <= 8] = 0; a[..., :3] *= a[..., 3:] / 255
+    b = np.array(Image.fromarray(a.round().astype(np.uint8)).resize((max(1, round(im.width * z)), max(1, round(im.height * z))), Image.LANCZOS)).astype(float)
+    b[..., :3] = np.minimum(255, b[..., :3] * 255 / np.maximum(b[..., 3:], 1)); return ImageEnhance.Sharpness(Image.fromarray(b.round().astype(np.uint8))).enhance(1.3)
+
+
+def poner(hoja, im, z, x, y, celda, cx, pie, base, dura=False):
+    """Pone im en la celda (x, y) de la hoja: su columna cx va al medio y su fila pie apoya en la fila base. dura: sin bordes a media tinta."""
+    t = achicar(im, z); dx, dy = round(celda / 2 - cx * z), round(base - pie * z); c = Image.new("RGBA", (celda, celda)); c.paste(t, (dx, dy))
+    fuera = [v + d for v, d in zip(t.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox(), (dx, dy, dx, dy))]; assert min(fuera) >= 0 and max(fuera) <= celda, f"no entra en la celda: {fuera}"
+    if dura: c.putalpha(c.getchannel("A").point(lambda v: 0 if v < 100 else 255 if v > 200 else v))
+    hoja.paste(c, (x, y))
+
+
+def partes(L, z, cx, pie):
+    """De puntos del dibujo a la grilla de 64x64 de src/rig.js."""
+    out = []
+    for p in L:
+        k, *v = p.split(); ax, ay, bx, by, r = map(float, v); X, Y = (lambda x: round(((x - cx) * z + 64) / 2, 1)), (lambda y: round(((y - pie) * z + 127) / 2, 1)); out.append([k, X(ax), Y(ay), X(bx), Y(by), round(r * z / 2, 1)])
+    return out
+
+
+def armar(id, f):
+    d = next((ROOT / "criaturas").glob(f"[0-9][0-9][0-9]-{id}")); abrir = lambda n: Image.open(d / f"nuevo/{n}.png").convert("RGBA")
+    if (d / "revision.md").exists(): sys.exit(f"{d.name} tiene correcciones pendientes: ver revision.md")
+    hoja = Image.new("RGBA", (4 * CELDA, 6 * CELDA + 4 * PASO)); com, esp, an = abrir("combate"), abrir("espalda"), abrir("andar"); celda = lambda im, x, y: im.crop((x * 256, y * 256, x * 256 + 256, y * 256 + 256))
+    for k in range(20): x, y = k % 4, k // 4; poner(hoja, celda(com, x, y), f["combate"], x * CELDA, y * CELDA, CELDA, 128, PISO, 24 + 127, True)
+    b = esp.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox(); cx = (b[0] + b[2]) / 2
+    poner(hoja, esp, f["espalda"], 0, 5 * CELDA, CELDA, cx, b[3], 24 + 127, True); poner(hoja, celda(com, 0, 0), f["mini"], CELDA, 5 * CELDA, MINI, 128, PISO, MINI - 1)
+    for k in range(20): x, y = k % 5, k // 5; poner(hoja, celda(an, x, y), f["andar"], x * PASO, 6 * CELDA + y * PASO, PASO, 128, PISO, PASO - 1)
+    (ROOT / "assets/criaturas").mkdir(exist_ok=True); hoja.save(ROOT / f"assets/criaturas/{id}.png", optimize=True)
+    alto = lambda im, z, pie: round(127 - (pie - im.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox()[1]) * z)
+    return dict(frente=partes(f["frente"], f["combate"], 128, PISO), atras=partes(f["atras"], f["espalda"], cx, b[3]), y0=[alto(celda(com, 0, 0), f["combate"], PISO), alto(esp, f["espalda"], b[3])])
+
+
+def main():
+    datos = {id: armar(id, f) for id, f in VIVOS.items()}; filas = ",\n".join(f"  {id}: {json.dumps(v, separators=(',', ':'))}" for id, v in datos.items())
+    (ROOT / "src/vivos.js").write_text(f"// Generado por tools/build_vivos.py: no se edita a mano. Criaturas con dibujos propios para cada pose, de espaldas y caminando.\n// Las partes que se mueven van como en data/rigs.json; y0 es la fila donde empieza la criatura, de frente y de espaldas.\nexport const VIVOS = {{\n{filas},\n}};\n")
+    for id in datos: print(id, (ROOT / f"assets/criaturas/{id}.png").stat().st_size // 1024, "KB")
+
+
+if __name__ == "__main__": main()

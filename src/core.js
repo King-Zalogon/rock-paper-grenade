@@ -1,6 +1,7 @@
 // Núcleo: imágenes, bucle de cuadros, botones y capas de dibujo.
 import { JUEGO } from "./juego.js";
 import { D, setData } from "./data.js";
+import { VIVOS } from "./vivos.js";
 
 export const W = 240, H = 160;
 /**
@@ -113,7 +114,7 @@ export function bindInput(root) {
 
 // ---------- Carga ----------
 export async function load(progress = () => {}) {
-  const J = ["musica", "rigs", "species", "moves", "tms", "maps", "meta"], P = ["tiles", "chars", "monsters", "minis", "trainers", "backs", "anims", "items", "objetos", "font", ...JUEGO.imagenes]; let n = 0; const total = J.length + P.length, ok = (r) => { progress(++n / total); return r; };
+  const J = ["musica", "rigs", "species", "moves", "tms", "maps", "meta"], P = ["tiles", "chars", "monsters", "minis", "trainers", "backs", "anims", "items", "objetos", "font", ...JUEGO.imagenes, ...Object.keys(VIVOS).map((id) => `criaturas/${id}`)]; let n = 0; const total = J.length + P.length, ok = (r) => { progress(++n / total); return r; };
   const v = document.documentElement.dataset.v ? "?v=" + document.documentElement.dataset.v : ""; // ver tools/version.py
   const [js] = await Promise.all([
     Promise.all(J.map(async (f) => { const r = await fetch(`data/${f}.json${v}`); if (!r.ok) throw new Error(`data/${f}.json: ${r.status}`); return ok(await r.json()); })),
