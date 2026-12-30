@@ -44,3 +44,13 @@ test("las partidas con Plenewt y Novinewt siguen", () => {
 test("combates al azar con las criaturas nuevas terminan bien", async () => {
   const L = D.species.slice(151).map((s) => s.id); for (let i = 0; i < 120; i++) { const a = makeMon(L[i % L.length], 40), b = makeMon(L[(i * 7 + 3) % L.length], 40), B = new Battle({ party: [a], foes: [b], ai: 1, trainer: { name: "x" }, ui: new Proxy({}, { get: (_, k) => k === "then" ? undefined : k === "choose" ? async () => ({ t: "move", i: i % a.mv.length }) : async () => null }) }); assert.ok(["win", "lose"].includes(await B.run())); }
 });
+test("los iniciales tienen su caminata: cuatro direcciones de cinco cuadros", () => {
+  const A = JUEGO.andar, png = readFileSync(join(dir, `assets/${A.hoja}.png`)); assert.ok(JUEGO.imagenes.includes(A.hoja)); for (const id of ["rumblet", "coglet", "wispurr"]) assert.ok(A.ids.includes(id), id); for (const id of [...A.ids, ...A.flotan]) assert.ok(D.byId[id], id);
+  assert.equal(png.readUInt32BE(16), 5 * 64); assert.equal(png.readUInt32BE(20), A.ids.length * 4 * 64);
+  const orden = readFileSync(new URL("../freemon2/criaturas.py", import.meta.url), "utf8").match(/ANDAR, PASO = dict\((.*?)\)/)[1]; assert.deepEqual([...orden.matchAll(/(\w+)=/g)].map((m) => m[1]), A.ids, "mismo orden que la hoja");
+});
+test("la compañera sigue de cerca y sin saltos", async () => {
+  const { Vida } = await trae("vida.js"), v = new Vida({}); v.step("r"); v.k = 1; let antes = v.pos();
+  for (const d of "rrddlluu") { v.step(d); for (let i = 0; i <= 16; i++) { v.k = i / 16; const p = v.pos(); assert.ok(Math.hypot(p[0] - antes[0], p[1] - antes[1]) < 2, `${d} ${i}`); assert.ok(Math.hypot(...p) <= 16.01); antes = p; } }
+  v.step("u"); assert.equal(v.face, "u"); v.step("l"); assert.equal(v.face, "u", "dobla recién donde dobló quien juega"); v.step("l"); assert.equal(v.face, "l");
+});
