@@ -1,0 +1,1 @@
+- combate.png muestra la llama plegada en dos lóbulos al dormir. En el salto de ataque las chispas son poco visibles.
