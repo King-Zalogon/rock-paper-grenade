@@ -13,6 +13,8 @@ export const JUEGO = {
   },
   imagenes: ["cosas"],
   caras: { Bento: "bombero", Remo: "pescador", Ohm: "cientifica", Melisa: "florista", Silencio: "monje", "Juez Fiel": "mago", Fiscal: "empresario", Nahuel: "discipulo", Amparo: "modelo", Alma: "moza", Cruz: "soldado", Mecha: "umbra", "Fósforo": "umbra", Lola: "nena", Evaristo: "coleccionista", Inspector: "soldado", Eusebio: "capitan", Obrero: "minero", Mora: "nena", Dora: "abuela", "Simón": "nene", Chola: "abuela", Cata: "nena", Perla: "modelo", "Nélida": "abuela", Tuca: "nene", Lucho: "nene", Emi: "nena", Teo: "nene" },
+  objetos: { caracola: { n: "Caracola de Marea", k: "util", p: 2100, d: "Suena a mar profundo. A cierta criatura lunar le interesa desde el nivel 26.", u: { evo: 1 }, icono: "perla" } },
+  cambios: { plenewt: "selenautilus", novinewt: "selenutria" }, // nombres de la primera versión de la línea de Selenewt
   // Tres tipos nuevos. pega y recibe: [supereficaz, poco eficaz, sin efecto], al atacar y al defenderse de los tipos comunes.
   // La ronda: la bestia desarma a la máquina, la máquina no le teme al espíritu y el espíritu asusta a la bestia.
   tipos: {
@@ -23,6 +25,7 @@ export const JUEGO = {
   habilidades: {
     terquedad: ["Terquedad", "Con poca vida, sus ataques de bestia pegan más."], sobremarcha: ["Sobremarcha", "Con poca vida, sus ataques de máquina pegan más."], llama_queda: ["Llama Queda", "Con poca vida, sus ataques de espíritu pegan más."],
     cuerpo_vapor: ["Cuerpo Vapor", "Los golpes físicos lo atraviesan y le hacen menos."], luz_lunar: ["Luz Lunar", "Junta luz de luna y se cura un poco cada turno."],
+    concha_marea: ["Concha de Marea", "Con la mitad de la vida se encierra y recibe menos daño."], espejismo: ["Espejismo", "Sus reflejos confunden: a veces no le aciertan."],
   },
   condicion: () => true, nivel: (lv) => lv, especie: (id) => id, clima: () => null, dibujar: null, hablar: null, ve: null, marca: null,
 };

@@ -15,7 +15,7 @@ import { CASOS, IDS, VOCES, cerrar, cuantas, eligio, empezar, luces, noticia, vo
 // ---------- Ayudas ----------
 const CREDITS = ["#FREEMON 2", "Las ocho voces", "", "Una aventura en Austra", "", "#Idea y producción", "Zalo", "", "#Programación, guion y mapas", "Claude", "", "#Criaturas y personajes", "Zalo (Cala Lumbre y Mossvale)", "", "#Más criaturas y escenarios", "Proyecto Tuxemon", "y toda su comunidad de artistas", "(CC BY-SA 4.0, CC BY y CC0)", "", "#Música", "Yubatake", "JRPG Collection 1 y 2", "(CC BY)", "", "#Mapas hechos con piezas de", "Buch, Hyptosis, Redshrike,", "PixTiles, Kelvin Shadewing", "y más colaboradores", "", "La lista completa está", "en CREDITS.md", "", "", "#¡Gracias por escuchar!", "", "", "FIN"];
 export const credits = (epilogue) => creditos(CREDITS, epilogue);
-import { cambia, llena, nombreFase } from "./luna.js";
+import { nombreFase } from "./luna.js";
 const RONDAS = [["coglet", "rumblet", "wispurr"], ["fordin", "ajito", "axolightl"]]; // cada uno le gana al anterior; la segunda es la de las partidas empezadas antes de Rumblet, Coglet y Wispurr
 const suyo = () => { const L = RONDAS.find((r) => r.includes(S().starter)) || RONDAS[0]; return L[(L.indexOf(S().starter) + 1) % 3]; }; // el inicial de {R}, que le gana al tuyo
 /** Equipo de alguien importante: crece con los faros prendidos. El último es siempre el más fuerte. */
@@ -85,7 +85,7 @@ export const Story = {
     sfx("romper"); await say("¡Se oye un estruendo en la plaza!|Inés: Ahí tenés tu primer caso. La regla es una sola: antes de creerle a alguien, escuchá a todos los demás.");
   },
   inicial_rumblet: () => Story.inicial("rumblet"), inicial_coglet: () => Story.inicial("coglet"), inicial_wispurr: () => Story.inicial("wispurr"),
-  async luna() { await say(`Un calendario lunar, con anotaciones de Alma. Hoy hay ${nombreFase()}.|«Los Selenewt cambian según la luna. Si está más llena que vacía, sale un Plenewt. Si está más vacía que llena, un Novinewt.»`); await say(`«Ahora tocaría ${llena() ? "Plenewt" : "Novinewt"}. En ${cambia()} ${cambia() === 1 ? "día" : "días"} se da vuelta.»|«Si querés el otro, apretá B cuando empiece a cambiar y esperá. No se ofende.»`); },
+  luna: () => say(`Un calendario lunar, con anotaciones de Alma. Hoy hay ${nombreFase()}.|«Los Selenewt crecen para dos lados. Si escuchan una Caracola de Marea, se van para adentro: les crece una concha y se vuelven Selenautilus.»|«Si en cambio alguien juega mucho con ellos, sobre todo de noche, se vuelven Selenutria. Hay que caminar juntos y hablarles seguido.»|«Las dos cosas, recién desde el nivel 26. Caracolas hay en el Paso de las Boyas, y en las tiendas cuando hay tres faros prendidos.»`),
   async puestero() {
     if (!flag("starter")) return say("Puestero: ¡Mis frutas! ¡Mis cajones! ¡Que venga alguien de la Oficina!");
     if (!flag("k0_ini")) { setFlag("k0_ini"); return say("Puestero: ¡Ese Kroki me destrozó el puesto! ¡Mirá! ¡Doce kilos de duraznos por el piso!|Inspector: La Valla se hace cargo. El animal va a la Reserva. Cada cual de su lado, señores.|Inspector: ¿Oficina de Voces? Tiene cinco minutos. Después me lo llevo."); }

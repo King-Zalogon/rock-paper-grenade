@@ -53,7 +53,7 @@ export function levelUp(m) {
 export const movesAt = (m, lv = m.lv) => sp(m.s).ls.filter(([l, k]) => l === lv && !m.mv.some((v) => v.id === k)).map(([, k]) => k);
 
 export function evolution(m, item) {
-  const L = (sp(m.s).evo || []).filter((e) => (item ? e.item === item : e.lv && m.lv >= e.lv) && (!e.si || JUEGO.condicion(e.si)));
+  const L = (sp(m.s).evo || []).filter((e) => (item ? e.item === item && m.lv >= (e.min || 0) : e.lv && m.lv >= e.lv) && (!e.si || JUEGO.condicion(e.si, m)));
   return L.length ? L[item ? 0 : m.pid % L.length].to : null;
 }
 export function evolve(m, to) { const a = maxHp(m); m.s = to; if (m.hp > 0) m.hp += maxHp(m) - a; }

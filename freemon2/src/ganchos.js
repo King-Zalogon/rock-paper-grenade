@@ -3,14 +3,14 @@ import { JUEGO } from "./juego.js";
 import { D, sp } from "./data.js";
 import { G, IMG, V, ctx } from "./core.js";
 import { icon, rect, round } from "./gfx.js";
-import { darkness, shadow } from "./fx.js";
+import { darkness, phase, shadow } from "./fx.js";
 import { chance } from "./mon.js";
 import { sfx } from "./audio.js";
 import { say } from "./ui.js";
 import { flag } from "./state.js";
 import { CASOS, anotar, luces, pendiente } from "./casos.js";
 import { TABLA } from "./cosas-tabla.js";
-import { condicion, llena, nombreFase } from "./luna.js";
+import { nombreFase } from "./luna.js";
 
 /** Condición de los mapas: términos separados por espacios (y); "a|b" es o; "!x" es no; "luz>=3" o "luz<8" cuentan faros. */
 export function cumple(q) {
@@ -19,14 +19,24 @@ export function cumple(q) {
 const BASE = [9, 13, 17, 22, 27, 32, 36, 40, 44]; // nivel de base según cuántos faros hay prendidos
 export const nivel = (lv) => Math.max(3, BASE[luces()] + lv);
 /** Una especie crece según el nivel con el que aparece; a veces se queda una etapa atrás. */
-export function especie(id, lv) { for (;;) { const L = sp(id).evo.filter((e) => e.lv && e.lv <= lv && (!e.si || condicion(e.si))); if (!L.length || chance(25)) return id; id = L[lv % L.length].to; } }
+export function especie(id, lv) { for (;;) { const L = sp(id).evo.filter((e) => e.lv && e.lv <= lv && !e.si); if (!L.length || chance(25)) return id; id = L[lv % L.length].to; } }
 
 /** Gestos propios de algunas criaturas cuando se les habla. */
 const MIMOS = {
   rumblet: (N) => `${N} apoya la placa en tu rodilla y empuja. Es un abrazo.`, coglet: (N) => `${N} hace clic, gira el engranaje y anota algo que no vas a entender.`, wispurr: (N) => `La máscara de ${N} se pone contenta. Después se da cuenta y se esconde.`,
   parrocket: (N) => `${N} sale disparado, da la vuelta y vuelve a ver si lo seguís.`, blastoucan: (N) => `${N} apunta al horizonte y dice «pum» bajito.`, nebulo: (N) => `${N} se te enreda en las piernas. Quedaste con las medias húmedas.`, nebulon: (N) => `${N} te tapa del sol con la cola.`, cumulo: (N) => `${N} abre un ala para que te metas abajo.`,
-  selenewt: (N) => `${N} busca la luna. Hoy hay ${nombreFase()}. ${llena() ? "Se estira entero para que le dé la luz." : "Se acurruca en la parte oscura."}`, plenewt: (N) => `${N} alumbra el camino con la cola.`, novinewt: (N) => `Las manchas de ${N} se prenden de a una, como estrellas.`,
+  selenautilus: (N) => `${N} levanta la cabeza hacia el cielo. La espiral de la concha se enciende despacio.`, selenutria: (N) => `${N} te muestra tu reflejo en la cola y se ríe antes que vos.`,
 };
+
+/** Vínculo de Selenewt: crece al jugar con él cuando camina al lado, hasta una vez por minuto; de noche, a la luz de la luna, el doble. */
+export const VINCULO = 10;
+export const condicion = (c, m) => c !== "vinculo" || (m?.vin || 0) >= VINCULO;
+export function jugar(m, N) {
+  const t = G.S.time, noche = phase() === 0; if (m.vt !== undefined && t - m.vt < 60 && t >= m.vt) return (m.vin || 0) >= VINCULO ? `${N} no se te despega.` : `${N} recupera el aliento. En un ratito quiere jugar otra vez.`;
+  m.vt = t; m.vin = Math.min(VINCULO, (m.vin || 0) + (noche ? 2 : 1)); const luz = noche ? `Hay ${nombreFase()}, y le brillan los cráteres.` : "Las manchas se le aclaran un poco.";
+  if (m.vin >= VINCULO) { if (m.lv >= 26) m.evoReady = 1; return `${N} ya no mira la luna: te mira a vos.|(${m.lv >= 26 ? "Algo en él está por cambiar." : "Son inseparables. Cuando crezca, se va a notar."})`; }
+  return m.vin > 6 ? `${N} te salpica, se esconde y espera que lo encuentres. ${luz}` : m.vin > 3 ? `${N} te empuja la mano con la cabeza para que sigas. ${luz}` : `${N} se acerca despacio, te huele y se queda. ${luz}`;
+}
 
 // ---------- Dibujos ----------
 const jaula = (x, y) => { rect(x - 2, y - 9, 20, 2, "#404858"); rect(x - 2, y + 13, 20, 3, "#404858"); for (let i = 0; i < 6; i++) { rect(x - 2 + i * 3.6, y - 8, 1.4, 22, "#98a0b0"); } rect(x - 2, y - 9, 20, 1, "#c8d0dc"); };
@@ -81,7 +91,7 @@ function clima(id) {
 }
 
 Object.assign(JUEGO, {
-  nivel, especie, clima, condicion, mimo: (m, N) => MIMOS[m.s]?.(N), ve: (n) => (!n.q || cumple(n.q)) && !(n.s === "*pista" && !pendiente(n.p)),
+  nivel, especie, clima, condicion, mimo: (m, N) => m.s === "selenewt" ? jugar(m, N) : chance(50) ? MIMOS[m.s]?.(N) : null, ve: (n) => (!n.q || cumple(n.q)) && !(n.s === "*pista" && !pendiente(n.p)),
   dibujar(e, x, y) { const n = e.n; if (n.s === "*pista") { chispa(x, y); return true; } if (n.s !== "*cosa") return false; DIBUJO[n.k]?.(x, y, n); return true; },
   marca: (n) => n.p && n.s !== "*pista" && pendiente(n.p) ? "?" : null,
   /** Pistas y cosas sin guion. Devuelve algo distinto de undefined si ya se ocupó. */
