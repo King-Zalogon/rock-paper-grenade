@@ -27,6 +27,10 @@ El orden de trabajo está en [INDICE.md](INDICE.md).
 5. Guardalas en `nuevo/` con los nombres exactos y revisalas con la lista del final.
 6. Seguí con la próxima familia. No hace falta pedir permiso entre una y otra.
 
+Si la carpeta tiene un `revision.md`, esa criatura ya se entregó y hay que corregirla: hacé solo lo que dice ahí, reemplazando las imágenes en `nuevo/`. Las imágenes que no nombra no se tocan. Las correcciones van antes que las criaturas nuevas.
+
+Los modelos de diseño y estilo de esta etapa son las fichas de [Fosquín](001-fosquin/nuevo/ficha.png) y [Fogarrón](002-fogarron/nuevo/ficha.png).
+
 Creá solo lo que figura en «Qué falta crear» del `concepto.md`. Lo que ya existe no se rehace.
 
 ## Las cinco imágenes
@@ -89,6 +93,7 @@ Los cuadros 2 a 5 se repiten en círculo, así que del 5 se tiene que pasar al 2
 - Vista desde arriba, apenas inclinada, como en los juegos de rol clásicos. No es isométrica: son cuatro direcciones rectas, sin diagonales.
 - Mismo tamaño en los 20 cuadros, y los pies a la misma altura dentro de la fila, a unos 24 píxeles del borde de abajo de la celda.
 - Tienen que moverse las patas de verdad, alternadas. No sirve repetir el mismo dibujo corrido.
+- **El cuadro 4 no es otra versión del cuadro 2.** De frente y de espaldas, si en el 2 está adelantada la pata que se ve a la izquierda, en el 4 es la de la derecha. De perfil, si en el 2 se adelanta la pata delantera cercana, en el 4 es la lejana. Es el error más común: poné los dos cuadros uno al lado del otro y comparalos.
 - Las que vuelan, flotan, nadan o reptan no dan pasos: los cuatro cuadros son su ciclo de aleteo, flotación u ondulación. `concepto.md` dice cómo se mueve cada una.
 - Si la criatura es asimétrica, la fila 4 no es el espejo de la 3.
 - Se va a ver a 64 píxeles: formas claras, sin detalles diminutos.
@@ -104,14 +109,17 @@ Modelo explicado: [ejemplos/combate-explicado.png](ejemplos/combate-explicado.pn
 5. **Festejo:** un gesto propio de su personalidad.
 
 - La primera pose de cada fila se parece al reposo, para que las animaciones se unan bien.
+- Apoyada siempre en la misma línea de piso, a 24 píxeles del borde de abajo de la celda, también cuando está acostada. Solo sube cuando salta o vuela.
 - Los efectos (chispas, llamas, agua) son chicos, van pegados al cuerpo y no salen de la celda. El juego agrega los efectos grandes.
 
 ## Reglas para todas las hojas de cuadros
 
 - **Celdas iguales y en orden.** La grilla ocupa toda la imagen, sin margen extra ni títulos.
 - **Aire alrededor.** Cada pose entra completa en su celda, con al menos 20 píxeles libres por lado, incluidas colas, alas y llamas. Ninguna invade la celda de al lado.
-- **Fondo transparente de verdad.** Ni blanco, ni a cuadritos dibujados, ni con color.
-- **Nada dibujado además de la criatura:** ni líneas de grilla, ni números, ni textos, ni sombra en el piso, ni marca de agua. Los recuadros y rótulos de los ejemplos son solo para explicar.
+- **Una sola escala por hoja.** Calculá cuánto reducir con la pose más grande y usá ese mismo número en todas. No amplíes cada pose hasta llenar su celda: la cabeza tiene que medir lo mismo parada, saltando o acostada, aunque en algunas celdas sobre lugar.
+- **No centres cada pose por su alto.** Lo que se repite es la línea del piso.
+- **Fondo transparente de verdad.** Ni blanco, ni a cuadritos dibujados, ni con color. Tampoco un velo casi invisible alrededor: lo que no es criatura tiene opacidad cero.
+- **Nada dibujado además de la criatura:** ni líneas de grilla, ni números, ni textos, ni sombra en el piso, ni rayitas de movimiento o de sorpresa, ni letras «Z», ni marca de agua. Los recuadros y rótulos de los ejemplos son solo para explicar.
 - **La misma criatura en todos los cuadros:** misma cantidad de patas, cuernos, alas y manchas, mismos colores y mismas proporciones.
 
 Si en una sola imagen no sale prolijo, generá cada fila por separado, siempre con la ficha como referencia, y después armá la hoja final con un programa. Suele dar mejor resultado.
@@ -160,7 +168,9 @@ Antes de dar por terminada una criatura, abrí cada imagen y comprobá:
 - [ ] El número de patas, alas, cuernos y ojos es correcto en todos los cuadros.
 - [ ] `retrato.png` y `combate.png` miran a la izquierda; `espalda.png`, a la derecha.
 - [ ] En `andar.png` el orden de las filas es abajo, arriba, izquierda, derecha.
-- [ ] Las patas alternan y la fila de arriba no muestra la cara.
+- [ ] Los cuadros 2 y 4 de `andar.png` adelantan patas contrarias en las cuatro filas, y la fila de arriba no muestra la cara.
+- [ ] En `combate.png` la cabeza mide lo mismo en todos los cuadros y la criatura acostada está sobre la misma línea que parada.
+- [ ] Hay la cantidad justa de colas también en las poses acostadas.
 - [ ] Ninguna pose está cortada ni toca el borde de su celda.
 - [ ] El fondo es transparente y no hay textos ni líneas.
 - [ ] Reducida a 64 píxeles, se sigue entendiendo.
