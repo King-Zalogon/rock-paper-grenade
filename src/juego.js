@@ -12,7 +12,9 @@ export const JUEGO = {
     barco: "bruma", tierra: [[84, 104, 0.9], [30, 90, 0.8], [180, 44, 1], [168, 40, 1], [30, 60, 0.7]], volcan: [138, 28],
     bioma: (x, y) => { if (x > 132 && x < 184 && y < 23) return 3; if (x > 134 && x < 172 && y < 46) return 2; if (Math.hypot(x - 60, y - 88) < 13 || Math.hypot(x - 66, y - 26) < 18) return 1; if (x > 180) return 4; return 0; }, // 0 pasto, 1 bosque, 2 sierra, 3 nieve, 4 menta
   },
+  tipos: {}, habilidades: {}, // tipos y habilidades que solo existen en este juego (ver FreeMon 2)
   // Ganchos que este juego no usa
+  condicion: () => true, // si se cumple la condición `si` de una evolución
   nivel: (lv) => lv, // nivel con el que aparece un FreeMon rival o salvaje
   especie: (id) => id, // especie que aparece a cierto nivel
   clima: () => null, // cómo está un lugar según la historia

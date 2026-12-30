@@ -1,8 +1,11 @@
 // Datos del juego: tipos, naturalezas, habilidades, objetos y carga de los JSON.
+import { JUEGO } from "./juego.js";
+
 export const TYPES = {
   normal: ["Normal", "#9a9a80"], fuego: ["Fuego", "#e8642c"], agua: ["Agua", "#4a86e8"], planta: ["Planta", "#4fae48"], electrico: ["Eléctrico", "#dcb21e"], hielo: ["Hielo", "#63c3cf"],
   heroico: ["Heroico", "#c03c38"], veneno: ["Veneno", "#a04cb0"], tierra: ["Tierra", "#b08a48"], volador: ["Volador", "#8f90e0"], cosmico: ["Cósmico", "#e85a90"], sombra: ["Sombra", "#5e4a72"], metal: ["Metal", "#8a93a6"],
 };
+for (const [t, o] of Object.entries(JUEGO.tipos)) TYPES[t] = [o.n, o.c]; // tipos propios de este juego
 export const TYPE_IDS = Object.keys(TYPES);
 
 // Ataque -> [supereficaz, poco eficaz, sin efecto]
@@ -12,6 +15,7 @@ const CHART = {
   heroico: ["normal hielo metal sombra", "veneno volador cosmico", ""], veneno: ["planta heroico", "veneno tierra sombra", "metal"], tierra: ["fuego electrico veneno metal", "planta heroico", "volador"],
   volador: ["planta heroico", "electrico metal tierra", ""], cosmico: ["heroico veneno", "cosmico metal", "sombra"], sombra: ["cosmico sombra", "heroico metal", "normal"], metal: ["hielo tierra", "fuego agua electrico metal", ""],
 };
+for (const [t, o] of Object.entries(JUEGO.tipos)) { CHART[t] = o.pega; o.recibe.forEach((l, i) => l && l.split(" ").forEach((a) => { CHART[a] = CHART[a].map((x, k) => k === i ? `${x} ${t}`.trim() : x); })); }
 const EFF = {};
 for (const a of TYPE_IDS) {
   EFF[a] = Object.fromEntries(TYPE_IDS.map((t) => [t, 1]));
@@ -28,7 +32,7 @@ export const ABILITIES = {
   mar_llamas: ["Mar Llamas", "Con poca vida, sus ataques de fuego pegan más."], torrente: ["Torrente", "Con poca vida, sus ataques de agua pegan más."], espesura: ["Espesura", "Con poca vida, sus ataques de planta pegan más."],
   estatica: ["Estática", "Puede paralizar a quien lo toca."], cuerpo_gelido: ["Cuerpo Gélido", "Puede congelar a quien lo toca."], agallas: ["Agallas", "Con un problema de estado, su ataque sube."],
   punto_toxico: ["Punto Tóxico", "Puede envenenar a quien lo toca."], robustez: ["Robustez", "Con la vida completa, aguanta cualquier golpe."], vista_lince: ["Vista Lince", "No pierde precisión y pega más críticos."],
-  sincronia: ["Sincronía", "Contagia sus problemas de estado al rival."], intimidacion: ["Intimidación", "Al entrar, baja el ataque del rival."], cuerpo_puro: ["Cuerpo Puro", "El rival no puede bajarle las características."], fuga: ["Fuga", "Siempre puede escapar y no lo derriban los retrocesos."],
+  sincronia: ["Sincronía", "Contagia sus problemas de estado al rival."], intimidacion: ["Intimidación", "Al entrar, baja el ataque del rival."], cuerpo_puro: ["Cuerpo Puro", "El rival no puede bajarle las características."], fuga: ["Fuga", "Siempre puede escapar y no lo derriban los retrocesos."], ...JUEGO.habilidades,
 };
 export const STATUS = { brn: ["QUE", "#e8642c", "se quemó"], psn: ["VEN", "#a04cb0", "se envenenó"], tox: ["TÓX", "#7c2c94", "se envenenó gravemente"], par: ["PAR", "#c8a010", "quedó paralizado"], slp: ["DOR", "#808080", "se durmió"], frz: ["CON", "#50b0c8", "se congeló"] };
 

@@ -6,7 +6,7 @@ import { newGame } from "./state.js";
 import { input, say } from "./ui.js";
 import { big, elegirQuien } from "./titulo.js";
 
-const STARS = ["ajito", "axolightl", "fordin", "lunaria", "velin", "zumil", "garbita", "drokoro", "grintot"];
+const STARS = ["rumblet", "coglet", "wispurr", "selenewt", "cumulo", "blastoucan", "lunaria", "velin", "drokoro", "grintot"];
 /** Faro lejano con su haz, en (x, y) de la base. */
 function faro(x, y, h, i) {
   ctx.save(); ctx.globalCompositeOperation = "lighter"; const a = Math.sin(G.t * 0.012 + i * 1.7) * 1.1 - Math.PI / 2, top = y - h, g = ctx.createRadialGradient(x, top, 1, x, top, 110); g.addColorStop(0, "#ffe8a0"); g.addColorStop(1, "#000"); ctx.fillStyle = g; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x + Math.cos(a - 0.1) * 130, top + Math.sin(a - 0.1) * 130); ctx.lineTo(x + Math.cos(a + 0.1) * 130, top + Math.sin(a + 0.1) * 130); ctx.fill(); ctx.restore();
@@ -21,7 +21,7 @@ export function portada() {
 export async function intro() {
   let sh = "ines", k = 0, m = null, x = 88; const l = push({ draw() { backdrop("#183048", "#14283c", true); ctx.fillStyle = "#386878"; ctx.beginPath(); ctx.ellipse(120, 96, 64, 14, 0, 0, 7); ctx.fill(); if (sh) trainer(sh, x, 34, { alpha: k }); if (m) mon(m, 140, 38, { alpha: k }); } });
   const show = async (n, X = 88) => { await tween(14, (t) => { k = 1 - t; }); sh = n; x = X; await tween(18, (t) => { k = t; }); }; music("princesa"); await show("ines");
-  await say("Hola. Me llamo Inés. Hace ocho años me perdí en un eclipse y alguien me encontró porque se tomó el trabajo de escuchar.|Desde entonces me dedico a eso."); m = "axolightl"; x = 60; cry(m); await say("Estás en Austra, al sur de Liria. Acá la gente y los FreeMon se entendían. No es una forma de decir: se entendían.|Había ocho faros. Mientras estaban prendidos, cada cual comprendía un poco al otro. Le decían el Acuerdo.|Los faros se apagaron, uno por uno. Y cuando la gente no entiende algo, busca a quién echarle la culpa."); m = null;
+  await say("Hola. Me llamo Inés. Hace ocho años me perdí en un eclipse y alguien me encontró porque se tomó el trabajo de escuchar.|Desde entonces me dedico a eso."); m = "nebulo"; x = 60; cry(m); await say("Estás en Austra, al sur de Liria. Acá la gente y los FreeMon se entendían. No es una forma de decir: se entendían.|Había ocho faros. Mientras estaban prendidos, cada cual comprendía un poco al otro. Le decían el Acuerdo.|Los faros se apagaron, uno por uno. Y cuando la gente no entiende algo, busca a quién echarle la culpa."); m = null;
   await say("Por eso abrí una oficina. Y necesito a alguien que haga preguntas. ¿Quién sos?"); await show(null); const c = await elegirQuien();
   await show(c); const name = await input("¿Cómo te llamás?", c === "chica" ? "Jazmín" : "Tomás", 10); await say(`${name}. Lo anoto en la puerta. Bueno, en el papelito de la puerta.`); await show("rival"); await say("Hoy también empieza otra persona. No con nosotros: con La Valla, los que quieren separar a la gente de los FreeMon. Compartieron el micro de venida."); const rival = await input("¿Cómo se llamaba?", name === "Franco" ? "Dante" : "Franco", 10); await say(`${rival}, eso. No pongas esa cara. Quizás algún día también nos escuche.`); await show(c); await say(`Empezamos hoy, ${name}. Acá no se ganan medallas. Se resuelven casos.`); sfx("evo"); await tween(30, (t) => { k = 1 - t; }); drop(l); return newGame(name, rival, c);
 }

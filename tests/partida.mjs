@@ -1,5 +1,5 @@
 // Juega la historia completa en un navegador sin pantalla.  Uso: node tests/partida.mjs [inicial] [semilla]
-// Para otro juego de la serie: RAIZ=salida/freemon2 ORDEN=3,1,7,4,2,5,6,8 DEC=alterna LETRA=1 node tests/partida.mjs ajito 2
+// Para otro juego de la serie: RAIZ=salida/freemon2 ORDEN=3,1,7,4,2,5,6,8 DEC=alterna LETRA=1 node tests/partida.mjs rumblet 2
 import { createRequire } from "node:module"; import { createServer } from "node:http"; import { readFile } from "node:fs/promises"; import { extname, join, resolve } from "node:path"; import { fileURLToPath } from "node:url";
 const { chromium } = createRequire(import.meta.url)("playwright"), REPO = fileURLToPath(new URL("..", import.meta.url)), ROOT = process.env.RAIZ ? resolve(process.env.RAIZ) : REPO, MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".mp3": "audio/mpeg" };
 const srv = createServer(async (q, r) => { try { const u = decodeURIComponent(q.url.split("?")[0]), p = join(u.startsWith("/tests/") ? REPO : ROOT, u); r.writeHead(200, { "content-type": MIME[extname(p)] || "text/plain" }); r.end(await readFile(p)); } catch { r.writeHead(404); r.end(); } }).listen(0); await new Promise((r) => srv.once("listening", r));

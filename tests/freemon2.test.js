@@ -19,3 +19,23 @@ test("cada pista está en un mapa y en su caso", () => {
 });
 test("cada cosa que cambia tiene dibujo", () => { const mal = new Set(np.filter(([, n]) => n.s === "*cosa" && !new RegExp(`(^|[\\s,{])${n.k}(\\(|:)`, "m").test(ganchos + cosas)).map(([id, n]) => `${id}: ${n.k}`)); assert.deepEqual([...mal], []); });
 test("las dos partidas se guardan aparte", () => { const c = (s) => s.match(/clave: "([^"]+)"/)[1]; assert.notEqual(c(lee("src/juego.js")), c(lee("freemon2/src/juego.js"))); });
+
+// ---------- Criaturas propias: se arma el juego en una carpeta temporal y se prueba como lo recibe quien juega ----------
+import { execFileSync } from "node:child_process"; import { mkdtempSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path"; import { fileURLToPath, pathToFileURL } from "node:url";
+const dir = join(mkdtempSync(join(tmpdir(), "freemon2-")), "juego"); execFileSync("python3", [fileURLToPath(new URL("../tools/juntar.py", import.meta.url)), "freemon2", dir]);
+const trae = (f) => import(pathToFileURL(join(dir, "src", f)).href), dato = (f) => JSON.parse(readFileSync(join(dir, "data", f + ".json"), "utf8"));
+const { D, ABILITIES, TYPE_IDS, effect, setData } = await trae("data.js"), { makeMon, evolution, stats } = await trae("mon.js"), { Battle } = await trae("battle.js"), { G } = await trae("core.js"), luna = await trae("luna.js"), { JUEGO } = await trae("juego.js");
+setData({ species: dato("species"), moves: dato("moves"), rigs: dato("rigs") }); JUEGO.condicion = luna.condicion;
+test("las criaturas propias están completas", () => {
+  assert.equal(D.species.length, 162); D.species.forEach((s, i) => { assert.equal(s.no, i + 1); assert.ok(D.rigs[s.id], s.id); assert.ok(ABILITIES[s.ab], s.id); for (const t of s.t) assert.ok(TYPE_IDS.includes(t), s.id); for (const [, k] of s.ls) assert.ok(D.moves[k], `${s.id}: ${k}`); for (const e of s.evo) assert.ok(D.byId[e.to], s.id); });
+  const png = readFileSync(join(dir, "assets/monsters.png")); assert.ok(png.readUInt32BE(20) >= Math.ceil(162 / 16) * 128);
+});
+test("bestia, máquina y espíritu se ganan en ronda", () => { for (const [a, b] of [["bestia", "maquina"], ["maquina", "espiritu"], ["espiritu", "bestia"]]) { assert.equal(effect(a, [b]), 2); assert.equal(effect(b, [a]), 0.5); } });
+test("los iniciales no evolucionan pero crecen", () => { for (const id of ["rumblet", "coglet", "wispurr"]) { assert.deepEqual(D.byId[id].evo, []); const t = (lv) => stats(makeMon(id, lv, { iv: 15, na: 0 })).reduce((a, b) => a + b), f = (lv) => stats(makeMon("fogarron", lv, { iv: 15, na: 0 })).reduce((a, b) => a + b); assert.ok(t(8) < f(8) * 0.92); assert.ok(t(40) > f(40) * 0.97); } });
+test("Selenewt sigue a la luna", () => {
+  assert.ok(luna.brillo(luna.fase(Date.UTC(2024, 0, 25, 18))) > 0.99, "luna llena del 25/1/2024"); assert.ok(luna.brillo(luna.fase(Date.UTC(2024, 3, 8, 18))) < 0.01, "eclipse solar del 8/4/2024");
+  const m = makeMon("selenewt", 26); G.luna = 0.5; assert.equal(evolution(m), "plenewt"); G.luna = 0.02; assert.equal(evolution(m), "novinewt"); assert.equal(evolution(makeMon("selenewt", 25)), null); delete G.luna;
+});
+test("combates al azar con las criaturas nuevas terminan bien", async () => {
+  const L = D.species.slice(151).map((s) => s.id); for (let i = 0; i < 120; i++) { const a = makeMon(L[i % L.length], 40), b = makeMon(L[(i * 7 + 3) % L.length], 40), B = new Battle({ party: [a], foes: [b], ai: 1, trainer: { name: "x" }, ui: new Proxy({}, { get: (_, k) => k === "then" ? undefined : k === "choose" ? async () => ({ t: "move", i: i % a.mv.length }) : async () => null }) }); assert.ok(["win", "lose"].includes(await B.run())); }
+});

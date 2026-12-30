@@ -6,9 +6,10 @@ import json, sys
 from acertijos import BELT, SPIN, Puzzle
 from collections import deque
 from pathlib import Path
+from juntar import fusionar
 
 BASE = Path(__file__).resolve().parent.parent; JUEGO = sys.argv[1] if len(sys.argv) > 1 else None; R = BASE / JUEGO if JUEGO else BASE; J = lambda n: json.loads(((R if (R / "data" / n).exists() else BASE) / "data" / n).read_text())
-M, S, MV, META = J("maps.json"), J("species.json"), J("moves.json"), J("meta.json"); S = {s["id"]: s for s in S} if isinstance(S, list) else S
+M, S, MV, META = J("maps.json"), J("species.json"), J("moves.json"), J("meta.json"); JUEGO and (F := fusionar(JUEGO)) and (S := F["species"], MV := F["moves"]); S = {s["id"]: s for s in S} if isinstance(S, list) else S
 ITEMS = set(META["items"]); bad = []
 def err(*a): bad.append(" ".join(map(str, a)))
 at = lambda m, x, y: m["b"][y * m["w"] + x] if 0 <= x < m["w"] and 0 <= y < m["h"] else None
@@ -87,7 +88,7 @@ for id, (a, b) in GOALS.items():
     if not n: err(id, "acertijo sin solución")
 
 GIFT = set((R / "src/regalos.txt").read_text().split()) if (R / "src/regalos.txt").exists() else set()
-got = {e[0] for m in M.values() for L in m.get("en", {}).values() for e in L} | {n["s"][1:] for m in M.values() for n in m.get("np", []) if n["s"][0] == "#"} | ({"ajito", "axolightl", "fordin"} if JUEGO else {"brotopo", "fosquin", "rizal"}) | GIFT
+got = {e[0] for m in M.values() for L in m.get("en", {}).values() for e in L} | {n["s"][1:] for m in M.values() for n in m.get("np", []) if n["s"][0] == "#"} | ({"rumblet", "coglet", "wispurr"} if JUEGO else {"brotopo", "fosquin", "rizal"}) | GIFT
 grow = True
 while grow:
     new = {e["to"] for s in got for e in S[s].get("evo", [])} - got; got |= new; grow = bool(new)
