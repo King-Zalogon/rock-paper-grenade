@@ -131,7 +131,7 @@ m = ruta("costa", "Camino de la Costa", 42, 26, "pasto", "costa", "playa")
 m.open((2, 4, 40, 22), (0, 12, 2, 2), (40, 10, 2, 2)); m._paths = {"arena": m.rect(2, 18, 40, 3)}; m.path([(0, 12), (12, 12), (12, 7), (26, 7), (26, 14), (34, 14), (34, 10), (41, 10)]).finish_ground().woods("redondo", "pino").water(m.rect(0, 21, 42, 5))
 for x, y in ((16, 10), (16, 13), (20, 10), (30, 4), (30, 7), (8, 4), (8, 7)): m.tree(x, y)
 m.ledge(22, 17, 8).grass((3, 14, 8, 4), (13, 14, 3, 4), (18, 13, 7, 4), (13, 4, 12, 3), (32, 4, 8, 5), (36, 13, 5, 4)).flowers(18).pebbles(8).sign(4, 10, "CAMINO DE LA COSTA|Al este: Bahía Candil.")
-m.tr("Nadadora", "Maite", "nadador", 14, 19, "u", [("dollfin", -1), ("kroki", 0)], "¡El agua está helada y yo también!", "Me hundiste.", "A la noche se ven luces violetas en la bahía. Antes no estaban.", 3).tr("Chica", "Jazmín", "nena", 24, 9, "u", [("parrocket", -1), ("flacono", -1)], "¡Mi Flacono sabe silbar!", "Silbó una derrota.", "¿Vos sos de la Oficina de Voces? ¿Y qué dicen las voces?", 2).tr("Pescador", "Rufino", "pescador", 32, 16, "u", [("fosilin", 0), ("poinchin", 0)], "¡Mis redes! ¡Me rompieron las redes!", "Y ahora el orgullo.", "Dicen que son los Velín. Yo no sé. Un Velín me salvó en el 98.", 2)
+m.tr("Nadadora", "Maite", "nadador", 14, 21, "u", [("dollfin", -1), ("kroki", 0)], "¡El agua está helada y yo también!", "Me hundiste.", "A la noche se ven luces violetas en la bahía. Antes no estaban.", 3).tr("Chica", "Jazmín", "nena", 24, 9, "u", [("parrocket", -1), ("flacono", -1)], "¡Mi Flacono sabe silbar!", "Silbó una derrota.", "¿Vos sos de la Oficina de Voces? ¿Y qué dicen las voces?", 2).tr("Pescador", "Rufino", "pescador", 32, 16, "u", [("fosilin", 0), ("poinchin", 0)], "¡Mis redes! ¡Me rompieron las redes!", "Y ahora el orgullo.", "Dicen que son los Velín. Yo no sé. Un Velín me salvó en el 98.", 2)
 m.item("supercapsula", 39, 19, 2).item("perla", 3, 19).item("antiparalisis", 25, 4)
 m.enc = dict(g=[["flacono", 16, -4, -1], ["zumil", 14, -4, -1], ["nimbel", 14, -4, -1], ["poinchin", 12, -4, -1], ["pual", 14, -4, -1], ["fosilin", 10, -4, -1], ["kroki", 12, -4, -1], ["parrocket", 14, -4, -1]], f=[["dollfin", 34, -4, 0], ["fosilin", 33, -4, 0], ["pharfan", 33, -4, 0]], w=[["dollfin", 50, -3, 1], ["nebufin", 50, -3, 1]]); m.exit("w", 12).exit("e", 10)
 
@@ -144,7 +144,7 @@ faro(2, "Bahía Candil", m, 22, 0, "Una cadena llena de sal cierra el faro. «Pr
 m.bld("centro", 11, 13 - 1, "centro").bld("tienda", 5, 18, "tienda").bld("teja", 11, 20, "candil1").bld("cafe", 24, 18, "candil2").bld("pizarra", 5, 7, "candil3")
 m.cliff(m.rect(33, 2, 5, 4), "marron").cavedoor(35, 5, "gruta2", [6, 16, "u"])
 m.sign(16, 12, "BAHÍA CANDIL|El faro no guía a los barcos. Los barcos vienen por el pescado.").prop("barril", 31, 26).prop("cajon", 32, 26).flowers(16)
-m.npc("pescador", 20, 23, "d", sc="remo", q="!m2", id="remo").npc("pescador", 27, 32, "u", sc="remo3", q="m2").npc("elio", 14, 27, "d", sc="candil_a", mv="r").npc("nadador", 30, 28, "l", sc="candil_b", mv="r").npc("modelo", 10, 27, "r", sc="enc_perla")
+m.npc("pescador", 20, 23, "d", sc="remo", q="!m2", id="remo").npc("pescador", 27, 32, "u", sc="remo3", q="m2").npc("elio", 14, 27, "d", sc="candil_a", mv="r").npc("nadador", 32, 30, "u", sc="candil_b", mv="r").npc("modelo", 10, 27, "r", sc="enc_perla")
 for x, y in ((25, 29), (29, 29), (33, 24), (33, 18)): cosa(m, "violeta", x, y, "!c2_1"); cosa(m, "violeta0", x, y, "c2_1")
 cosa(m, "red", 22, 28, "!c2_2"); cosa(m, "red", 24, 28, "!c2_2"); cosa(m, "red", 5, 28, "c2_2"); cosa(m, "red", 7, 28, "c2_2"); pista(m, "2a", 30, 29)
 cosa(m, "velin", 27, 34, "c2_fin", sc="velin2"); m.npc("admin", 28, 34, "l", sc="vera", q="m2", id="vera"); m.enc = dict(f=[["velin", 30, -3, 0], ["nebufin", 30, -3, 0], ["squink", 20, -3, 0], ["fluoresfin", 20, -3, 0]], w=[["velin", 35, -2, 1], ["nebufin", 35, -2, 1], ["dollfin", 30, -2, 1]])
@@ -159,7 +159,7 @@ for y, row in enumerate(["XXXX.....XXXX", "X...........X", "X...........X", "X^X
         elif ch in "^v<>": g.set(x, y, str("^v<>".index(ch) + 1))
 g.water(C, "gris"); [g.set(x, y, "#") for x, y in C]; g.cliff([(x, 17) for x in range(13) if x not in (5, 6)] + [(x, 3) for x in (0, 1, 2, 3, 9, 10, 11, 12)], "gris", .4)
 puerta(g, 5, 17, "candil", [35, 6, "d"]); cosa(g, "maquina", 6, 4, "!c2_fin", sc="maquina2")
-g.npc("umbra", 5, 5, "d", sc="faroleros2", q="!far2", id="fa1").npc("umbra", 7, 5, "d", sc="faroleros2", q="!far2", id="fa2").tr("Nadador", "Ciro", "nadador", 9, 12, "r", [("nebufin", 0), ("velin", 1)], "¡Acá zumba todo! ¡Zzzzum!", "¡Zzzz! Digo, me dormí.", "Hay dos tipos raros al fondo. Uno llora.", 2)
+g.npc("umbra", 5, 5, "d", sc="faroleros2", q="!far2", id="fa1").npc("umbra", 7, 5, "d", sc="faroleros2", q="!far2", id="fa2").tr("Nadador", "Ciro", "nadador", 12, 12, "l", [("nebufin", 0), ("velin", 1)], "¡Acá zumba todo! ¡Zzzzum!", "¡Zzzz! Digo, me dormí.", "Hay dos tipos raros al fondo. Uno llora.", 2)
 
 # ==================== Este lejano: el mar y Balanza ====================
 m = ruta("mar", "Paso de las Boyas", 50, 28, "pasto", "costa", "agua")

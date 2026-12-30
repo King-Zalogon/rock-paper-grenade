@@ -370,6 +370,8 @@ def pack(root, order=None):
     tid(np.zeros((T, T, 4), "uint8"))
     for m in Map.all.values():
         m.adorn()
+        for n in m.npcs:  # el dibujo del nadador es solo la cabeza: afuera del agua parece una pelota
+            if n["s"] == "nadador" and m.g.getpixel((n["x"] * T + 8, n["y"] * T + 8))[3]: raise SystemExit(f"{m.id}: nadador fuera del agua en {n['x']},{n['y']}")
         L = []
         for im in (m.g, m.o):
             a = np.array(im); a[a[..., 3] == 0] = 0

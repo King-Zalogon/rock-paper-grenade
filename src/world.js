@@ -5,7 +5,7 @@ import { box, char, icon, mon, rect, round, shade, text, textW, white, wrap } fr
 import { chance, makeMon, name, rnd, weighted, xpFor, levelUp } from "./mon.js";
 import { ambient, jingle, music, preload, sfx, space } from "./audio.js";
 import { fight } from "./scene.js";
-import { Parts, air, clouds, darkness, fireflies, phase, shadow } from "./fx.js";
+import { Parts, air, clouds, darkness, fireflies, phase, ripple, shadow } from "./fx.js";
 import { checkEvolutions, mapScreen, nameMon, startMenu } from "./menus.js";
 import { addMon, flag, give, has, healAll, setFlag } from "./state.js";
 import { say, yes } from "./ui.js";
@@ -77,7 +77,7 @@ export class World {
     Q.push([S.y * 16 + p.py + 0.5, CX(), CY(), null, S.map]); this.vida.sprites(Q, cx, cy); if (!p.hide) { Q.py = S.y * 16 + p.py; this.vida.mateSprite(Q, CX() - (this.cam?.[0] || 0), CY() - (this.cam?.[1] || 0)); } Q.sort((a, b) => a[0] - b[0]);
     for (const [, x, y, e, id] of Q) {
       if (x < -48 || x > V.w + 32 || y < -48 || y > V.h + 48) continue; if (e?.vida) { e.vida(x, y); continue; } const c = this.cell(id, e ? e.x : S.x, e ? e.y : S.y);
-      if (e) { if (/^\w/.test(e.n.s)) this.mirror(id, e.x, e.y, x, y, () => char(e.n.s, 0, -18, IDX.indexOf(e.d), e.f)); if (e.n.s[0] !== "*") shadow(x + 8, y + 13, e.n.s[0] === "#" ? 18 : 6); this.sprite(e, x, y); } else { const X = CX() - (this.cam?.[0] || 0), Y = CY() - (this.cam?.[1] || 0); if (p.hide) continue; if (!S.surf) { this.mirror(S.map, S.x, S.y, X, Y, () => char(S.g, 0, -18, S.d, p.f)); shadow(X + 8, Y + 13, p.h ? 5 : 6, p.h ? 0.35 : 0.24); } if (S.surf) { const b = Math.round(Math.sin(G.t / 16)); ctx.fillStyle = "#785030"; ctx.beginPath(); ctx.ellipse(X + 8, Y + 11 + b, 12, 5, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#e8b868"; ctx.beginPath(); ctx.ellipse(X + 8, Y + 9 + b, 12, 5, 0, 0, 7); ctx.fill(); char(S.g, X, Y - 21 + b, S.d, 1); } else char(S.g, X, Y - 18 - p.h, S.d, p.f); }
+      if (e) { const swim = e.n.s === "nadador"; if (swim) ripple(x + 8, y + 14); else if (/^\w/.test(e.n.s)) this.mirror(id, e.x, e.y, x, y, () => char(e.n.s, 0, -18, IDX.indexOf(e.d), e.f)); if (e.n.s[0] !== "*" && !swim) shadow(x + 8, y + 13, e.n.s[0] === "#" ? 18 : 6); this.sprite(e, x, y); } else { const X = CX() - (this.cam?.[0] || 0), Y = CY() - (this.cam?.[1] || 0); if (p.hide) continue; if (!S.surf) { this.mirror(S.map, S.x, S.y, X, Y, () => char(S.g, 0, -18, S.d, p.f)); shadow(X + 8, Y + 13, p.h ? 5 : 6, p.h ? 0.35 : 0.24); } if (S.surf) { const b = Math.round(Math.sin(G.t / 16)); ctx.fillStyle = "#785030"; ctx.beginPath(); ctx.ellipse(X + 8, Y + 11 + b, 12, 5, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#e8b868"; ctx.beginPath(); ctx.ellipse(X + 8, Y + 9 + b, 12, 5, 0, 0, 7); ctx.fill(); char(S.g, X, Y - 21 + b, S.d, 1); } else char(S.g, X, Y - 18 - p.h, S.d, p.f); }
       if ((!e || e.n.s[0] !== "*") && !p.h) this.wade(L, x + cx, y + cy, cx, cy, !e);
     }
     this.parts.draw(-cx, -cy); blit(1); for (const [id, x, y] of L) { const b = D.maps[id], Y = y * 16 - 16 - cy; if (b.c && b.co?.n && Y > -16 && Y < V.h) ctx.drawImage(this.image(id)[1], MX * 16, (MY - 1) * 16, b.w * 16, 16, x * 16 - cx, Y, b.w * 16, 16); } // las copas de la primera fila asoman sobre el mapa de arriba
@@ -171,7 +171,7 @@ export class World {
   sprite(e, x, y) {
     const s = e.n.s; if (s === "*barrera") return gate(e.n, x, y, D.maps[e.map].gs); if (s === "*bocha") return tile("bocha", x, y); if (JUEGO.dibujar?.(e, x, y)) return;
     if (s === "*item") return void (e.n.dy || ctx.drawImage(IMG.objetos, 0, 0, 16, 16, x, y, 16, 16)); if (s === "*arbusto") return void ctx.drawImage(IMG.objetos, 16, 0, 16, 16, x, y, 16, 16); if (s === "*piedra") return void ctx.drawImage(IMG.objetos, 32, 0, 16, 16, x, y, 16, 16);
-    if (s[0] === "#") return void mon(s.slice(1), x - 24, y - 48 + Math.round(Math.sin(G.t / 20) * 2)); if (s[0] === "~") return void icon(s.slice(1), x - 4, y - 8); char(s, x, y - 18, IDX.indexOf(e.d), e.f);
+    if (s[0] === "#") return void mon(s.slice(1), x - 24, y - 48 + Math.round(Math.sin(G.t / 20) * 2)); if (s[0] === "~") return void icon(s.slice(1), x - 4, y - 8); char(s, x, y - (s === "nadador" ? 12 : 18), IDX.indexOf(e.d), e.f);
   }
   update() {
     if (!this.S) return; this.S.time += 1 / 60; if (G.t % 90 === 0 && !G.bot) { this.wet = rainy(this.S.map, this.m); this.hear(); } if (this.wet && G.t % 1500 === 30) sfx("trueno"); this.parts.update(); this.steps(); if (this.busy) { this.idle = 0; return; } this.vida.update(); if (this.p.px || this.p.py || this.plan) { this.idle = 0; this.hint = null; } else if (++this.idle === 60 && S0(this.S)) { const o = objective(); this.hint = o && !o.pista && !o.elegir ? route(this, objectiveTarget(o).goal) : null; } if (G.t % 600 === 0) { const h = new Date().getHours(); this.night = h >= 20 || h < 6; }
@@ -247,7 +247,7 @@ export class World {
     const S = this.S; for (const e of this.list(S.map)) {
       if (!e.n.tr || flag(e.n.id) || !this.vis(e) || !e.n.see || e.mov) continue; const [dx, dy] = DIR[e.d]; let k = 0;
       for (let i = 1; i <= e.n.see; i++) { const x = e.x + dx * i, y = e.y + dy * i; if (x === S.x && y === S.y) { k = i; break; } const c = this.cell(S.map, x, y); if (c === "#" || c === null || this.at(S.map, x, y)) break; }
-      if (!k) continue; await this.script(async () => { music("encuentro"); sfx("alerta"); await this.emote(e); const d0 = e.d; let n = 0; for (; n < k - 1; n++) { const c = this.cell(e.map, e.x + dx, e.y + dy); if (c === "w" && e.n.s !== "nadador") break; await this.walk(e, d0, 10); } this.dir = OPP[e.d]; await this.trainer(e); while (n-- > 0) await this.walk(e, OPP[d0], 10); e.d = d0; }); return true;
+      if (!k) continue; await this.script(async () => { music("encuentro"); sfx("alerta"); await this.emote(e); const d0 = e.d; let n = 0; for (; n < k - 1; n++) { const c = this.cell(e.map, e.x + dx, e.y + dy); if ((c === "w") !== (e.n.s === "nadador")) break; await this.walk(e, d0, 10); } this.dir = OPP[e.d]; await this.trainer(e); while (n-- > 0) await this.walk(e, OPP[d0], 10); e.d = d0; }); return true;
     } return false;
   }
   async emote(e, k = "!") { this.bub = [e, k, G.t]; await wait(36); this.bub = null; }
