@@ -85,5 +85,7 @@ export function air(base, cx, cy, n = 20) {
 export function fireflies(cx, cy) { dots(24, (i, x, y) => { const k = Math.sin(G.t * 0.04 + i * 2.3); if (k < 0) return; const X = mod(x * 1.7 + Math.sin(G.t * 0.013 + i) * 14 - cx, V.w + 30) - 15 | 0, Y = mod(y * 2.1 + Math.cos(G.t * 0.017 + i) * 9 - cy, V.h + 30) - 15 | 0; ctx.globalAlpha = k * 0.3; ctx.fillStyle = "#d8ff70"; ctx.fillRect(X - 1, Y - 1, 3, 3); ctx.globalAlpha = k; ctx.fillStyle = "#f8ffc0"; ctx.fillRect(X, Y, 1, 1); }); ctx.globalAlpha = 1; }
 /** Sombra ovalada bajo un personaje. */
 export function shadow(x, y, r = 6, a = 0.24) { ctx.globalAlpha = a; ctx.fillStyle = "#081018"; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.42, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+/** Ondas alrededor de quien nada. */
+export function ripple(x, y) { ctx.strokeStyle = "#e8f8ff"; ctx.lineWidth = 1; for (const o of [0, 0.5]) { const k = (G.t / 90 + o) % 1; ctx.globalAlpha = 0.7 * (1 - k); ctx.beginPath(); ctx.ellipse(x, y, 6 + k * 6, 2.5 + k * 2.5, 0, 0, 7); ctx.stroke(); } ctx.globalAlpha = 1; }
 
 export const typeColor = (t) => TYPES[t][1];
