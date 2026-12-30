@@ -74,7 +74,7 @@ class Map:
 
     def __init__(s, id, name, w, h, base="pasto", music="ruta", bg="pasto", kind="out", **kw):
         s.id, s.name, s.w, s.h, s.base, s.music, s.bg, s.kind, s.kw = id, name, w, h, base, music, bg, kind, kw
-        s.g = Image.new("RGBA", (w * T, h * T), (0, 0, 0, 255)); s.o = Image.new("RGBA", (w * T, h * T))
+        s.g = Image.new("RGBA", (w * T, h * T), (0, 0, 0, 255)); s.o = Image.new("RGBA", (w * T, h * T)); s.c = Image.new("RGBA", (w * T, T))  # c: copas que asoman por arriba del mapa
         s.b = [["."] * w for _ in range(h)]; s.r = random.Random(zlib.crc32(id.encode()))
         s.warps, s.npcs, s.signs, s.trig, s.exits, s.con, s.enc = [], [], [], [], {}, {}, {}; s.bt, s.props = [], []
         s.pathm = set(); s.openm = None; s.keep = set(); s.spawns = {}
@@ -169,6 +169,7 @@ class Map:
         im = s.art.get("outdoor_nature", *TREE[kind.split(":")[0]], 2, 3)
         if ":" in kind: im = s.tint(im, kind.split(":")[1])
         s.paste(im, x, y - 1, 1)
+        if y == 0: s.c.alpha_composite(im.crop((0, 0, im.width, T)), (x * T, 0)) if 0 <= x < s.w - 1 else None
         for i, j in s.rect(x, y, 2, 2): s.set(i, j, "#")
 
     @staticmethod
@@ -376,6 +377,8 @@ def pack(root, order=None):
         d = dict(n=m.name, w=m.w, h=m.h, k=m.kind, mu=m.music, bg=m.bg, g=L[0], o={i: t for i, t in enumerate(L[1]) if t}, b="".join("".join(r) for r in m.b), base=m.base)
         for k, v in (("wp", m.warps), ("np", m.npcs), ("sg", m.signs), ("tg", m.trig), ("co", m.con), ("en", m.enc), ("sp", m.spawns), ("bt", m.bt), ("li", m.lights), ("fa", [[x, y] for n, x, y in m.props if n == "farol"]), ("bl", [q[:4] for q in m.houses] if m.kind == "out" else 0)):
             if v: d[k] = v
+        a = np.array(m.c); a[a[..., 3] == 0] = 0; c = {x: t for x in range(m.w) if (t := tid(a[:, x * T:x * T + T]))}
+        if c: d["c"] = c
         d.update(m.kw); data[m.id] = d
     cols = 64; atlas = Image.new("RGBA", (cols * T, (len(tiles) + cols - 1) // cols * T))
     for i, t in enumerate(tiles): atlas.paste(Image.fromarray(t), (i % cols * T, i // cols * T))
