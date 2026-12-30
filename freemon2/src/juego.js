@@ -11,7 +11,8 @@ export const JUEGO = {
     barco: "candil", tierra: [[90, 60, 0.9], [60, 92, 0.8], [140, 70, 0.9], [150, 118, 0.8], [90, 104, 0.8], [130, 34, 0.7], [90, 30, 0.7], [204, 102, 0.8]], volcan: [142, 108],
     bioma: (x, y) => { if (y < 38) return 3; if (x < 88 && y > 44) return 1; if (y > 104) return 2; if (Math.hypot(x - 118, y - 56) < 16) return 4; return 0; },
   },
-  imagenes: ["cosas"],
+  imagenes: ["cosas", "andar"],
+  andar: { hoja: "andar", ids: ["rumblet", "coglet", "wispurr"], flotan: ["wispurr"] }, // caminan en cuatro direcciones; los arma criaturas.py en este orden
   caras: { Bento: "bombero", Remo: "pescador", Ohm: "cientifica", Melisa: "florista", Silencio: "monje", "Juez Fiel": "mago", Fiscal: "empresario", Nahuel: "discipulo", Amparo: "modelo", Alma: "moza", Cruz: "soldado", Mecha: "umbra", "Fósforo": "umbra", Lola: "nena", Evaristo: "coleccionista", Inspector: "soldado", Eusebio: "capitan", Obrero: "minero", Mora: "nena", Dora: "abuela", "Simón": "nene", Chola: "abuela", Cata: "nena", Perla: "modelo", "Nélida": "abuela", Tuca: "nene", Lucho: "nene", Emi: "nena", Teo: "nene" },
   objetos: { caracola: { n: "Caracola de Marea", k: "util", p: 2100, d: "Suena a mar profundo. A cierta criatura lunar le interesa desde el nivel 26.", u: { evo: 1 }, icono: "perla" } },
   cambios: { plenewt: "selenautilus", novinewt: "selenutria" }, // nombres de la primera versión de la línea de Selenewt
