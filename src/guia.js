@@ -1,6 +1,6 @@
 // La historia paso a paso: qué sigue, dónde es y las páginas de la Bitácora de Inés.
 import { G } from "./core.js";
-import { flag } from "./state.js";
+import { flag, picked } from "./state.js";
 import { target } from "./ruta.js";
 
 // [bandera que se enciende al cumplirlo, mapa, destino ("x,y", personaje o "*"), objetivo que se muestra]
@@ -39,3 +39,7 @@ export const PAGES = [
 ];
 /** Páginas ya legibles. */
 export const pages = () => !flag("dex") ? 0 : 1 + [1, 2, 3, 4, 5, 6, 7, 8].filter((k) => flag("m" + k)).length;
+/** La segunda hoja del Diario: nombre, qué dice vacía, cuánto falta y las páginas [título, texto]. */
+export const cuaderno = () => ({ tab: "BITÁCORA", vacio: "Todavía no tenés la Bitácora.", cuenta: `${pages()} de 9`, L: PAGES.slice(0, pages()) });
+/** Frases que resumen las decisiones tomadas, para el Diario. */
+export const elegido = () => [flag("d_beto") && (picked("d_beto") === 1 ? "Dejaste ir a Beto" : "Beto devolvió todo"), flag("d_torre") && (picked("d_torre") === 1 ? "Calmaste a los espíritus" : "Corriste tras Vera"), flag("d_nox") && (picked("d_nox") === 1 ? "Entendiste a Nox" : "Le dijiste que no a Nox")].filter(Boolean);

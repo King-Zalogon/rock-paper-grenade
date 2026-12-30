@@ -8,8 +8,9 @@ import { evolution, evolve, gender, levelUp, maxHp, movesAt, name, stats, xpFor 
 import { cry, jingle, music, resumeMusic, setVolume, sfx, Audio2 } from "./audio.js";
 import { amount, ask, input, menu, names, say, yes } from "./ui.js";
 import { ENCARGOS, progress, ready, total } from "./encargos.js";
-import { PAGES, objective, pages } from "./guia.js";
-import { BOX, BOXES, GYMS, badges, clock, exportCode, flag, give, has, importCode, picked, pocket, save, take } from "./state.js";
+import { cuaderno, elegido, objective } from "./guia.js";
+import { JUEGO } from "./juego.js";
+import { BOX, BOXES, badges, clock, exportCode, flag, give, has, importCode, pocket, save, take } from "./state.js";
 
 /** Encabezado de pantalla. Tocarlo vale por B. */
 const head = (t, r) => { ctx.save(); ctx.translate(0, -topY()); rect(-V.ox, 0, V.w, 16, "#283848"); rect(-V.ox, 16, V.w, 1, "#d8b048"); round(3, 2, 14, 12, "#50688c"); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.moveTo(6, 8); ctx.lineTo(12, 4); ctx.lineTo(12, 12); ctx.fill(); white(t, 22, 3); if (r) white(r, W - 6, 3, 2); ctx.restore(); };
@@ -91,13 +92,13 @@ export async function useOn(id, m) {
 }
 
 // ---------- Diario ----------
-/** Tres hojas: qué sigue en la historia, la Bitácora de Inés y los encargos. */
+/** Tres hojas: qué sigue en la historia, el cuaderno de cada juego y los encargos. */
 export async function diaryScreen() {
-  let tab = 0, i = 0; const T = ["HISTORIA", "BITÁCORA", "ENCARGOS"], o = objective(), P = pages(), Q = Object.entries(ENCARGOS).filter(([id]) => G.S.enc?.[id]).sort((a, b) => G.S.enc[a[0]].s - G.S.enc[b[0]].s), n = () => [1, Math.max(1, P), Math.max(1, Q.length)][tab]; i = 0;
+  let tab = 0, i = 0; const T = ["HISTORIA", cuaderno().tab, "ENCARGOS"], o = objective(), C = cuaderno(), P = C.L.length, Q = Object.entries(ENCARGOS).filter(([id]) => G.S.enc?.[id]).sort((a, b) => G.S.enc[a[0]].s - G.S.enc[b[0]].s), n = () => [1, Math.max(1, P), Math.max(1, Q.length)][tab]; i = 0;
   const l = push({ draw() {
-    backdrop("#8a6a50", "#7e6048"); head("DIARIO", tab === 1 ? `${P} de 9` : tab === 2 ? `${total()[0]} de ${total()[1]}` : ""); T.forEach((t, k) => { round(4 + k * 78, 19, 76, 13, k === tab ? "#f0a030" : "#5a4030"); white(t, 42 + k * 78, 21, 1); });
-    if (tab === 0) { box(4, 35, W - 8, 121); text("Lo que sigue", 14, 43, "#a05020"); wrap(o ? o.t : "La historia terminó, pero la aventura no: completá la FreeDex, los encargos y la Liga.", 210).forEach((s, k) => text(s, 14, 57 + k * 13)); if (o) text(`Dónde: ${names(D.maps[o.map].n)}`, 14, 98, "#3868a8"); text("Lo que elegiste", 14, 114, "#a05020"); const c = [flag("d_beto") && (picked("d_beto") === 1 ? "Dejaste ir a Beto" : "Beto devolvió todo"), flag("d_torre") && (picked("d_torre") === 1 ? "Calmaste a los espíritus" : "Corriste tras Vera"), flag("d_nox") && (picked("d_nox") === 1 ? "Entendiste a Nox" : "Le dijiste que no a Nox")].filter(Boolean); wrap(c.length ? c.join(". ") + "." : "Todavía nada importante. Ya va a llegar.", 210).slice(0, 2).forEach((s, k) => text(s, 14, 127 + k * 12, "#606068")); }
-    if (tab === 1) { rect(8, 35, 224, 121, "#5a3a28"); rect(11, 37, 218, 117, "#f4e8c8"); if (!P) text("Todavía no tenés la Bitácora.", 22, 48, "#806040", null); else { const [t, x] = PAGES[i]; text(t, 22, 43, "#8a4a20", null); wrap(names(x), 198).forEach((s, k) => text(s, 22, 58 + k * 13, "#4a3830", null)); if (P > 1) text(`${i + 1}/${P} ▶`, 222, 141, "#8a4a20", null, 2); } }
+    backdrop("#8a6a50", "#7e6048"); head("DIARIO", tab === 1 ? C.cuenta : tab === 2 ? `${total()[0]} de ${total()[1]}` : ""); T.forEach((t, k) => { round(4 + k * 78, 19, 76, 13, k === tab ? "#f0a030" : "#5a4030"); white(t, 42 + k * 78, 21, 1); });
+    if (tab === 0) { box(4, 35, W - 8, 121); text("Lo que sigue", 14, 43, "#a05020"); wrap(o ? o.t : "La historia terminó, pero la aventura no: todavía quedan criaturas y encargos.", 210).forEach((s, k) => text(s, 14, 57 + k * 13)); if (o) text(`Dónde: ${names(D.maps[o.map].n)}`, 14, 98, "#3868a8"); text("Lo que elegiste", 14, 114, "#a05020"); const c = elegido(); wrap(c.length ? c.join(". ") + "." : "Todavía nada importante. Ya va a llegar.", 210).slice(0, 2).forEach((s, k) => text(s, 14, 127 + k * 12, "#606068")); }
+    if (tab === 1) { rect(8, 35, 224, 121, "#5a3a28"); rect(11, 37, 218, 117, "#f4e8c8"); if (!P) wrap(C.vacio, 198).forEach((s, k) => text(s, 22, 48 + k * 13, "#806040", null)); else { const [t, x] = C.L[i]; text(t, 22, 43, "#8a4a20", null); wrap(names(x), 198).forEach((s, k) => text(s, 22, 58 + k * 13, "#4a3830", null)); if (P > 1) text(`${i + 1}/${P} ▶`, 222, 141, "#8a4a20", null, 2); } }
     if (tab === 2) { box(4, 35, W - 8, 74); const top = Math.max(0, Math.min(i - 2, Q.length - 5)); if (!Q.length) wrap("Todavía no aceptaste encargos. Buscá a la gente que tiene un signo amarillo sobre la cabeza.", 206).forEach((s, k) => text(s, 14, 43 + k * 13, "#606068")); Q.slice(top, top + 5).forEach(([id, q], k) => { const d = G.S.enc[id].s === 2, y = 41 + k * 13; if (top + k === i) round(8, y - 1, W - 16, 13, "#f8e0a0"); text(q.t, 14, y, d ? "#90a090" : "#404048"); text(d ? "Listo" : ready(id) ? "¡Cobrar!" : `${progress(id)}/${q.c}`, 226, y, d ? "#58a050" : ready(id) ? "#d06010" : "#3868a8", null, 2); }); box(4, 111, W - 8, 46); const q = Q[i]?.[1]; if (q) { text(`${q.n}, ${q.en}`, 14, 117, "#3868a8"); wrap(q.pide, 208).slice(0, 2).forEach((s, k) => text(s, 14, 130 + k * 12)); } }
   }, tap(x, y) { if (y < 18) return void press("b"); if (y < 34) { tab = Math.max(0, Math.min(2, Math.floor((x - 4) / 78))); i = 0; sfx("mover"); return; } if (tab === 1) return void press(x > 110 ? "down" : "up"); if (tab === 2 && y < 109) { const top = Math.max(0, Math.min(i - 2, Q.length - 5)), k = top + Math.floor((y - 40) / 13); if (Q[k]) { i = k; sfx("mover"); } } } }); flush();
   for (;;) { const b = await btn(); if (b === "left" || b === "right") { tab = (tab + (b === "left" ? 2 : 1)) % 3; i = 0; } else if (b === "up") i = (i + n() - 1) % n(); else if (b === "down" || (b === "a" && tab === 1)) i = (i + 1) % n(); else if (b === "a") continue; else { drop(l); sfx("no"); return; } sfx("mover"); }
@@ -200,22 +201,20 @@ export async function shop(L = stock()) {
 }
 
 // ---------- Mapa de la región y vuelo ----------
-export const TOWNS = { albor: [52, 128], sauce: [52, 104], roble: [52, 76], coral: [104, 82], voltaje: [104, 50], jacaranda: [70, 50], bruma: [70, 24], forja: [150, 42], nevada: [152, 18], cenit: [196, 34], meseta: [210, 20] };
-const POS = { ruta1: [52, 116], ruta2: [52, 94], bosque: [52, 86], ruta3: [78, 80], ruta4: [104, 68], tunel: [104, 60], ruta5: [87, 50], ruta6: [70, 37], ruta7: [110, 33], ruta8: [151, 30], ruta9: [174, 24], ruta10: [203, 26] };
+const { TOWNS, ROADS, POS } = JUEGO;
 export async function mapScreen(fly) {
-  const S = G.S, here = POS[S.map] || TOWNS[S.map] || TOWNS[S.door?.[0]] || POS[S.door?.[0]] || TOWNS.albor; const L = Object.keys(TOWNS).filter((k) => S.visited[k]); let i = Math.max(0, L.indexOf(S.door?.[0] || S.map));
-  const ROADS = [["albor", "sauce"], ["sauce", "roble"], ["roble", "coral"], ["coral", "voltaje"], ["voltaje", "jacaranda"], ["jacaranda", "bruma"], ["bruma", "forja"], ["forja", "nevada"], ["nevada", "cenit"], ["cenit", "meseta"]];
+  const S = G.S, here = POS[S.map] || TOWNS[S.map] || TOWNS[S.door?.[0]] || POS[S.door?.[0]] || Object.values(TOWNS)[0]; const L = Object.keys(TOWNS).filter((k) => S.visited[k]); let i = Math.max(0, L.indexOf(S.door?.[0] || S.map));
   const l = push({ draw() {
     asTop(); cover(() => regionMap(V.ox, topY(l), TOWNS, ROADS));
     for (const [k, [x, y]] of Object.entries(TOWNS)) { const on = S.visited[k]; round(x - 6, y - 5, 12, 12, "#18203480"); round(x - 6, y - 6, 12, 11, "#283848"); round(x - 5, y - 5, 10, 9, "#f8f4e8"); rect(x - 4, y - 1, 8, 4, on ? "#fff0c8" : "#c8c8cc"); for (let j = 0; j < 4; j++) rect(x - 1 - j, y - 4 + j, 2 + j * 2, 1, on ? "#e84830" : "#8890a0"); rect(x - 1, y + 1, 2, 2, "#785030"); } const [hx, hy] = here; if (G.t % 40 < 28) char(S.g, hx - 8, hy - 26, 0, 1);
-    const t = L[i]; if (t) { const [x, y] = TOWNS[t]; ctx.strokeStyle = "#fff060"; ctx.strokeRect(x - 7.5, y - 7.5, 15, 15); } box(0, H - 24, W, 24); text(t ? D.maps[t].n : "Región de Liria", 10, H - 17); text(fly ? "A: volar   B: volver" : "B: volver", W - 10, H - 17, "#707078", "#d0d0c8", 2);
+    const t = L[i]; if (t) { const [x, y] = TOWNS[t]; ctx.strokeStyle = "#fff060"; ctx.strokeRect(x - 7.5, y - 7.5, 15, 15); } box(0, H - 24, W, 24); text(t ? D.maps[t].n : JUEGO.region, 10, H - 17); text(fly ? "A: volar   B: volver" : "B: volver", W - 10, H - 17, "#707078", "#d0d0c8", 2);
   }, tap(x, y) { const k = L.map((n, j) => [Math.hypot(TOWNS[n][0] - x, TOWNS[n][1] - y), j]).sort((a, b) => a[0] - b[0])[0]; if (!k || k[0] > 14) return void (y > H - 24 && press(x < 150 ? "a" : "b")); if (k[1] === i && fly) press("a"); else { i = k[1]; sfx("mover"); } } }); flush();
   for (;;) { const b = await btn(); if (["up", "right"].includes(b)) i = (i + 1) % L.length; else if (["down", "left"].includes(b)) i = (i + L.length - 1) % L.length; else if (b === "a" && fly) { sfx("ok"); drop(l); return L[i]; } else { sfx("no"); drop(l); return null; } sfx("mover"); }
 }
 
 // ---------- Carnet, opciones, guardado ----------
 export async function cardScreen() {
-  const S = G.S; const l = push({ draw() { backdrop("#6878c0", "#606fb4"); box(8, 8, W - 16, H - 16); text("CARNET DE ENTRENADOR", 20, 16, "#3868a8"); text(`N.° ${S.id}`, 220, 16, "#707078", "#d0d0c8", 2); text(`Nombre: ${S.name}`, 20, 34); text(`Dinero: $${S.money}`, 20, 48); text(`FreeDex: ${Object.keys(S.dex.own).length} de ${D.species.length}`, 20, 62); text(`Tiempo: ${clock()}`, 20, 76); if (S.fama.length) text(`Campeonatos: ${S.fama.length}`, 20, 90, "#c08010"); trainer(S.g, 156, 30); for (let k = 0; k < 8; k++) { const x = 20 + k * 25.5, on = flag("m" + (k + 1)); badge(k, x, 112, on); } } });
+  const S = G.S; const l = push({ draw() { backdrop("#6878c0", "#606fb4"); box(8, 8, W - 16, H - 16); text(JUEGO.carnet, 20, 16, "#3868a8"); text(`N.° ${S.id}`, 220, 16, "#707078", "#d0d0c8", 2); text(`Nombre: ${S.name}`, 20, 34); text(`Dinero: $${S.money}`, 20, 48); text(`FreeDex: ${Object.keys(S.dex.own).length} de ${D.species.length}`, 20, 62); text(`Tiempo: ${clock()}`, 20, 76); if (S.fama.length) text(`Campeonatos: ${S.fama.length}`, 20, 90, "#c08010"); trainer(S.g, 156, 30); for (let k = 0; k < 8; k++) { const x = 20 + k * 25.5, on = flag("m" + (k + 1)); badge(k, x, 112, on); } } });
   flush(); await btn(); drop(l); sfx("no");
 }
 const BC = [["#b08a48", "#7a5a28"], ["#4a90e8", "#2858a8"], ["#f0c828", "#a88010"], ["#60c058", "#2c7c30"], ["#8060a8", "#4c3070"], ["#a0a8b8", "#606878"], ["#90e0f0", "#4898b0"], ["#f070b0", "#a03070"]];
@@ -230,7 +229,7 @@ export async function optionsScreen() {
   }
 }
 export function codeBox(title, val) { return new Promise((res) => { const f = document.getElementById("codigo"), t = f.querySelector("textarea"); f.querySelector("label").textContent = title; t.value = val; t.readOnly = !!val; f.hidden = false; t.focus(); t.select(); const c = f.querySelector("[data-copiar]"); c.hidden = !val; c.onclick = () => { t.select(); navigator.clipboard?.writeText(val).then(() => { c.textContent = "¡Copiado!"; }).catch(() => document.execCommand("copy")); }; f.onsubmit = (e) => { e.preventDefault(); f.hidden = true; c.textContent = "Copiar"; flush(); res(val ? null : t.value.trim()); }; }); }
-export async function saveScreen() { const S = G.S; const l = push({ draw() { box(4, 4, 128, 64); text(D.maps[S.map].n, 14, 11, "#3868a8"); text(`${S.name}   Medallas: ${badges()}`, 14, 25); text(`FreeDex: ${Object.keys(S.dex.own).length}`, 14, 38); text(`Tiempo: ${clock()}`, 14, 51); } }); if (await yes("¿Guardar la partida?")) { const ok = save(); sfx("guardar"); await say(ok ? "¡Partida guardada!" : "Este navegador no deja guardar. Usá «Copiar partida» en Opciones."); } drop(l); }
+export async function saveScreen() { const S = G.S; const l = push({ draw() { box(4, 4, 128, 64); text(D.maps[S.map].n, 14, 11, "#3868a8"); text(`${S.name}   ${JUEGO.luces}: ${badges()}`, 14, 25); text(`FreeDex: ${Object.keys(S.dex.own).length}`, 14, 38); text(`Tiempo: ${clock()}`, 14, 51); } }); if (await yes("¿Guardar la partida?")) { const ok = save(); sfx("guardar"); await say(ok ? "¡Partida guardada!" : "Este navegador no deja guardar. Usá «Copiar partida» en Opciones."); } drop(l); }
 
 /** Dibujitos de los botones del menú, de unos 16x14 puntos. */
 const GLYPH = {

@@ -28,4 +28,6 @@ Los instrumentos son del banco FluidR3 GM, de Frank Wen, con licencia MIT ([lice
 
 ## Código, guion y mapas
 
+Vale para los dos juegos del repositorio, FreeMon y FreeMon 2.
+
 Escritos por Claude para este proyecto, por encargo de Zalo. Los paisajes de los combates, el agua, el pasto alto y el mapa de la región también se dibujan por código (`src/paisaje.js`).

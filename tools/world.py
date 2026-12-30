@@ -1,36 +1,9 @@
 """La región de Liria: ciudades, rutas, cuevas, interiores, entrenadores y encuentros."""
-from acertijos import arrows, rooms
 from mapkit import Map, connect
-
-WOOD, WOOD2, STONE, TILE = (0, 7), (2, 7), (20, 14), [(8, 14), (11, 16)]
-WALLS = dict(casa=(0, 0), crema=(7, 0), rosa=(14, 0), verde=(21, 0), blanca=(21, 7), metal=(14, 7), gris=(0, 14), violeta=(7, 14), azul=(14, 14), madera=(21, 14), hielo=(0, 21), negro=(7, 21),
-             hojas=(14, 21), piedra=(21, 21), sombra=(0, 28), ladrillo=(7, 28), rayas=(14, 28), salmon=(21, 28), fuego=(21, 35), agua=(14, 42))
-
-
-def out(*a, **k): return Map(*a, **k)
-
-
-def casa(id, name, npcs=(), wall="crema", floor=WOOD, w=9, h=8, style=0, music="pueblo"):
-    m = Map(id, name, w, h, kind="in", music=music, bg="interior").room(WALLS[wall], floor)
-    if style == 0: m.prop("cocina", 0, 2).prop("lampara", 5, 2).prop("mesa", 1, 3).prop("planta", w - 1, 2)
-    elif style == 1: m.prop("libros", 0, 2).prop("libros2", 2, 2).prop("tv", 5, 2).prop("alfombra", 3, 4).prop("planta", 0, 5)
-    elif style == 2: m.prop("estante", 0, 2).prop("lampara", 4, 2).prop("cama", w - 1, 3).prop("mesita", 3, 4).prop("maceta", 0, h - 2)
-    elif style == 3: m.prop("tv", 0, 2).prop("sillon", 0, 5).prop("cama", w - 1, 3).prop("computadora", w - 3, 2).prop("tapete", 4, 4)
-    for n in npcs: m.npc(*n[0], **n[1]) if isinstance(n[0], tuple) else m.npc(*n)
-    return m.mat(w // 2 - 1)
-
+from planos import *  # noqa: F403
 
 # ==================== Interiores compartidos ====================
-c = Map("centro", "Centro FreeMon", 13, 9, kind="in", music="centro", bg="interior").room(WALLS["blanca"], [(9, 3), (9, 4)])
-c.prop("curadora", 2, 2).prop("mostrador", 4, 3).prop("planta", 0, 2).prop("planta", 12, 2).prop("pc", 9, 2).prop("sillon", 0, 5).prop("expendedora", 11, 2).prop("alfombra_r", 5, 5).mat(5)
-c.b[2][5] = c.b[2][6] = "."; c.npc("enfermera", 6, 3, "d", sc="curar"); c.b[4][6] = "#"; c.b[4][5] = "#"
-c.look(6, 4, "!curar").look(5, 4, "!curar").look(9, 3, "!pc").look(10, 3, "!pc")
-c.npc("abuela", 2, 7, "r", "¿Sabías que si dejás a tus FreeMon en el primer lugar del equipo salen a pelear primero?|A mí me lo dijo mi nieto y me cambió la vida.")
-c.npc("cartero", 11, 6, "l", "La computadora guarda a todos los FreeMon que no entran en tu equipo.|¡Usala sin miedo, es gratis!", mv="r")
-t = Map("tienda", "Tienda", 11, 8, kind="in", music="tienda", bg="interior").room(WALLS["agua"], [(8, 3), (8, 4)])
-t.prop("mostrador2", 0, 4).prop("gondola", 4, 2).prop("gondola", 6, 2).prop("gondola2", 8, 2).prop("libros", 7, 4).prop("maceta", 10, 6).mat(5)
-t.npc("vendedor", 1, 3, "d", sc="tienda"); t.look(1, 5, "!tienda").look(0, 5, "!tienda")
-t.npc("campista", 9, 6, "l", "Las cápsulas funcionan mejor si el FreeMon está cansado, dormido o paralizado.|¡Bajale la vida antes de tirar!")
+comunes()
 
 # ==================== Pueblo Albor ====================
 m = out("albor", "Pueblo Albor", 24, 20, music="albor", fly=[6, 9])
@@ -145,24 +118,6 @@ m.tr("Chica", "Abril", "nena", 9, 11, "l", [("eco", 17), ("copin", 17)], "¡Mis 
 m.obst("arbusto", 20, 7).item("tm:golpe_aereo", 21, 6).item("antiparalisis", 4, 30)
 m.enc = dict(g=[["flacono", 12, 16, 19], ["pantherafira", 12, 16, 19], ["zumil", 14, 16, 19], ["cardiling", 12, 16, 19], ["bambu", 12, 16, 19], ["caper", 10, 16, 19], ["ajito", 14, 16, 19], ["coralin", 14, 16, 19]]); m.exit("s", 12)
 
-
-def puerta(m, x, y, to="@", at=None):
-    """Salida de dos celdas en el borde de abajo de una cueva, con luz entrando."""
-    from PIL import Image
-    for i in (0, 1):
-        m.fill(x + i, y, 1, 1, m.base); m.set(x + i, y, "."); m.warp(x + i, y, to, at)
-        for r in range(16): m.g.alpha_composite(Image.new("RGBA", (16, 1), (255, 255, 230, 14 * r)), ((x + i) * 16, y * 16 + r))
-
-
-def cave(id, name, w, h, opens, base="gris", style="gris", music="cueva", bg="cueva", dark=.42, enc=None, **k):
-    m = Map(id, name, w, h, kind="cave", base=base, music=music, bg=bg, **k); m.fill(0, 0, w, h, base); m.open(*opens)
-    m.cliff({(x, y) for x in range(w) for y in range(h)} - m.openm, style, dark)
-    if enc:
-        m.enc = enc
-        for x, y in m.openm: m.set(x, y, "c")
-    return m
-
-
 m = cave("tunel", "Túnel Eco", 40, 34, [(18, 28, 6, 5), (6, 24, 18, 5), (6, 14, 5, 10), (6, 12, 14, 4), (16, 6, 5, 7), (16, 4, 18, 4), (29, 4, 5, 14), (22, 15, 12, 4), (22, 19, 4, 4), (13, 18, 6, 4), (29, 22, 7, 6), (31, 18, 3, 4), (4, 4, 8, 4), (8, 8, 3, 4)],
          enc=dict(g=[["noctula", 20, 18, 21], ["eco", 18, 18, 21], ["guijin", 16, 18, 21], ["grintot", 14, 18, 21], ["pizcar", 12, 18, 21], ["boltnu", 14, 18, 21], ["poinchin", 6, 18, 21]]))
 puerta(m, 20, 33, "ruta4", [13, 5, "d"])
@@ -256,7 +211,6 @@ TOR = dict(g=[["garbita", 24, 30, 33], ["noctalo", 18, 30, 33], ["banling", 22, 
 a = cave("torre1", "Torre del Recuerdo 1P", 20, 18, [(4, 4, 12, 12), (8, 16, 4, 1)], music="mazmorra", bg="noche", enc=TOR, dark=.3); puerta(a, 9, 17); a.spawns["in"] = [9, 15, "u"]
 b = cave("torre2", "Torre del Recuerdo 2P", 20, 18, [(4, 4, 12, 12)], music="mazmorra", bg="noche", enc=TOR, dark=.3)
 d = cave("torre3", "Torre del Recuerdo 3P", 20, 16, [(4, 4, 12, 10)], music="mazmorra", bg="noche", dark=.3)
-def stair(p, x, y, to, at, up=True): p.paste(p.art.get("set pieces", 10, 24.4 if up else 26, 1, 1.6 if up else 1), x, y - (.6 if up else 0)); p.set(x, y, "."); p.warp(x, y, to, at)
 stair(a, 15, 4, "torre2", [14, 5, "l"]); stair(b, 15, 4, "torre1", [14, 5, "l"], False); stair(b, 4, 15, "torre3", [5, 12, "r"]); stair(d, 4, 13, "torre2", [5, 14, "r"], False)
 for p, L in ((a, [(5, 6), (8, 6), (11, 6), (5, 9), (8, 9), (11, 9), (14, 9), (5, 12), (14, 12)]), (b, [(6, 5), (9, 5), (12, 5), (6, 8), (9, 8), (12, 8), (6, 11), (9, 11), (12, 11)]), (d, [(5, 5), (14, 5), (5, 8), (14, 8)])):
     for x, y in L: p.prop("estatua", x, y)
@@ -289,11 +243,6 @@ m.npc("caballero", 11, 14, "u", "Acerina salió a investigar el edificio de Umbr
 m.enc = dict(w=[["dollfin", 50, 30, 35], ["brumol", 50, 30, 35]], f=[["squink", 50, 28, 34], ["velin", 50, 28, 34]])
 casa("forja1", "Casa del herrero", [(("lina", 5, 5, "l"), dict(sc="enc_lina")), ("mama", 7, 4, "l", "Le digo que no traiga a los Grintot adentro de casa y no hay caso.")], style=0, wall="ladrillo")
 casa("forja2", "Casa del maestro de discos", [(("guerrero", 5, 5, "l"), dict(sc="regalo_disco"))], style=1, wall="piedra")
-
-
-def base(id, name, plan, w=22, h=18):
-    p = cave(id, name, w, h, plan, base="gris", music="umbra", bg="interior", dark=.25); return p
-
 
 h1 = base("hq1", "Umbra Energía PB", [(3, 4, 16, 5), (3, 9, 4, 5), (15, 9, 4, 5), (8, 11, 6, 6)] + [(5, 11, 12, 2)]); puerta(h1, 10, 17); h1.spawns["in"] = [10, 15, "u"]
 h2 = base("hq2", "Umbra Energía 1P", [(3, 4, 5, 10), (8, 11, 6, 3), (12, 4, 7, 7), (14, 11, 5, 3)]); h3 = base("hq3", "Umbra Energía 2P", [(3, 4, 16, 10)])
@@ -410,53 +359,6 @@ o = cave("origen", "Cueva del Origen", 24, 26, [(9, 19, 6, 5), (6, 6, 12, 12), (
 puerta(o, 11, 23, "ruta7", [29, 10, "d"]); o.npc("#albaluna", 11, 8, "d", sc="yiinaang", no="yiinaang_ok", id="leg4"); o.spawns["in"] = [11, 22, "u"]; [o.prop("columna", x, y) for x in (7, 16) for y in (6, 11)]; [o.prop(p, x, y) for p, x, y in (("cristal", 9, 6), ("cristal2", 14, 6), ("cristal", 9, 15), ("cristal2", 14, 15))]
 
 # ==================== Gimnasios ====================
-TOP = ["XXXX.....XXXX", "XX....L....XX", "XX.........XX"]
-# X obstáculo   L líder   A B C barreras (D E F, las que empiezan abiertas)   a b c botones   p placa   o piedra que se empuja   * flor   ^ v < > cintas
-BOCHAS = TOP + ["XXXXXXAXXXXXX", ".............", ".p...XXX.....", ".....XXX.....", "X.Xo.....oX.X", "..X.......Xp.", "..X.......XXX", "XXXXXX.XXXXXX", ".............", ".............", "............."]
-CORRIENTE = ["XXXX.....XXXX", "X.....L.....X", "X...........X", "X^XXXXXXXXXvX", "X^Xv<<<<<<<vX", "X^XvXXXXXX^vX", "X...X...>...X", "X...X...X...X", "XXvXXv^XXXvXX", "X...........X", "X...........X", "X...XX.XX...X", "............."]
-FLORES = TOP + ["XXXXXXZXXXXXX", ".............", "XXXX.....XXXX", "XXXX**X**XXXX", "XXXX*****XXXX", "XXXXX****XXXX", "XXXX*****XXXX", "XXXX.....XXXX", ".............", ".............", "............."]
-FLECHAS = TOP + ["XXXXXX.XXXXXX"] + ["............."] * 10
-
-
-def salas(cols, seed, want):
-    """Plano de un gimnasio con nueve salas y barreras de colores."""
-    door, btn = rooms(cols, seed, want); g = [list("X" * 13) for _ in range(14)]
-    for y, row in enumerate(TOP): g[y] = list(row)
-    for i in range(9):
-        cx, y0, h = 2 + i % 3 * 4, (4, 8, 12)[i // 3], (3, 3, 2)[i // 3]
-        for x in (cx - 1, cx, cx + 1):
-            for y in range(y0, y0 + h): g[y][x] = "."
-        if i in btn: g[y0][cx + 1] = btn[i]
-    for (a, b), k in door.items():
-        if k == "#": continue
-        cx, y0 = 2 + a % 3 * 4, (4, 8, 12)[a // 3]; x, y = (cx + 2, y0 + 1) if b == a + 1 else (cx, y0 + 3); g[y][x] = "." if k is None else {"a": "A", "b": "B", "c": "C", "A": "D", "B": "E", "C": "F"}[k]
-    g[3][6] = "."; return ["".join(r) for r in g]
-
-
-def gym(id, name, wall, floor, plan, block, leader, sc, helper="canchero", bg="interior", water=False, hx=9, hy=16, **kw):
-    m = Map(id, name, 13, 18, kind="in", music="gimnasio", bg=bg, pf="m" + id[3:], **kw).room(WALLS[wall], floor); cells = set()
-    for y, row in enumerate(plan, 3):
-        for x, ch in enumerate(row):
-            if ch == "X": cells.add((x, y))
-            elif ch == "L": m.npc(leader, x, y, "d", sc=sc, id=sc)
-            elif ch in "ABCDEF": m.gate(x, y, "abcabc"["ABCDEF".index(ch)], ch in "DEF")
-            elif ch == "Z": m.gate(x, y, "f")
-            elif ch in "abc": m.piece("b", x, y, ch)
-            elif ch == "p": m.piece("p", x, y, "a")
-            elif ch == "o": m.ball(x, y)
-            elif ch == "*": m.piece("f", x, y)
-            elif ch in "^v<>": m.set(x, y, str("^v<>".index(ch) + 1))
-    if water: m.water(cells, "gris"); [m.set(x, y, "#") for x, y in cells]
-    else: [m.prop(block, x, y) for x, y in sorted(cells, key=lambda c: c[1])]
-    m.mat(6); m.npc(helper, hx, hy, "l" if hx > 6 else "r", sc="consejo_" + id, id="cj"); return m
-
-
-def flechas(m, cells, start, goal, rock, *n, **k):
-    """Pone en el mapa las flechas, los frenos y las piedras que encontró la semilla."""
-    taken = {(q["x"], q["y"]) for q in m.npcs}
-    for (x, y), c in sorted(arrows(m, set(cells) - taken, start, goal, *n, **k).items(), key=lambda q: q[0][1]): m.prop(rock, x, y) if c == "#" else m.set(x, y, c)
-
-
 g1 = gym("gim1", "Gimnasio Roble", "ladrillo", (18, 13), BOCHAS, "roca", "capataz", "lider1", gs="piedra")
 g1.tr("Minero", "Pepe", "minero", 10, 14, "l", [("grintot", 10), ("rockitten", 10)], "¡Acá se viene a sudar!", "¡Me quedé sin pico!", "Roco usa FreeMon de tierra. El agua los deja hechos barro.", 4).tr("Joven", "Fito", "nene", 1, 7, "r", [("guijin", 11), ("pual", 11)], "¡Te hago puré!", "Puré de mí.", "Un día voy a ser líder.", 4)
 g2 = gym("gim2", "Gimnasio Coral", "agua", (12, 14), CORRIENTE, "", "capitan", "lider2", "playero", water=True, sl="agua")
@@ -477,34 +379,6 @@ g7 = Map("gim7", "Gimnasio Nevada", 13, 18, kind="in", music="gimnasio", bg="hie
 g7.tr("Patinadora", "Nina", "helada", 3, 5, "r", [("houndice", 42), ("fribbit", 42)], "¡Cuidado que patina!", "Patiné.", "Pensá en los rebotes.", 2).tr("Esquiador", "Lars", "canchero", 9, 6, "l", [("snowrilla", 43), ("heronquak", 42)], "¡Slalom!", "Me salí de la pista.", "Nieves toma mate frío. Mate. Frío.", 2)
 g8 = gym("gim8", "Gimnasio Cenit", "negro", (15, 15), salas("abc", 0, 20), "cristal2", "mago", "lider8", "discipulo", bg="cielo", gs="luz", hx=7, hy=15)
 g8.tr("Astrónoma", "Selene", "cientifica", 9, 13, "r", [("monolito", 46), ("miaownolith", 46)], "¡Las estrellas te delatan!", "Estaba nublado.", "Lo cósmico le teme a la sombra.", 4).tr("Mago", "Nebulón", "mago", 1, 9, "r", [("noctalo", 47), ("pyraminx", 47)], "¡Desafiá la gravedad!", "Me caí.", "El maestro ve tres jugadas adelante.", 4).tr("Astrónomo", "Galo", "cientifico", 9, 5, "l", [("angesnow", 48), ("jemuar", 48)], "¡Big bang!", "Pequeño puf.", "Dale, que te espera el infinito.", 3)
-
-
-def ice(m, x0, y0, w, h, start, goal, rocks, rock="roca2"):
-    """Piso resbaladizo con piedras al azar; prueba semillas hasta que haya una solución larga."""
-    from collections import deque
-    import random
-    tex = m.art.get("outdoor_nature", 28, 55, 2, 2)
-    for y in range(y0, y0 + h):
-        for x in range(x0, x0 + w):
-            if m.at(x, y) in ".c": m.paste(tex.crop((x % 2 * 16, y % 2 * 16, x % 2 * 16 + 16, y % 2 * 16 + 16)), x, y); m.set(x, y, "i")
-    cells = [(x, y) for y in range(y0, y0 + h) for x in range(x0, x0 + w) if m.at(x, y) == "i"]; best = None
-    for seed in range(400):
-        r = random.Random(seed); R = set(r.sample(cells, rocks)); free = lambda x, y: m.at(x, y) != "#" and (x, y) not in R
-        D = {start: 0}; Q = deque([start])
-        while Q:
-            c = Q.popleft()
-            for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-                x, y = c
-                while free(x + dx, y + dy):
-                    x += dx; y += dy
-                    if m.at(x, y) != "i": break
-                if (x, y) not in D: D[x, y] = D[c] + 1; Q.append((x, y))
-        # desde cualquier parada se tiene que poder volver a la salida
-        if goal in D and 7 <= D[goal] <= 14 and (not best or D[goal] > best[0]): best = (D[goal], R)
-    assert best, "hielo sin solución: " + m.id
-    for x, y in sorted(best[1], key=lambda c: c[1]): m.prop(rock, x, y)
-    m.steps = best[0]
-
 
 flechas(g6, g6.rect(0, 7, 13, 7), (6, 16), (6, 6), "roca2", 20, 18, 7)
 flechas(h2, h2.rect(12, 6, 7, 5), (17, 5), (15, 11), "tambores", 9, 9, 4, least=2)

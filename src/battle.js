@@ -45,6 +45,7 @@ export class Battle {
       this.turn++;
       const a = this.p.v.charge || this.p.v.recharge ? { t: "move", i: this.p.v.charge ?? 0 } : await this.ui.choose(this);
       if (this.turn === 1 && this.edge) { if (this.edge > 0) await this.playTurn(a, null); else await this.playTurn(a.t === "move" || a.t === "guard" ? null : a, this.foeAction()); } else await this.playTurn(a, this.foeAction());
+      if (this.aguanta && !this.result && this.turn >= this.aguanta) { this.result = "win"; this.held = true; }
       if (this.turn > 500) this.result = "lose";
     }
     for (const m of this.p.party) if (m.st === "tox") m.st = "psn";

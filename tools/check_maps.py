@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Revisa los datos del mundo: que todo exista, que todo se pueda alcanzar y que cada especie se pueda conseguir."""
+"""Revisa los datos del mundo: que todo exista, que todo se pueda alcanzar y que cada especie se pueda conseguir.
+
+Uso: python3 tools/check_maps.py [freemon2]"""
 import json, sys
 from acertijos import BELT, SPIN, Puzzle
 from collections import deque
 from pathlib import Path
 
-R = Path(__file__).resolve().parent.parent; J = lambda n: json.loads((R / "data" / n).read_text())
+BASE = Path(__file__).resolve().parent.parent; JUEGO = sys.argv[1] if len(sys.argv) > 1 else None; R = BASE / JUEGO if JUEGO else BASE; J = lambda n: json.loads(((R if (R / "data" / n).exists() else BASE) / "data" / n).read_text())
 M, S, MV, META = J("maps.json"), J("species.json"), J("moves.json"), J("meta.json"); S = {s["id"]: s for s in S} if isinstance(S, list) else S
 ITEMS = set(META["items"]); bad = []
 def err(*a): bad.append(" ".join(map(str, a)))
@@ -16,7 +18,7 @@ for id, m in M.items():
     for n in m.get("np", []):
         s = n["s"]
         if at(m, n["x"], n["y"]) in ("#", None) and not s.startswith("*") and "ini_" not in str(n.get("id")): err(id, "personaje en celda sólida", s, n["x"], n["y"])
-        if not s[0] in "*#" and s not in META["chars"]: err(id, "sin sprite", s)
+        if (s[1:] not in S if s[0] == "~" else s[0] not in "*#" and s not in META["chars"]): err(id, "sin sprite", s)
         for sp, lv in n.get("tr", {}).get("p", []):
             if sp not in S: err(id, "especie", sp)
         if s == "*item" and "it" in n and not (n["it"] in ITEMS or n["it"][3:] in MV): err(id, "objeto", n["it"])
@@ -53,8 +55,8 @@ def step(id, x, y, d):
         X, Y, c = X + dx, Y + dy, n
     return id, X, Y
 
-block = {(id, n["x"], n["y"]) for id, m in M.items() for n in m.get("np", []) if n["s"][0] not in "*#" and not n.get("no") and not n.get("si") and n.get("mv") != "r"}
-start = ("cuarto", 4, 5); seen = {start}; Q = deque([start]); back = {}
+block = {(id, n["x"], n["y"]) for id, m in M.items() for n in m.get("np", []) if n["s"][0] not in "*#" and not n.get("no") and not n.get("si") and not n.get("q") and n.get("mv") != "r"}
+start = ("oficina", 1, 7) if JUEGO else ("cuarto", 4, 5); seen = {start}; Q = deque([start]); back = {}
 while Q:
     id, x, y = Q.popleft(); nx = []
     for d in D:
@@ -77,7 +79,7 @@ for id, m in M.items():
         if not any((id, x + dx, y + dy) in seen for dx, dy in D.values()): err(id, "no se lee el cartel", x, y)
 
 # Acertijos: desde la entrada se tiene que poder llegar a la meta
-GOALS = {**{f"gim{i}": ((6, 16), (6, 5)) for i in (1, 2, 3, 4, 6, 8)}, "hq2": ((17, 5), (4, 5)), "victoria1": ((18, 32), (30, 20))}
+GOALS = {"tunel1": ((5, 15), (6, 5)), "gruta2": ((5, 15), (6, 5)), "usina3": ((6, 16), (6, 5)), "vivero": ((6, 16), (6, 5)), "fabrica": ((6, 16), (6, 5)), "reserva": ((6, 16), (6, 5))} if JUEGO else {**{f"gim{i}": ((6, 16), (6, 5)) for i in (1, 2, 3, 4, 6, 8)}, "hq2": ((17, 5), (4, 5)), "victoria1": ((18, 32), (30, 20))}
 for id, m in M.items():
     if (m.get("bt") or set(m["b"]) & set("12345678")) and id not in GOALS: err(id, "acertijo sin meta declarada")
 for id, (a, b) in GOALS.items():
@@ -85,7 +87,7 @@ for id, (a, b) in GOALS.items():
     if not n: err(id, "acertijo sin solución")
 
 GIFT = set((R / "src/regalos.txt").read_text().split()) if (R / "src/regalos.txt").exists() else set()
-got = {e[0] for m in M.values() for L in m.get("en", {}).values() for e in L} | {n["s"][1:] for m in M.values() for n in m.get("np", []) if n["s"][0] == "#"} | {"brotopo", "fosquin", "rizal"} | GIFT
+got = {e[0] for m in M.values() for L in m.get("en", {}).values() for e in L} | {n["s"][1:] for m in M.values() for n in m.get("np", []) if n["s"][0] == "#"} | ({"ajito", "axolightl", "fordin"} if JUEGO else {"brotopo", "fosquin", "rizal"}) | GIFT
 grow = True
 while grow:
     new = {e["to"] for s in got for e in S[s].get("evo", [])} - got; got |= new; grow = bool(new)
