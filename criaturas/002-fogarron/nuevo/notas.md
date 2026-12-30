@@ -1,0 +1,1 @@
+- andar.png presenta poca diferencia entre los dos apoyos en algunos cuadros de perfil.
