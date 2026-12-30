@@ -4,6 +4,7 @@ import { D, ITEMS, STATUS, TYPES, sp } from "./data.js";
 import { G, IMG, W, asTop, canvas, cover, ctx } from "./core.js";
 import { gender, maxHp, name, xpFor } from "./mon.js";
 import { PAD, RES, pose } from "./rig.js";
+import { VIVOS } from "./vivos.js";
 
 // ---------- Texto ----------
 const tints = {};
@@ -49,7 +50,12 @@ export function xpBar(x, y, w, m) { const g = sp(m.s).g, a = xpFor(g, m.lv), b =
 
 // ---------- Criaturas ----------
 const shiny = new Map();
+/** Hoja de una criatura con dibujos propios: 20 cuadros de combate, la espalda, la miniatura y la caminata (tools/build_vivos.py). */
+function sheet(id, sh) {
+  const im = IMG[`criaturas/${id}`]; if (!sh) return im; if (!shiny.has(id)) shiny.set(id, recolor(im, 0, 0, im.width, im.height, D.byId[id].no - 1)); return shiny.get(id);
+}
 function monSrc(id, sh) {
+  if (VIVOS[id]) return [sheet(id, sh), 0, 0];
   const n = D.byId[id].no - 1, x = n % 16 * 128, y = Math.floor(n / 16) * 128; if (!sh) return [IMG.monsters, x, y];
   if (!shiny.has(id)) {
     shiny.set(id, recolor(IMG.monsters, x, y, 128, 128, n));
@@ -65,10 +71,12 @@ function recolor(img, x, y, w, h, n) {
 let sil = null; const NN = 64 + PAD * 2, NP = NN * RES;
 /**
  * Dibuja una criatura animada, mirando a la izquierda. o: {flip, sh, flash, tint, alpha, scale, dark, clip, rot, a}
- * a es la pose de la acción en curso (ver rig.js). Devuelve cuántos píxeles está en el aire.
+ * a es la pose de la acción en curso (ver rig.js). Con `back` se la ve de espaldas, mirando a la derecha, si tiene ese dibujo; si no, espejada.
+ * Devuelve cuántos píxeles está en el aire.
  */
 export function mon(id, x, y, o = {}) {
-  const r = pose(id, !!o.sh, () => monSrc(id, o.sh), o.a ? (o.flip ? { ...o.a, lean: -(o.a.lean || 0) } : o.a) : o.dark ? { still: 1 } : undefined), frz = o.a?.st === "frz"; let im = r.cv;
+  const back = !!(o.back && VIVOS[id]); if (o.back) o = { ...o, flip: !back };
+  const r = pose(id, !!o.sh, () => monSrc(id, o.sh), o.a ? (o.flip ? { ...o.a, lean: -(o.a.lean || 0) } : o.a) : o.dark ? { still: 1 } : undefined, back), frz = o.a?.st === "frz"; let im = r.cv;
   if (o.flash || o.dark || o.tint || frz) { sil ||= canvas(NP, NP); const g = sil[1]; g.globalAlpha = 1; g.globalCompositeOperation = "copy"; g.drawImage(im, 0, 0); g.globalCompositeOperation = "source-atop"; const fill = (c, a) => { g.fillStyle = c; g.globalAlpha = a; g.fillRect(0, 0, NP, NP); }; if (frz) fill("#a0e0ff", 0.5); if (o.tint) fill(o.tint, o.tk ?? 0.5); if (o.dark || o.flash) fill(o.dark ? "#182030" : "#fff", o.dark ? 1 : Math.min(1, o.flash)); g.globalAlpha = 1; im = sil[0]; }
   const s = o.scale ?? 1, w = NN * s, h = Math.min(NN, (o.clip ?? 64 + PAD) + PAD + r.lift); if (h <= 0 || s <= 0) return r.lift;
   ctx.save(); ctx.imageSmoothingEnabled = true; ctx.globalAlpha = o.alpha ?? 1; const py = o.rot ? o.pivot ?? 34 : 64; ctx.translate(x + 32, y + py - r.lift); if (o.rot) ctx.rotate(o.rot); if (o.flip) ctx.scale(-1, 1); ctx.drawImage(im, 0, 0, NP, h * RES, -w / 2, -(py + PAD) * s, w, h * s); ctx.restore(); return r.lift;
@@ -77,17 +85,17 @@ const minis = new Map();
 /** Versión chica de una criatura, para menús y para el mapa. w es el ancho en pantalla. */
 export function mini(id, sh, x, y, w = 28, flip = false) {
   const n = D.byId[id].no - 1; let im = IMG.minis, sx = n % 16 * 56, sy = Math.floor(n / 16) * 56;
-  if (sh) { if (!minis.has(id)) { const [c, g] = canvas(56, 56), [b, bx, by] = monSrc(id, 1); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(b, bx, by, 128, 128, 0, 0, 56, 56); minis.set(id, c); } im = minis.get(id); sx = sy = 0; }
+  if (VIVOS[id]) { im = sheet(id, sh); sx = 176; sy = 880; } else if (sh) { if (!minis.has(id)) { const [c, g] = canvas(56, 56), [b, bx, by] = monSrc(id, 1); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(b, bx, by, 128, 128, 0, 0, 56, 56); minis.set(id, c); } im = minis.get(id); sx = sy = 0; }
   ctx.save(); ctx.imageSmoothingEnabled = true; ctx.translate(x + w / 2, y); if (flip) ctx.scale(-1, 1); ctx.drawImage(im, sx, sy, 56, 56, -w / 2, 0, w, w); ctx.restore();
 }
 const pasos = new Map(), FILA = { d: 0, u: 1, l: 2, r: 3 };
 /** ¿Tiene dibujos de caminata en cuatro direcciones? */
-export const walks = (id) => !!JUEGO.andar?.ids.includes(id);
+export const walks = (id) => !!VIVOS[id] || !!JUEGO.andar?.ids.includes(id);
 export const floats = (id) => !!JUEGO.andar?.flotan.includes(id);
 /** Criatura que camina por el mapa, apoyada en (x, y) por el medio. d: hacia dónde va; f: 0 quieta, 1 a 4 el paso; w: ancho de la celda en pantalla. */
 export function walker(id, sh, x, y, d, f, w = 32) {
-  const A = JUEGO.andar, i = A.ids.indexOf(id); let im = IMG[A.hoja], top = i * 256;
-  if (sh) { if (!pasos.has(id)) pasos.set(id, recolor(im, 0, top, 320, 256, D.byId[id].no - 1)); im = pasos.get(id); top = 0; }
+  const A = JUEGO.andar, i = A?.ids.indexOf(id); let im, top; if (VIVOS[id]) { im = sheet(id, sh); top = 1056; } else { im = IMG[A.hoja]; top = i * 256; }
+  if (sh && !VIVOS[id]) { if (!pasos.has(id)) pasos.set(id, recolor(im, 0, top, 320, 256, D.byId[id].no - 1)); im = pasos.get(id); top = 0; }
   ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(im, f * 64, top + FILA[d] * 64, 64, 64, x - w / 2, y - w, w, w); ctx.restore();
 }
 export function icon(m, x, y, still) { mini(m.s || m, m.sh, x, y - (!still && G.t % 32 > 15 ? 1 : 0), 24); }
