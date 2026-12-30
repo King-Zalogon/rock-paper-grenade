@@ -6,7 +6,7 @@ FreeMon no usa nombres, gráficos ni música de Nintendo, Game Freak ni The Pok�
 
 De las 151 criaturas, 48 vienen de Cala Lumbre (`rocket-party-gorilla`), otro proyecto de Zalo. Son los archivos de `tools/arte/`, no forman parte de Tuxemon y su licencia la decide Zalo. Albaluna es una fusión de dos de ellas, armada con `tools/build_monsters.py`.
 
-FreeMon 2 suma once criaturas diseñadas por Zalo para Mossvale, otro proyecto suyo: Rumblet, Coglet, Wispurr, Parrocket, Blastoucan, Nébulo, Nébulon, Cúmulo y Selenewt. Plenewt y Novinewt se arman a partir de Selenewt con `freemon2/criaturas.py`. Los recortes están en `freemon2/arte/`; tampoco forman parte de Tuxemon y su licencia la decide Zalo.
+FreeMon 2 suma once criaturas diseñadas por Zalo para Mossvale, otro proyecto suyo: Rumblet, Coglet, Wispurr, Parrocket, Blastoucan, Nébulo, Nébulon, Cúmulo y Selenewt. Selenautilus y Selenutria siguen la descripción de Zalo y se dibujaron para el juego con partes de Selenewt (`freemon2/arte/dibujar.py`). Los recortes están en `freemon2/arte/`; tampoco forman parte de Tuxemon y su licencia la decide Zalo.
 
 Los sprites de las otras 102 criaturas, y los de entrenadores, personajes, escenarios, objetos y animaciones vienen de [Tuxemon](https://github.com/Tuxemon/Tuxemon) (commit `30b0514c`), un juego libre hecho por su comunidad. Las criaturas conservan su nombre original; el juego deforma sus sprites por código para animarlas. Los datos de especies también parten de Tuxemon; las estadísticas, los movimientos, las descripciones, los mapas y la historia son propios.
 

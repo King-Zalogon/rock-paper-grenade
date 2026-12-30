@@ -293,7 +293,7 @@ export class World {
 
   // ---------- Interacción ----------
   async interact() {
-    const S = this.S, [dx, dy] = DIR[this.dir], q = this.norm(S.map, S.x + dx, S.y + dy); if (!q) return; const e = this.at(...q); if (e) return this.script(() => this.talk(e)); const r = this.vida.rel; if (this.vida.mate && r[0] === dx && r[1] === dy) return this.script(() => say(this.vida.talk()));
+    const S = this.S, [dx, dy] = DIR[this.dir], q = this.norm(S.map, S.x + dx, S.y + dy); if (!q) return; const e = this.at(...q); if (e) return this.script(() => this.talk(e)); const r = this.vida.rel; if (this.vida.mate && r[0] === dx && r[1] === dy) return this.script(async () => { await say(this.vida.talk()); await checkEvolutions(S.party); });
     if (q[0] !== S.map) return; const s = (this.m.sg || []).find((s) => s[0] === q[1] && s[1] === q[2]); if (s) return this.script(() => s[2][0] === "!" ? this.story[s[2].slice(1)](null) : say(s[2]));
     if (this.cell(...q) === "w" && !S.surf && has("tabla")) return this.script(async () => { if (await yes("El agua está tranquila. ¿Usás la tabla?")) { S.surf = 1; sfx("agua"); await this.stepTo(this.dir, 16); } });
   }

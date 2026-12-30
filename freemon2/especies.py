@@ -67,12 +67,12 @@ ESPECIES = [
      "La cola le creció más que el cuerpo. Cuando va a llover se le pone gris y se esconde atrás de su gente.", "flota sal | E14,32,4,5 E20,32,4,5 O12,31,9,39,5 O28,30,31,39,5 C42,46,44,18,10"),
     ("cumulo", "Cúmulo", "volador", (95, 65, 80, 105, 85, 100), [], NUBE, 45, 150, 38, "cuerpo_vapor",
      "Donde hay nubes, hay un Cúmulo cuidándolas. Lleva a los Nébulo perdidos en el lomo, de vuelta a casa.", "flota taj | E11,21,5,7 O5,19,4,28,5 O27,18,30,28,5 A32,40,50,25,9 C46,42,56,22,10 J10,28,10,31,3"),
-    ("selenewt", "Selenewt", "agua cosmico", (55, 45, 50, 62, 58, 45), [dict(to="plenewt", lv=26, si="luna_llena"), dict(to="novinewt", lv=26, si="luna_nueva")], LUNA, 150, 30, 2, "luz_lunar",
-     "Un anfibio con cráteres y un lado oculto. Absorbe la luz de la luna, y de la luna depende en qué se convierte.", "resp lat | E15,48,7,7 C37,54,46,36,9 P22,43,26,39,4"),
-    ("plenewt", "Plenewt", "agua cosmico", (92, 58, 78, 105, 97, 60), [], LUNA + [[26, "marea_viva"], [33, "psiquico"], [39, "recuperacion"], [45, "lluvia_astral"]], 70, 110, 34, "luz_lunar",
-     "Creció bajo una luna grande. Lleva una luna llena abrazada en la cola y alumbra a quien se perdió de noche.", "resp lat | E11,44,8,8 C38,54,58,32,9 P20,38,25,33,4 Z36,36"),
-    ("novinewt", "Novinewt", "agua sombra", (78, 70, 68, 112, 72, 90), [], LUNA + [[26, "lado_oculto"], [33, "surf"], [39, "maquinacion"], [45, "eclipse_total"]], 70, 120, 31, "luz_lunar",
-     "Creció cuando casi no había luna. Mostró su lado oculto y se quedó ahí, cómodo. Sus manchas brillan solas.", "resp tel | C46,56,54,28,9 P26,17,33,18,4 Z52,34 Z22,8"),
+    ("selenewt", "Selenewt", "agua cosmico", (55, 45, 50, 62, 58, 45), [dict(to="selenautilus", item="caracola", min=26), dict(to="selenutria", lv=26, si="vinculo")], LUNA, 150, 30, 2, "luz_lunar",
+     "Tímido y curioso. Su piel es una luna chiquita: clara, con cráteres y un lado oscuro que se corre según su energía.", "resp lat | E15,48,7,7 C37,54,46,36,9 P22,43,26,39,4"),
+    ("selenautilus", "Selenautilus", "agua espiritu", (90, 60, 115, 85, 110, 30), [], LUNA + [[18, "fortaleza"], [26, "marea_viva"], [30, "lamento"], [35, "recuperacion"], [40, "defensa_ferrea"], [46, "procesion"]], 70, 130, 58, "concha_marea",
+     "Una reliquia viva de las mareas. Guarda en la concha la luz de cada luna que vio, y la abre sin ningún apuro.", "resp apl | E9,46,9,6 C42,53,61,50,6"),
+    ("selenutria", "Selenutria", "agua cosmico", (75, 75, 65, 100, 75, 100), [], LUNA + [[18, "acua_jet"], [26, "doble_equipo"], [31, "surf"], [36, "agilidad"], [41, "psiquico"], [47, "lluvia_astral"]], 70, 110, 19, "espejismo",
+     "Juguetona y astuta. Rema con la cola y la usa de espejo: en el agua hace aparecer lunas que no están.", "salto sal | E8,29,8,8 C45,52,58,34,12 B14,49,4,46,4"),
 ]
 # Especies comunes que en Austra tienen uno de los tipos nuevos: [tipos, ataque nuevo al nivel 13, ataque nuevo al nivel 30]
 PARCHE = {

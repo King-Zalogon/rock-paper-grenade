@@ -166,7 +166,7 @@ m = ruta("mar", "Paso de las Boyas", 50, 28, "pasto", "costa", "agua")
 i1, i2 = m.rect(12, 6, 8, 5), m.rect(30, 17, 9, 5); m._paths = {"arena": i2 | (i1 - m.rect(14, 7, 4, 3))}; m.finish_ground().water(m.rect(0, 0, 50, 28) - i1 - i2); m.grass((14, 7, 4, 3))
 for x, y in ((8, 14), (9, 20), (24, 8), (25, 9), (40, 11), (22, 22), (44, 20)): m.prop("roca", x, y)
 m.tr("Marinero", "Ulpiano", "capitan", 16, 10, "d", [("tajamar", 0), ("squink", 1)], "¡Alto! ¿Contraseña?", "La contraseña era «me rindo».", "En Balanza están juzgando a un Dollfin. El juez es justo. Lento, pero justo.", 3).tr("Nadadora", "Ondina", "nadador", 26, 14, "d", [("fluoresfin", 1), ("dollfin", 1)], "¡Hasta la boya y vuelta!", "Me ganaste por una boya.", "El ferry se hundió justo ahí. No murió nadie, por suerte.", 3).tr("Pescadora", "Nélida", "pescador", 34, 19, "u", [("pharfan", 0), ("incandesfin", 1)], "¡Shh! Pican.", "Ya no pican.", "Vi al Dollfin esa noche. Empujaba el barco para arriba. ¿Quién hunde un barco para arriba?", 2)
-m.item("p_agua", 37, 18).item("caramelo", 13, 9).sign(18, 6, "Boya 7: «Cuidado con el arrecife. Mirar la carta nueva».")
+m.item("p_agua", 37, 18).item("caramelo", 13, 9).item("caracola", 31, 20).sign(18, 6, "Boya 7: «Cuidado con el arrecife. Mirar la carta nueva».")
 m.enc = dict(g=[["rizal", 34, -2, 1], ["wrougon", 33, -2, 1], ["fosilin", 33, -2, 1]], w=[["dollfin", 30, -2, 1], ["nebufin", 26, -2, 1], ["pharfan", 22, -2, 1], ["fluoresfin", 22, -2, 1]], f=[["fluoresfin", 34, -2, 1], ["squink", 33, -2, 1], ["pharfan", 33, -2, 1]]); m.exit("w", 14).exit("e", 13)
 
 m = out("balanza", "Isla Balanza", 42, 34, base="claro", music="puerto", bg="playa", fly=[27, 20])

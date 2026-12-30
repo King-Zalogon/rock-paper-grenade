@@ -116,7 +116,7 @@ export class Battle {
     if (targetsFoe) {
       if (f.v.protect) return this.ui.msg(`¡${this.tag(f)} se protegió!`);
       if (f.v.charge !== undefined && D.moves[f.m.mv[f.v.charge]?.id]?.t === "tierra" && mv.t !== "tierra") return this.ui.msg(`¡${this.tag(f)} está bajo tierra! No le llega.`);
-      if (mv.a && !s.v.boost && !chance(mv.a * multA(Math.max(-6, Math.min(6, (this.ab(s) === "vista_lince" ? Math.max(0, s.sg[6]) : s.sg[6]) - f.sg[7]))) * (id === "trueno" && this.weather === "rain" ? 2 : 1))) { await this.ui.msg(`¡El ataque de ${T} falló!`); if (has("boom")) await this.damage(s, s.m.hp); return; }
+      if (mv.a && !s.v.boost && !chance(mv.a * multA(Math.max(-6, Math.min(6, (this.ab(s) === "vista_lince" ? Math.max(0, s.sg[6]) : s.sg[6]) - f.sg[7]))) * (id === "trueno" && this.weather === "rain" ? 2 : 1) * (this.ab(f) === "espejismo" ? 0.88 : 1))) { await this.ui.msg(`¡El ataque de ${T} falló!`); if (has("boom")) await this.damage(s, s.m.hp); return; }
     }
     if (mv.c === "S") return this.statusMove(s, f, mv, fx, id);
     const eff = has("typeless") ? 1 : effect(mv.t, this.types(f));
@@ -154,7 +154,7 @@ export class Battle {
     if (this.weather === "sun") x *= mv.t === "fuego" ? 1.5 : mv.t === "agua" ? 0.5 : 1; if (this.weather === "rain") x *= mv.t === "agua" ? 1.5 : mv.t === "fuego" ? 0.5 : 1;
     if (this.types(s).includes(mv.t)) x *= 1.5;
     if (s.m.hp * 3 <= maxHp(s.m) && APURO[this.ab(s)] === mv.t) x *= 1.5;
-    if (ph && this.ab(f) === "cuerpo_vapor") x *= 0.75; if (s.v.boost) x *= 1.6; if (s.v.power) x *= 1.5; if (f.v.guard) x *= s.v.power ? 0.25 : 0.4;
+    if (ph && this.ab(f) === "cuerpo_vapor") x *= 0.75; if (this.ab(f) === "concha_marea" && f.m.hp * 2 <= maxHp(f.m)) x *= 0.7; if (s.v.boost) x *= 1.6; if (s.v.power) x *= 1.5; if (f.v.guard) x *= s.v.power ? 0.25 : 0.4;
     x *= eff * (crit ? 1.5 : 1) * (avg ? 0.92 : (85 + rnd(16)) / 100); return [Math.max(1, Math.floor(x)), crit];
   }
   async statusMove(s, f, mv, fx, id) {

@@ -59,6 +59,7 @@ export const ITEMS = {
   silbato: I("Silbato Alado", "clave", 0, "Llama a un FreeMon volador que te lleva a cualquier ciudad visitada.", { fly: 1 }), pase: I("Pase de la Liga", "clave", 0, "Prueba que tenés las ocho medallas."), repartir: I("Repartidor", "clave", 0, "Todo el equipo recibe parte de la experiencia.", { share: 1 }),
   reliquia_sol: I("Reliquia del Sol", "clave", 0, "Está tibia. Algo en el Monte Brasa la reconoce."), reliquia_luna: I("Reliquia de la Luna", "clave", 0, "Está fría. Algo en la Gruta Escarcha la reconoce."), medallon: I("Medallón", "clave", 0, "Duplica el dinero que ganás en los combates."), carta: I("Carta", "clave", 0, "Una carta de la profesora Ceibo."),
 };
+Object.assign(ITEMS, JUEGO.objetos); // objetos propios de este juego
 export const itemInfo = (id) => id.startsWith("tm:") ? { n: "Disco " + D.moves[id.slice(3)].n, k: "disco", p: 3000, d: "Enseña " + D.moves[id.slice(3)].n + ". No se gasta.", u: { tm: id.slice(3) } } : ITEMS[id];
 export const POCKETS = [["cura", "Cura"], ["bola", "Cápsulas"], ["util", "Objetos"], ["disco", "Discos"], ["clave", "Clave"]];
 

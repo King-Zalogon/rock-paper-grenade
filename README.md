@@ -67,7 +67,7 @@ python3 tools/build_maps.py ../tux --juego freemon2           # regenera sus map
 python3 freemon2/especies.py && python3 freemon2/criaturas.py # sus criaturas, ataques y dibujos propios (necesita numpy)
 ```
 
-Las criaturas propias se definen en `freemon2/especies.py` y sus dibujos salen de `freemon2/arte/`. Los iniciales no evolucionan: sus características crecen con el nivel (`crece`). Selenewt evoluciona según la luna real del día (`luna.js`; `G.luna` la fuerza al probar: 0 nueva, 0.5 llena).
+Las criaturas propias se definen en `freemon2/especies.py` y sus dibujos salen de `freemon2/arte/`. Los iniciales no evolucionan: sus características crecen con el nivel (`crece`). Selenewt tiene dos evoluciones desde el nivel 26: Selenautilus con una Caracola de Marea y Selenutria por vínculo (`jugar` en `ganchos.js`: hablarle cuando camina al lado; de noche vale el doble). `cambios` en `juego.js` convierte las especies renombradas de partidas viejas.
 
 Qué hay en `freemon2/src`: `juego.js` (configuración), `ganchos.js` (condiciones, niveles, clima y dibujos), `casos.js` (casos, pistas y decisiones), `guia.js` (objetivos), `story.js` (guion), `encargos.js` y `apertura.js`. Lo mismo, para FreeMon 1, está en `src/`.
 

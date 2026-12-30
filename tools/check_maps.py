@@ -2,7 +2,7 @@
 """Revisa los datos del mundo: que todo exista, que todo se pueda alcanzar y que cada especie se pueda conseguir.
 
 Uso: python3 tools/check_maps.py [freemon2]"""
-import json, sys
+import json, re, sys
 from acertijos import BELT, SPIN, Puzzle
 from collections import deque
 from pathlib import Path
@@ -11,6 +11,7 @@ from juntar import fusionar
 BASE = Path(__file__).resolve().parent.parent; JUEGO = sys.argv[1] if len(sys.argv) > 1 else None; R = BASE / JUEGO if JUEGO else BASE; J = lambda n: json.loads(((R if (R / "data" / n).exists() else BASE) / "data" / n).read_text())
 M, S, MV, META = J("maps.json"), J("species.json"), J("moves.json"), J("meta.json"); JUEGO and (F := fusionar(JUEGO)) and (S := F["species"], MV := F["moves"]); S = {s["id"]: s for s in S} if isinstance(S, list) else S
 ITEMS = set(META["items"]); bad = []
+if JUEGO: ITEMS = set(ITEMS) | set(re.findall(r"(\w+): \{ n: \"[^\"]+\", k: \"", (R / "src/juego.js").read_text()))  # objetos propios
 def err(*a): bad.append(" ".join(map(str, a)))
 at = lambda m, x, y: m["b"][y * m["w"] + x] if 0 <= x < m["w"] and 0 <= y < m["h"] else None
 D = dict(u=(0, -1), d=(0, 1), l=(-1, 0), r=(1, 0))

@@ -63,7 +63,7 @@ export class Vida {
   }
   talk() {
     const m = this.mate, N = name(m), t = sp(m.s).t[0]; cry(m.s);
-    const propio = JUEGO.mimo?.(m, N); if (propio && chance(50)) return propio;
+    const propio = JUEGO.mimo?.(m, N); if (propio) return propio;
     return pick([`${N} te mira y mueve todo el cuerpo de contento.`, `${N} está atento a cada ruido.`, `${N} se apoya en tu pierna.`, m.st ? `${N} no se siente bien...` : `${N} tiene ganas de pelear.`, { fuego: `${N} te calienta las manos.`, agua: `${N} te salpica y se ríe.`, planta: `${N} huele a lluvia recién caída.`, hielo: `${N} te congela los cordones.`, electrico: `${N} te da una chispita sin querer.`, sombra: `${N} se escondió adentro de tu sombra.`, tierra: `${N} te regaló una piedrita.`, volador: `${N} mira el cielo.` }[t] || `${N} da una vuelta alrededor tuyo.`]);
   }
 }
