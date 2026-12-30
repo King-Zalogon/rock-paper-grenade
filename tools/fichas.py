@@ -55,6 +55,11 @@ def paleta(im, n=6):
     return ", ".join("`#%02x%02x%02x`" % tuple(c) for c in out)
 
 
+def estado(d, pide):
+    falta = [x for x in pide if not (d / "nuevo" / f"{x}.png").exists()]
+    return ", ".join(falta) or ("corregir: ver `revision.md`" if (d / "revision.md").exists() else "lista")
+
+
 def main():
     dos = fusionar("freemon2")["species"]; uno = {s["id"]: s for s in json.loads((ROOT / "data/species.json").read_text())}; por = {s["id"]: s for s in dos}
     con = {f[0]: f[1:] for f in (l.split("|") for l in (ROOT / "tools/criaturas.txt").read_text().splitlines() if l and l[0] != "#")}; assert set(con) == set(por), set(con) ^ set(por)
@@ -84,9 +89,9 @@ def main():
             lumbre="El diseño gusta: es propio del proyecto (viene de Cala Lumbre, de Zalo). Conservá la idea, la silueta y los colores, y sumale definición y detalle.",
             tuxemon="El dibujo actual es simple y es de los que más hay que mejorar. Rediseñalo con libertad, pero que se reconozca: misma idea, mismos colores principales y los rasgos de la lista de arriba.")[origen]]
         if origen == "tuxemon": t += ["", "Licencia: el dibujo original es de la comunidad de Tuxemon, CC BY-SA 4.0. Un diseño basado en él conserva esa licencia y el crédito. Eso ya está previsto en los créditos del juego; no hay que escribir nada en la imagen."]
-        t += ["", "## Qué falta crear", "", "Guardar en `nuevo/`, dentro de esta carpeta, con estos nombres:", "", *[f"- [ ] `nuevo/{x}.png`: {PIDE[x]}" for x in pide]]
+        t += ["", "## Qué falta crear", "", "Guardar en `nuevo/`, dentro de esta carpeta, con estos nombres:", "", *[f"- [{'x' if (d / 'nuevo' / (x + '.png')).exists() else ' '}] `nuevo/{x}.png`: {PIDE[x]}" for x in pide]]
         if hay: t += ["", "Ya existe y no hay que rehacerlo (está en `referencias/`): " + ", ".join(hay) + "."]
-        (d / "concepto.md").write_text("\n".join(t) + "\n"); filas[id] = f"| {s['no']} | [{s['n']}]({carpeta(s)}/concepto.md) | {tipos(s['t'])} | {idea} | {', '.join(pide)} |"
+        (d / "concepto.md").write_text("\n".join(t) + "\n"); filas[id] = f"| {s['no']} | [{s['n']}]({carpeta(s)}/concepto.md) | {tipos(s['t'])} | {idea} | {estado(d, pide)} |"
     base = lambda ids: [s["id"] for s in dos if s["base"] in ids]; g1 = [s["id"] for s in dos if s["id"] not in uno]; g2 = base(("fosquin", "brotopo", "rizal")); g3 = [s["id"] for s in dos if s["id"] in uno and s["id"] not in LUMBRE]; g4 = [s["id"] for s in dos if s["id"] not in g1 + g2 + g3]
     t = ["# Índice y orden de trabajo", "", f"Son {len(dos)} criaturas. Conviene hacerlas en este orden y de a una familia completa por vez (las que evolucionan entre sí). Lo pedido en cada una está en su `concepto.md`.", "", "Para ver qué falta en cualquier momento: `python3 tools/revisar_fichas.py`."]
     for tit, g in (("1. Diseños de Zalo para FreeMon 2", g1), ("2. Iniciales del primer FreeMon y sus evoluciones", g2), ("3. Las de dibujo más simple, que son las que más ganan", g3), ("4. Las que ya tienen buen diseño y necesitan más detalle", g4)): t += ["", f"## {tit}", "", "| N.º | Criatura | Tipo | Idea | Falta crear |", "|---|---|---|---|---|", *[filas[i] for i in g]]

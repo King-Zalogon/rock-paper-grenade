@@ -122,6 +122,8 @@ Modelo explicado: [ejemplos/combate-explicado.png](ejemplos/combate-explicado.pn
 - **Nada dibujado además de la criatura:** ni líneas de grilla, ni números, ni textos, ni sombra en el piso, ni rayitas de movimiento o de sorpresa, ni letras «Z», ni marca de agua. Los recuadros y rótulos de los ejemplos son solo para explicar.
 - **La misma criatura en todos los cuadros:** misma cantidad de patas, cuernos, alas y manchas, mismos colores y mismas proporciones.
 
+**Los cuadros se dibujan enteros.** Si uno sale mal, generá de nuevo la criatura completa en esa pose. No pegues ni espejes patas sueltas sobre otro cuadro, porque se notan los cortes, y cuidá que el cuadro nuevo tenga el mismo contorno, la misma altura y el mismo tamaño que sus vecinos. Si la criatura es simétrica, la fila 4 de `andar.png` puede ser la fila 3 espejada, cuadro por cuadro.
+
 Si en una sola imagen no sale prolijo, generá cada fila por separado, siempre con la ficha como referencia, y después armá la hoja final con un programa. Suele dar mejor resultado.
 
 ## Estilo
@@ -170,6 +172,7 @@ Antes de dar por terminada una criatura, abrí cada imagen y comprobá:
 - [ ] En `andar.png` el orden de las filas es abajo, arriba, izquierda, derecha.
 - [ ] Los cuadros 2 y 4 de `andar.png` adelantan patas contrarias en las cuatro filas, y la fila de arriba no muestra la cara.
 - [ ] En `combate.png` la cabeza mide lo mismo en todos los cuadros y la criatura acostada está sobre la misma línea que parada.
+- [ ] Ampliando cada cuadro al doble no se ven cortes, manchas borrosas ni partes pegadas.
 - [ ] Hay la cantidad justa de colas también en las poses acostadas.
 - [ ] Ninguna pose está cortada ni toca el borde de su celda.
 - [ ] El fondo es transparente y no hay textos ni líneas.
