@@ -1,5 +1,5 @@
 // Arranque: carga, título, presentación y continuación de la partida.
-import { G, bindInput, btn, draw, drop, flush, load, push, start, tween, wait } from "./core.js";
+import { G, bindInput, btn, draw, drop, flush, goFull, load, push, start, tween, wait } from "./core.js";
 import { box, shade, text, white } from "./gfx.js";
 import { music, setVolume, sfx, unlock } from "./audio.js";
 import { D } from "./data.js";
@@ -24,6 +24,7 @@ async function title() {
 }
 async function main() {
   const root = document.getElementById("juego"), cv = document.getElementById("screen"), bar = document.getElementById("barra"); bindInput(root); G.onInput = unlock; addEventListener("pointerdown", unlock);
+  addEventListener("pointerup", (e) => { if (e.pointerType === "touch") goFull(); }, { once: true }); // en el celular, el primer toque esconde las barras del navegador
   await load((p) => { bar.style.width = p * 100 + "%"; }); document.getElementById("carga").remove(); start(cv);
   await globalThis.PRUEBA; let s = G.boot?.() ?? await title(); if (!s) { s = await intro(); G.S = s; } G.S = s; setVolume(s.opts.mus, s.opts.sfx); const w = new World(Story); G.world = w; useWorld(w);
   if (!s.time) w.onStart = bienvenida;

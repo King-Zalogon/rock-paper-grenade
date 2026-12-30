@@ -20,8 +20,9 @@ Un RPG completo de atrapar y entrenar criaturas, al estilo de los juegos de Game
 | Hablar, aceptar | Tocar, o A | Z o Espacio |
 | Cancelar, correr | B | X o Escape |
 | Menú | MENÚ | Enter |
+| Pantalla completa | El primer toque la activa; para volver, el botón del cuadrado al lado de «Ir» | El mismo botón, con el mouse |
 
-El botón «Ir» del objetivo te lleva caminando hasta el próximo paso de la historia. La guía se puede apagar en Opciones.
+El botón «Ir» del objetivo te lleva caminando hasta el próximo paso de la historia. El cartel con el objetivo aparece una vez por objetivo, tras 5 segundos sin moverse. La guía se puede apagar en Opciones.
 
 En combate:
 

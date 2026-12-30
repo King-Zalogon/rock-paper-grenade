@@ -53,6 +53,12 @@ export function start(canvas) {
 export const push = (l) => { G.layers.push(l); return l; };
 export const drop = (l) => { const i = G.layers.indexOf(l); if (i >= 0) G.layers.splice(i, 1); };
 
+// ---------- Pantalla completa ----------
+/** ¿Se puede pasar a pantalla completa y todavía no está? (En iPhone y en páginas que no lo permiten, no.) */
+export const canFull = () => !!document.fullscreenEnabled && !document.fullscreenElement;
+/** Hay que llamarla mientras se atiende un toque (`pointerup`): el navegador no la acepta en otro momento. */
+export const goFull = () => canFull() && document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
+
 // ---------- Botones ----------
 /** Palanca: hacia dónde apunta (x, y) y con cuánta fuerza (m, de 0 a 1). */
 export const stick = { on: false, x: 0, y: 0, m: 0 };

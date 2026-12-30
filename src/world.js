@@ -1,6 +1,6 @@
 // Mapa: movimiento, personajes, puertas, encuentros, entrenadores e interacción.
 import { D, itemInfo, sp } from "./data.js";
-import { G, IMG, V, canvas, ctx, flush, frame, held, press, pressed, push, tween, wait, stick } from "./core.js";
+import { G, IMG, V, canFull, canvas, ctx, flush, frame, goFull, held, press, pressed, push, tween, wait, stick } from "./core.js";
 import { box, char, icon, mon, rect, round, shade, text, textW, white, wrap } from "./gfx.js";
 import { chance, makeMon, name, rnd, weighted, xpFor, levelUp } from "./mon.js";
 import { ambient, jingle, music, preload, sfx, space } from "./audio.js";
@@ -96,10 +96,13 @@ export class World {
     const W = V.w, H = V.h;
     if (this.note) { const [s, t0] = this.note, t = G.t - t0, w = textW(s) + 20, y = t < 10 ? -20 + t * 2.4 : t > 170 ? 4 - (t - 170) * 2 : 4; if (t > 182) this.note = null; else { round(W / 2 - w / 2, y, w, 16, "#283848"); round(W / 2 - w / 2 + 1, y + 1, w - 2, 14, "#58a050"); white(s, W / 2, y + 2, 1); } }
     if (this.busy || G.bot) return; ctx.globalAlpha = 0.85; round(W - 24, 4, 20, 17, "#283848"); ctx.globalAlpha = 1; for (let i = 0; i < 3; i++) rect(W - 19, 8 + i * 4, 10, 1.5, "#fff");
-    const o = this.S.opts.guia !== 0 && !this.plan?.far && objective(); this.pill = 0; if (!o) return;
-    // El cartel se abre al cambiar de objetivo o de lugar; después queda solo el botón "Ir"
-    const k = o.f + this.S.map; if (this.told !== k && this.idle > 50) { this.told = k; this.openT = G.t; } const t = G.t - (this.openT ?? -999), a = Math.min(1, t / 14, (330 - t) / 14); const wide = W > H * 1.3, X = wide ? W - 59 : W - 35, Y = wide ? 4 : H - 21; this.pillAt = [X, Y]; round(X, Y, 31, 17, "#283848"); round(X + 1, Y + 1, 29, 15, "#f0a030"); white("Ir ▶", X + 16, Y + 3, 1); this.pill = 1; // acostado va arriba, porque abajo están los controles
-    if (a <= 0) return; const L = wrap(o.t, Math.min(250, W - 60)), h = 8 + L.length * 12, w = Math.max(...L.map(textW)) + 16; const x = wide ? Math.round((W - w) / 2) : 4, y = wide ? 26 : H - h - 4; ctx.globalAlpha = a * 0.9; round(x, y, w, h, "#283848"); round(x + 1, y + 1, w - 2, h - 2, "#3a5478"); ctx.globalAlpha = a; L.forEach((s, i) => white(s, x + 8, y + 4 + i * 12)); ctx.globalAlpha = 1; this.pillBox = [x, y, w, h, G.t];
+    const o = this.S.opts.guia !== 0 && !this.plan?.far && objective(), wide = W > H * 1.3; this.pill = 0;
+    this.fullAt = canFull() ? [W - (wide && o ? 83 : 48), 4] : null; if (this.fullAt) { const [x, y] = this.fullAt; ctx.globalAlpha = 0.85; round(x, y, 20, 17, "#283848"); ctx.globalAlpha = 1; for (const [a, b, c, d] of [[5, 4, 5, 4], [15, 4, 10, 4], [5, 13, 5, 9], [15, 13, 10, 9]]) { rect(x + c, y + (b > 8 ? b - 1.5 : b), 5, 1.5, "#fff"); rect(x + (a > 8 ? a - 1.5 : a), y + d, 1.5, 4, "#fff"); } } // pantalla completa
+    if (!o) return;
+    // El cartel se abre una vez por objetivo, tras 5 segundos de quietud, y se cierra al caminar; después queda solo el botón "Ir"
+    if (this.told !== o.f && this.idle > 300) { this.told = o.f; this.openT = G.t; this.openY = 4; this.solo = true; } if (this.solo && !this.idle && G.t - this.openT < 316) this.openT = G.t - 316; if (this.note) this.openY = 26;
+    const t = G.t - (this.openT ?? -999), a = Math.min(1, t / 14, (330 - t) / 14); const X = wide ? W - 59 : W - 35, Y = wide ? 4 : H - 21; this.pillAt = [X, Y]; round(X, Y, 31, 17, "#283848"); round(X + 1, Y + 1, 29, 15, "#f0a030"); white("Ir ▶", X + 16, Y + 3, 1); this.pill = 1; // acostado va arriba, porque abajo están los controles
+    if (a <= 0) return; const R = (this.fullAt && wide ? this.fullAt[0] : X) - 4, L = wrap(o.t, Math.min(250, wide ? R - 20 : W - 60)), h = 8 + L.length * 12, w = Math.max(...L.map(textW)) + 16; const x = wide ? Math.round(Math.min((W - w) / 2, R - w)) : 4, y = wide ? this.openY : H - h - 4; ctx.globalAlpha = a * 0.9; round(x, y, w, h, "#283848"); round(x + 1, y + 1, w - 2, h - 2, "#3a5478"); ctx.globalAlpha = a; L.forEach((s, i) => white(s, x + 8, y + 4 + i * 12)); ctx.globalAlpha = 1; this.pillBox = [x, y, w, h, G.t];
   }
   toast(s) { this.note = [s, G.t]; sfx("sube"); }
   /** Puntos que marcan el camino: el que se está siguiendo o los primeros pasos hacia el objetivo. */
@@ -108,13 +111,13 @@ export class World {
     if (this.S.opts.guia === 0 || this.idle < 70 || !this.hint) return; let c = [this.S.map, this.S.x, this.S.y]; const n = Math.floor(G.t / 7) % 9; for (const [i, d] of this.hint.slice(0, 7).entries()) { c = next(this, c, d); if (!c || c[0] !== this.S.map) return; ctx.globalAlpha = i === n ? 0.95 : 0.4; ctx.fillStyle = "#fff4a0"; ctx.beginPath(); ctx.arc(c[1] * 16 - cx + 8, c[2] * 16 - cy + 9, i === n ? 2.6 : 1.8, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
   }
   tap(x, y) {
-    if (this.busy) return; if (x > V.w - 30 && y < 26) return void press("start"); const on = (b, m) => b && x > b[0] - m && y > b[1] - m && x < b[0] + b[2] + m && y < b[1] + b[3] + m; if (this.pill && (on([...this.pillAt, 31, 17], 6) || (this.pillBox?.[4] >= G.t - 2 && on(this.pillBox, 0)))) { this.seek(); return; }
+    if (this.busy) return; if (x > V.w - 26 && y < 26) return void press("start"); const on = (b, m) => b && x > b[0] - m && y > b[1] - m && x < b[0] + b[2] + m && y < b[1] + b[3] + m; if (this.fullAt && on([...this.fullAt, 20, 17], 2)) return void goFull(); if (this.pill && (on([...this.pillAt, 31, 17], 6) || (this.pillBox?.[4] >= G.t - 2 && on(this.pillBox, 0)))) { this.seek(); return; }
     const S = this.S, cx = S.x * 16 + this.p.px - CX(), cy = S.y * 16 + this.p.py - CY(); this.goTo(Math.floor((x + cx) / 16), Math.floor((y + cy) / 16));
   }
   /** El dedo empezó a arrastrar: deja el camino automático y maneja la palanca. */
   grab() { this.plan = null; }
   /** Ir solo hacia el objetivo de la historia. Se corta con cualquier botón, un combate o un personaje. */
-  seek() { const o = objective(); if (!o) return; if (o.elegir) return void this.script(o.elegir).then((ok) => ok && this.seek()); if (o.pista && this.asked !== o.f + o.n) { this.asked = o.f + o.n; this.openT = G.t; this.toast("Primero mirá vos. Tocá otra vez y te llevo"); return; } const t = objectiveTarget(o), r = route(this, t.goal); if (!r && puzzling(this.S.map)) { this.toast("Este acertijo lo resolvés vos"); return; } if (!r) { this.toast("No encuentro el camino desde acá"); return; } sfx("ok"); this.plan = { r, goal: t.goal, act: t.e ? { q: [o.map, t.e.x, t.e.y] } : null, far: true, tries: 0 }; }
+  seek() { const o = objective(); if (!o) return; if (o.elegir) return void this.script(o.elegir).then((ok) => ok && this.seek()); if (o.pista && this.asked !== o.f + o.n) { this.asked = o.f + o.n; this.openT = G.t; this.openY = 26; this.solo = false; this.toast("Primero mirá vos. Tocá otra vez y te llevo"); return; } const t = objectiveTarget(o), r = route(this, t.goal); if (!r && puzzling(this.S.map)) { this.toast("Este acertijo lo resolvés vos"); return; } if (!r) { this.toast("No encuentro el camino desde acá"); return; } sfx("ok"); this.plan = { r, goal: t.goal, act: t.e ? { q: [o.map, t.e.x, t.e.y] } : null, far: true, tries: 0 }; }
   /** Camina hasta la celda tocada; si ahí hay alguien o algo, interactúa al llegar. */
   goTo(X, Y, quiet) {
     const S = this.S, M = S.map, raw = X + "," + Y; let q = this.norm(M, X, Y); if (!q) return; let e = this.at(...q); if (!e) { const b = this.norm(M, X, Y + 1), f = b && this.at(...b); if (f && /^[\w#]/.test(f.n.s)) { e = f; q = b; } }
