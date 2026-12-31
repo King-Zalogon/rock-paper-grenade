@@ -19,11 +19,11 @@ Para ver qué falta en cualquier momento: `python3 tools/revisar_fichas.py`.
 | 11 | [Monolito](011-monolito/concepto.md) | tierra y heroico | Gorila de piedra y amatista | lista |
 | 12 | [Zumil](012-zumil/concepto.md) | eléctrico y volador | Abejorro bebé | lista |
 | 13 | [Voltala](013-voltala/concepto.md) | eléctrico y volador | Avispa guerrera eléctrica | lista |
-| 14 | [Noctula](014-noctula/concepto.md) | volador y sombra | Murciélago bebé con cara de ratón | ficha, retrato, espalda, andar, combate |
-| 15 | [Noctalo](015-noctalo/concepto.md) | volador y sombra | Murciélago adulto, alto y elegante | ficha, retrato, espalda, andar, combate |
-| 16 | [Flacono](016-flacono/concepto.md) | volador | Halconcito con casco de huesos | ficha, retrato, espalda, andar, combate |
-| 17 | [Corvix](017-corvix/concepto.md) | volador | Halcón joven que se arma con astillas | ficha, retrato, espalda, andar, combate |
-| 18 | [Gryfix](018-gryfix/concepto.md) | volador | Rapaz acorazada | ficha, retrato, espalda, andar, combate |
+| 14 | [Noctula](014-noctula/concepto.md) | volador y sombra | Murciélago bebé con cara de ratón | lista |
+| 15 | [Noctalo](015-noctalo/concepto.md) | volador y sombra | Murciélago adulto, alto y elegante | lista |
+| 16 | [Flacono](016-flacono/concepto.md) | volador | Halconcito con casco de huesos | lista |
+| 17 | [Corvix](017-corvix/concepto.md) | volador | Halcón joven que se arma con astillas | lista |
+| 18 | [Gryfix](018-gryfix/concepto.md) | volador | Rapaz acorazada | lista |
 | 19 | [Mechín](019-mechin/concepto.md) | agua y fuego | Pez globo que es una bomba chiquita | ficha, retrato, espalda, andar, combate |
 | 20 | [Minabismo](020-minabismo/concepto.md) | agua y fuego | Pez globo gigante tipo mina marina | ficha, retrato, espalda, andar, combate |
 | 21 | [Coralín](021-coralin/concepto.md) | agua y normal | Cervatillo con cornamenta de coral | ficha, retrato, espalda, andar, combate |
