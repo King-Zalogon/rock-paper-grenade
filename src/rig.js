@@ -65,7 +65,7 @@ const LUT = new Float32Array(16);
 export function pose(id, sh, src, a = {}, back = false) {
   const r = rig(id, sh, src, back), tr = r.tr ||= traits(id), still = a.still || a.st === "frz", F = still ? 0 : Math.floor(G.t / STEP), sq0 = Math.round((a.sq || 0) * 50) / 50, lean0 = Math.round(a.lean || 0), open0 = Math.round((a.open || 0) * 8) / 8, flap = Math.round((a.flap || 0) * 4) / 4, lash = Math.round((a.lash || 0) * 4) / 4;
   const act = r.cells && !back && a.fr >= 0 ? a.fr : -1; const key = `${F}|${act}|${sq0}|${lean0}|${open0}|${flap}|${lash}|${a.st || ""}|${a.low ? 1 : 0}`; if (key === r.key) return r; r.key = key;
-  const slow = a.st === "slp" ? 0.45 : a.st === "par" ? 0.6 : a.low ? 1.3 : 1, T = F * STEP * tr.tempo * slow, [ges, gk] = still || a.st === "slp" ? [null, 0] : gesture(F * STEP, tr, r), bell = Math.sin(gk * Math.PI), amp = 1 - tr.heavy * 0.35, { body, seed } = tr;
+  const slow = a.st === "slp" ? 0.45 : a.st === "par" ? 0.6 : a.low ? 1.3 : 1, T = F * STEP * tr.tempo * slow, [ges, gk] = still || a.st === "slp" ? [null, 0] : gesture(F * STEP, tr, r), bell = Math.sin(gk * Math.PI), amp = 1 - tr.heavy * 0.35, { seed } = tr, body = (!back && VIVOS[id]?.cuerpo) || tr.body;
   let sq = act < 0 ? sq0 : sq0 * 0.4, lean = act < 0 ? lean0 : lean0 * 0.5, lift = 0, jx = 0, wave = 0, wp = 0; const s1 = Math.sin(T * 0.062 + seed);
   if (!still && act < 0) {
     if (body === "resp") sq += s1 * 0.028 * amp; else if (body === "salto") { const b = Math.abs(Math.sin(T * 0.055)); lift += Math.round(b * 2.4); sq += (b < 0.25 ? -0.05 : 0.02); }
