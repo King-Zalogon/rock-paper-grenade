@@ -1,0 +1,1 @@
+En el cuarto cuadro lateral de andar.png se distinguen tres pezuñas por superposición. Avanza la pata oscura y en el segundo cuadro avanza la clara. La nube del mapa se simplificó para mantener la silueta al girar.
