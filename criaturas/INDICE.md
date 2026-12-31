@@ -15,10 +15,10 @@ Para ver qué falta en cualquier momento: `python3 tools/revisar_fichas.py`.
 | 7 | [Elofly](007-elofly/concepto.md) | normal y volador | Pichón de búho y paloma, serio y dormilón | lista |
 | 8 | [Elowind](008-elowind/concepto.md) | volador y normal | Búho planeador joven | lista |
 | 9 | [Elostorm](009-elostorm/concepto.md) | normal y volador | Rapaz enorme que provoca vendavales | lista |
-| 10 | [Guijín](010-guijin/concepto.md) | tierra | Bebé gólem de cantos rodados | ficha, retrato, espalda, andar, combate |
-| 11 | [Monolito](011-monolito/concepto.md) | tierra y heroico | Gorila de piedra y amatista | ficha, retrato, espalda, andar, combate |
-| 12 | [Zumil](012-zumil/concepto.md) | eléctrico y volador | Abejorro bebé | ficha, retrato, espalda, andar, combate |
-| 13 | [Voltala](013-voltala/concepto.md) | eléctrico y volador | Avispa guerrera eléctrica | ficha, retrato, espalda, andar, combate |
+| 10 | [Guijín](010-guijin/concepto.md) | tierra | Bebé gólem de cantos rodados | lista |
+| 11 | [Monolito](011-monolito/concepto.md) | tierra y heroico | Gorila de piedra y amatista | lista |
+| 12 | [Zumil](012-zumil/concepto.md) | eléctrico y volador | Abejorro bebé | lista |
+| 13 | [Voltala](013-voltala/concepto.md) | eléctrico y volador | Avispa guerrera eléctrica | lista |
 | 14 | [Noctula](014-noctula/concepto.md) | volador y sombra | Murciélago bebé con cara de ratón | ficha, retrato, espalda, andar, combate |
 | 15 | [Noctalo](015-noctalo/concepto.md) | volador y sombra | Murciélago adulto, alto y elegante | ficha, retrato, espalda, andar, combate |
 | 16 | [Flacono](016-flacono/concepto.md) | volador | Halconcito con casco de huesos | ficha, retrato, espalda, andar, combate |

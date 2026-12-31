@@ -102,7 +102,7 @@ Los cuadros 2 a 5 se repiten en círculo, así que del 5 se tiene que pasar al 2
 
 Modelo explicado: [ejemplos/combate-explicado.png](ejemplos/combate-explicado.png). Todas **mirando a la izquierda**.
 
-1. **Reposo:** respira; en uno de los cuadros parpadea.
+1. **Reposo:** respira, con la boca como la tiene siempre (sin rugir ni gritar); parpadea en el tercer cuadro y solo en ese.
 2. **Ataque:** se prepara, avanza, golpea y vuelve. Usá el ataque descripto en `concepto.md`.
 3. **Golpe:** recibe el impacto, se dobla, aguanta y se recupera.
 4. **Desmayo:** se tambalea, cae, queda en el piso y se duerme. Sin sangre ni dramatismo.
