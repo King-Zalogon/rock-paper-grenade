@@ -252,7 +252,9 @@ casa("siestal1", "Casa", [("mama", 6, 4, "l", "Zzz... la polenta... zzz..."), ("
 casa("siestal2", "Casa", [(("abuela", 5, 5, "l"), dict(sc="pista4b", p="4b"))], style=1, wall="violeta")
 g = gym("gim4", "Vivero de Melisa", "hojas", (10, 24), [r.replace("L", ".") for r in FLORES], "arbusto", "florista", "x", gs="planta"); g.id = "vivero"; Map.all["vivero"] = Map.all.pop("gim4"); g.kw["pf"] = "flo_ok"; g.music = "jacaranda"; g.npcs = [n for n in g.npcs if n.get("id") != "cj"]
 g.npc("robot", 9, 16, "l", "REGAR CADA FLOR UNA SOLA VEZ. PISAR ES REGAR. NO REPETIR FLOR. YO NO ME DUERMO.")
-g.npc("#floraculo", 6, 4, "d", sc="floraculo", q="!flo_ok", id="flo")
+g.npc("#floraculo", 6, 4, "d", sc="floraculo", q="!flo_ok", id="flo").npc("*cosa", 6, 4, "d", k="floraculo", sc="floraculo2", q="flo_ok", id="flo2")
+for n in g.npcs:
+    if n["s"] == "*barrera": n["no"] = "flo_ok"  # vencido el Floraculo, se puede volver a verlo sin repetir las flores
 
 # ==================== Norte lejano: Paso Helado y Última Luz ====================
 m = ruta("helado", "Paso Helado", 34, 36, "nieve", "nieve", "nieve", nieva=1)
