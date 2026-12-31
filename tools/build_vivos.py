@@ -50,6 +50,10 @@ VIVOS = dict(
         frente=["F 164 78 170 46 16", "C 195 167 214 173 20"], atras=["F 780 240 815 85 90", "C 320 650 110 720 140"]),
     coralin=dict(combate=.5, espalda=.105, mini=.25, andar=.21, frente=["C 143 161 183 155 28"], atras=["C 423 516 234 563 130"]),
     cervarrecife=dict(combate=.68, espalda=.138, mini=.29, andar=.28, frente=["C 148 144 200 138 34"], atras=["C 423 516 139 540 170"]),
+    pual=dict(combate=.45, espalda=.1, mini=.23, andar=.21, frente=["O 97 138 116 106 14", "C 200 202 215 190 8"], atras=["C 271 776 140 799 70"]),
+    cardon=dict(combate=.6, espalda=.135, mini=.27, andar=.26, reposo=(0, 3, 2, 0), frente=["P 143 121 148 78 34"], atras=["P 470 327 460 129 150"]),
+    nimbel=dict(combate=.48, espalda=.105, mini=.24, andar=.21, frente=[], atras=[]),
+    tronero=dict(combate=.65, espalda=.137, mini=.28, andar=.27, frente=["T 160 109 218 81 14", "T 189 167 220 202 14"], atras=["T 281 563 139 728 90"]),
 )
 
 

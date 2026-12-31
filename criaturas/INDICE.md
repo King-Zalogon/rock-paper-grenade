@@ -28,10 +28,10 @@ Para ver qué falta en cualquier momento: `python3 tools/revisar_fichas.py`.
 | 20 | [Minabismo](020-minabismo/concepto.md) | agua y fuego | Pez globo gigante tipo mina marina | lista |
 | 21 | [Coralín](021-coralin/concepto.md) | agua y normal | Cervatillo con cornamenta de coral | lista |
 | 22 | [Cervarrecife](022-cervarrecife/concepto.md) | agua y cósmico | Ciervo majestuoso, arrecife vivo | lista |
-| 23 | [Púal](023-pual/concepto.md) | planta | Armadillo bebé con caparazón de cactus | ficha, retrato, espalda, andar, combate |
-| 24 | [Cardón](024-cardon/concepto.md) | planta y tierra | Armadillo adulto, cactus en flor | ficha, retrato, espalda, andar, combate |
-| 25 | [Nimbel](025-nimbel/concepto.md) | eléctrico y normal | Corderito de nube cargado de electricidad | ficha, retrato, espalda, andar, combate |
-| 26 | [Tronero](026-tronero/concepto.md) | eléctrico y normal | Carnero de tormenta | ficha, retrato, espalda, andar, combate |
+| 23 | [Púal](023-pual/concepto.md) | planta | Armadillo bebé con caparazón de cactus | lista |
+| 24 | [Cardón](024-cardon/concepto.md) | planta y tierra | Armadillo adulto, cactus en flor | lista |
+| 25 | [Nimbel](025-nimbel/concepto.md) | eléctrico y normal | Corderito de nube cargado de electricidad | lista |
+| 26 | [Tronero](026-tronero/concepto.md) | eléctrico y normal | Carnero de tormenta | lista |
 | 27 | [Fordin](027-fordin/concepto.md) | planta | Dinosaurio bebé con jardín | ficha, retrato, espalda, andar, combate |
 | 28 | [Stegofor](028-stegofor/concepto.md) | planta | Estegosaurio con placas de hojas | ficha, retrato, espalda, andar, combate |
 | 29 | [Brachifor](029-brachifor/concepto.md) | planta | Braquiosaurio jardín, inmenso | ficha, retrato, espalda, andar, combate |
