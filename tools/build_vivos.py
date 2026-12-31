@@ -15,6 +15,7 @@ CELDA, MINI, PASO, PISO = 176, 56, 64, 232  # PISO: línea del suelo en las celd
 # radio), en puntos de la primera celda de combate.png y de espalda.png. flota: no apoya los pies en el mapa.
 # cerca: cuadro del ataque (desde 0) para los golpes cuerpo a cuerpo, si el tercero muestra algo que sale disparado.
 # cuerpo: cómo respira de frente (ver tools/rigs.txt), si ahí está posada y de espaldas vuela. alza: a cuánto del suelo se la ve de espaldas.
+# reposo: orden de los cuadros quietos, si no es el de la guía (el tercero es el pestañeo; los otros se repiten todo el tiempo).
 VIVOS = dict(
     fosquin=dict(combate=.49, espalda=.112, mini=.24, andar=.2,
         frente=["F 160 165 200 85 26", "O 85 105 95 55 16", "O 112 100 145 58 18"], atras=["F 400 640 270 260 170", "O 530 330 470 90 80", "O 790 330 745 55 90"]),
@@ -29,6 +30,12 @@ VIVOS = dict(
     elofly=dict(combate=.38, espalda=.092, mini=.19, andar=.19, frente=["O 108 72 112 34 22"], atras=["O 620 260 640 120 100"]),
     elowind=dict(combate=.58, espalda=.135, mini=.28, andar=.26, flota=1, cuerpo="resp", alza=12, frente=[], atras=["A 470 545 85 430 140", "A 615 530 940 275 140"]),
     elostorm=dict(combate=.7, espalda=.142, mini=.32, andar=.27, frente=[], atras=["H 715 390 715 130 190"]),
+    guijin=dict(combate=.49, espalda=.108, mini=.24, andar=.22, reposo=(0, 1, 3, 2), frente=[], atras=[]),
+    monolito=dict(combate=.62, espalda=.142, mini=.26, andar=.26, reposo=(3, 2, 3, 3), frente=[], atras=[]),
+    zumil=dict(combate=.47, espalda=.105, mini=.24, andar=.21, flota=1, alza=6,
+        frente=["A 143 132 217 75 24", "A 154 150 217 161 14", "O 90 100 50 75 12", "O 105 98 110 54 12"], atras=["A 530 569 162 248 130", "A 514 600 178 630 70", "O 637 294 536 165 60", "O 796 294 758 125 60"]),
+    voltala=dict(combate=.66, espalda=.135, mini=.29, andar=.27, flota=1, alza=8,
+        frente=["A 108 127 206 83 26", "A 116 136 212 136 14"], atras=["A 538 416 80 233 110", "A 523 446 111 523 60", "A 675 401 942 294 90", "A 691 446 881 554 60"]),
 )
 
 
@@ -58,14 +65,14 @@ def partes(L, z, cx, pie):
 def armar(id, f):
     d = next((ROOT / "criaturas").glob(f"[0-9][0-9][0-9]-{id}")); abrir = lambda n: Image.open(d / f"nuevo/{n}.png").convert("RGBA")
     if (d / "revision.md").exists(): sys.exit(f"{d.name} tiene correcciones pendientes: ver revision.md")
-    hoja = Image.new("RGBA", (4 * CELDA, 6 * CELDA + 4 * PASO)); com, esp, an = abrir("combate"), abrir("espalda"), abrir("andar"); celda = lambda im, x, y: im.crop((x * 256, y * 256, x * 256 + 256, y * 256 + 256))
-    for k in range(20): x, y = k % 4, k // 4; poner(hoja, celda(com, x, y), f["combate"], x * CELDA, y * CELDA, CELDA, 128, PISO, 24 + 127, True)
+    hoja = Image.new("RGBA", (4 * CELDA, 6 * CELDA + 4 * PASO)); com, esp, an = abrir("combate"), abrir("espalda"), abrir("andar"); celda = lambda im, x, y: im.crop((x * 256, y * 256, x * 256 + 256, y * 256 + 256)); quieta = f.get("reposo", (0, 1, 2, 3))
+    for k in range(20): x, y = k % 4, k // 4; poner(hoja, celda(com, x if y else quieta[x], y), f["combate"], x * CELDA, y * CELDA, CELDA, 128, PISO, 24 + 127, True)
     b = esp.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox(); cx = (b[0] + b[2]) / 2
-    poner(hoja, esp, f["espalda"], 0, 5 * CELDA, CELDA, cx, b[3], 24 + 127 - f.get("alza", 0), True); poner(hoja, celda(com, 0, 0), f["mini"], CELDA, 5 * CELDA, MINI, 128, PISO, MINI - 1)
+    poner(hoja, esp, f["espalda"], 0, 5 * CELDA, CELDA, cx, b[3], 24 + 127 - f.get("alza", 0), True); poner(hoja, celda(com, quieta[0], 0), f["mini"], CELDA, 5 * CELDA, MINI, 128, PISO, MINI - 1)
     for k in range(20): x, y = k % 5, k // 5; poner(hoja, celda(an, x, y), f["andar"], x * PASO, 6 * CELDA + y * PASO, PASO, 128, PISO, PASO - 1)
     (ROOT / "assets/criaturas").mkdir(exist_ok=True); hoja.quantize(256, method=Image.Quantize.FASTOCTREE, dither=0).save(ROOT / f"assets/criaturas/{id}.png", optimize=True)  # 256 colores: pesa la cuarta parte y no se nota
     alto = lambda im, z, pie: round(127 - (pie - im.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox()[1]) * z)
-    return dict({k: f[k] for k in ("cerca", "flota", "cuerpo") if k in f}, frente=partes(f["frente"], f["combate"], 128, PISO), atras=partes(f["atras"], f["espalda"], cx, b[3] + f.get("alza", 0) / f["espalda"]), y0=[alto(celda(com, 0, 0), f["combate"], PISO), alto(esp, f["espalda"], b[3])])
+    return dict({k: f[k] for k in ("cerca", "flota", "cuerpo") if k in f}, frente=partes(f["frente"], f["combate"], 128, PISO), atras=partes(f["atras"], f["espalda"], cx, b[3] + f.get("alza", 0) / f["espalda"]), y0=[alto(celda(com, quieta[0], 0), f["combate"], PISO), alto(esp, f["espalda"], b[3])])
 
 
 def main():
