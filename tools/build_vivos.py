@@ -54,6 +54,11 @@ VIVOS = dict(
     cardon=dict(combate=.6, espalda=.135, mini=.27, andar=.26, reposo=(0, 3, 2, 0), frente=["P 143 121 148 78 34"], atras=["P 470 327 460 129 150"]),
     nimbel=dict(combate=.48, espalda=.105, mini=.24, andar=.21, frente=[], atras=[]),
     tronero=dict(combate=.65, espalda=.137, mini=.28, andar=.27, frente=["T 160 109 218 81 14", "T 189 167 220 202 14"], atras=["T 281 563 139 728 90"]),
+    fordin=dict(combate=.42, espalda=.1, mini=.2, andar=.2, frente=["C 206 105 188 52 22"], atras=["C 285 540 226 189 90"]),
+    stegofor=dict(combate=.6, espalda=.14, mini=.26, andar=.26, frente=["C 217 161 206 210 18"], atras=["C 189 708 212 850 100"]),
+    brachifor=dict(combate=.68, espalda=.145, mini=.29, andar=.28, reposo=(0, 0, 2, 0), frente=["H 91 138 74 69 40"], atras=["H 660 520 826 118 130"]),
+    grillin=dict(combate=.5, espalda=.1, mini=.25, andar=.21, frente=["O 82 122 135 75 26"], atras=["O 650 330 800 130 150"]),
+    saltavolt=dict(combate=.62, espalda=.135, mini=.28, andar=.27, frente=["O 68 121 102 58 20", "A 114 144 206 75 28"], atras=["O 802 283 710 120 90", "A 637 448 165 189 120"]),
 )
 
 

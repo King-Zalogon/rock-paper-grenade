@@ -32,11 +32,11 @@ Para ver qué falta en cualquier momento: `python3 tools/revisar_fichas.py`.
 | 24 | [Cardón](024-cardon/concepto.md) | planta y tierra | Armadillo adulto, cactus en flor | lista |
 | 25 | [Nimbel](025-nimbel/concepto.md) | eléctrico y normal | Corderito de nube cargado de electricidad | lista |
 | 26 | [Tronero](026-tronero/concepto.md) | eléctrico y normal | Carnero de tormenta | lista |
-| 27 | [Fordin](027-fordin/concepto.md) | planta | Dinosaurio bebé con jardín | ficha, retrato, espalda, andar, combate |
-| 28 | [Stegofor](028-stegofor/concepto.md) | planta | Estegosaurio con placas de hojas | ficha, retrato, espalda, andar, combate |
-| 29 | [Brachifor](029-brachifor/concepto.md) | planta | Braquiosaurio jardín, inmenso | ficha, retrato, espalda, andar, combate |
-| 30 | [Grillín](030-grillin/concepto.md) | eléctrico y heroico | Grillo con patas de resorte | ficha, retrato, espalda, andar, combate |
-| 31 | [Saltavolt](031-saltavolt/concepto.md) | eléctrico y heroico | Langosta esgrimista eléctrica | ficha, retrato, espalda, andar, combate |
+| 27 | [Fordin](027-fordin/concepto.md) | planta | Dinosaurio bebé con jardín | lista |
+| 28 | [Stegofor](028-stegofor/concepto.md) | planta | Estegosaurio con placas de hojas | lista |
+| 29 | [Brachifor](029-brachifor/concepto.md) | planta | Braquiosaurio jardín, inmenso | lista |
+| 30 | [Grillín](030-grillin/concepto.md) | eléctrico y heroico | Grillo con patas de resorte | lista |
+| 31 | [Saltavolt](031-saltavolt/concepto.md) | eléctrico y heroico | Langosta esgrimista eléctrica | lista |
 | 32 | [Vamporm](032-vamporm/concepto.md) | veneno y sombra | Oruga vampiro | ficha, retrato, espalda, andar, combate |
 | 33 | [Dracune](033-dracune/concepto.md) | veneno y sombra | Crisálida vampiro | ficha, retrato, espalda, andar, combate |
 | 34 | [Fluttaflap](034-fluttaflap/concepto.md) | volador y sombra | Polilla vampiro | ficha, retrato, espalda, andar, combate |

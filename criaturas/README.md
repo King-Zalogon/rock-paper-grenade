@@ -110,6 +110,7 @@ Modelo explicado: [ejemplos/combate-explicado.png](ejemplos/combate-explicado.pn
 4. **Desmayo:** se tambalea, cae, queda en el piso y se duerme. Sin sangre ni dramatismo.
 5. **Festejo:** un gesto propio de su personalidad.
 
+- Contá las partes: brotes, púas, colas o flores son la misma cantidad en `ficha.png`, `espalda.png`, `andar.png` y `combate.png`.
 - La primera pose de cada fila se parece al reposo, para que las animaciones se unan bien.
 - Apoyada siempre en la misma línea de piso, a 24 píxeles del borde de abajo de la celda, también cuando está acostada. Solo sube cuando salta o vuela.
 - Los efectos (chispas, llamas, agua) son chicos, van pegados al cuerpo y no salen de la celda. El juego agrega los efectos grandes.
