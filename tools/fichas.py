@@ -92,10 +92,9 @@ def main():
         t += ["", "## Qué falta crear", "", "Guardar en `nuevo/`, dentro de esta carpeta, con estos nombres:", "", *[f"- [{'x' if (d / 'nuevo' / (x + '.png')).exists() else ' '}] `nuevo/{x}.png`: {PIDE[x]}" for x in pide]]
         if hay: t += ["", "Ya existe y no hay que rehacerlo (está en `referencias/`): " + ", ".join(hay) + "."]
         (d / "concepto.md").write_text("\n".join(t) + "\n"); filas[id] = f"| {s['no']} | [{s['n']}]({carpeta(s)}/concepto.md) | {tipos(s['t'])} | {idea} | {estado(d, pide)} |"
-    base = lambda ids: [s["id"] for s in dos if s["base"] in ids]; g1 = [s["id"] for s in dos if s["id"] not in uno]; g2 = base(("fosquin", "brotopo", "rizal")); g3 = [s["id"] for s in dos if s["id"] in uno and s["id"] not in LUMBRE]; g4 = [s["id"] for s in dos if s["id"] not in g1 + g2 + g3]
-    t = ["# Índice y orden de trabajo", "", f"Son {len(dos)} criaturas. Conviene hacerlas en este orden y de a una familia completa por vez (las que evolucionan entre sí). Lo pedido en cada una está en su `concepto.md`.", "", "Para ver qué falta en cualquier momento: `python3 tools/revisar_fichas.py`."]
-    for tit, g in (("1. Diseños de Zalo para FreeMon 2", g1), ("2. Iniciales del primer FreeMon y sus evoluciones", g2), ("3. Las de dibujo más simple, que son las que más ganan", g3), ("4. Las que ya tienen buen diseño y necesitan más detalle", g4)): t += ["", f"## {tit}", "", "| N.º | Criatura | Tipo | Idea | Falta crear |", "|---|---|---|---|---|", *[filas[i] for i in g]]
-    (FUERA / "INDICE.md").write_text("\n".join(t) + "\n"); print(len(dos), "carpetas;", *map(len, (g1, g2, g3, g4)))
+    t = ["# Índice y orden de trabajo", "", f"Son {len(dos)} criaturas. Se hacen por orden numérico, y de a una familia completa por vez (las que evolucionan entre sí). Lo pedido en cada una está en su `concepto.md`.", "", "Para ver qué falta en cualquier momento: `python3 tools/revisar_fichas.py`."]
+    t += ["", "| N.º | Criatura | Tipo | Idea | Falta crear |", "|---|---|---|---|---|", *[filas[s["id"]] for s in sorted(dos, key=lambda s: s["no"])]]
+    (FUERA / "INDICE.md").write_text("\n".join(t) + "\n"); print(len(dos), "carpetas")
 
 
 REF = {"ficha": "ficha hecha con ChatGPT, elegida por Zalo. Es la referencia principal.", "ilustracion": "ilustración elegida por Zalo. Es la referencia principal.", "ficha-poses": "ficha con poses, silueta y rasgos, elegida por Zalo. Es la referencia principal.", "ficha-direcciones": "ficha con las ocho direcciones, elegida por Zalo.",
