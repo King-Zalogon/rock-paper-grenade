@@ -53,10 +53,21 @@ export class World {
   }
 
   // ---------- Dibujo ----------
+  /**
+   * De qué columna sale el relleno de arriba del mapa, que repite sus dos primeras filas. Si ahí hay un edificio o un adorno suelto
+   * (la cúpula de un faro, la punta de un arbolito), se usa el par de columnas tapadas más cercano que no los tenga.
+   * Va de a pares porque cada árbol ocupa dos columnas.
+   */
+  topFill(m) {
+    const W = m.w, top = [...Array(W * 2).keys()], n = {}; for (const i of top) if (m.o[i]) n[m.o[i]] = (n[m.o[i]] || 0) + 1;
+    const odd = (x) => (m.bl || []).some(([a, b, w]) => b < 2 && x >= a && x < a + w) || (x > 1 && x < W - 2 && [x, x + W].some((i) => n[m.o[i]] === 1)), shut = (x) => x < W && m.b[x] === "#" && m.b[x + W] === "#";
+    const bad = (p) => odd(p) || odd(p + 1), good = (p) => p >= 0 && shut(p) && shut(p + 1) && !bad(p);
+    return top.slice(0, W).map((x) => { const p = x & ~1; if (!shut(x) || !bad(p)) return x; for (let d = 2; d < W; d += 2) for (const q of [p - d, p + d]) if (good(q)) return q + (x & 1); return x; });
+  }
   image(id) {
     if (this.cache.has(id)) { const v = this.cache.get(id); this.cache.delete(id); this.cache.set(id, v); return v; }
-    const m = D.maps[id], w = m.w + MX * 2, h = m.h + MY * 2, [a, g] = canvas(w * 16, h * 16), [b, o] = canvas(w * 16, h * 16), T = (c, t, x, y) => t && c.drawImage(IMG.tiles, t % 64 * 16, (t >> 6) * 16, 16, 16, x * 16, y * 16, 16, 16), e = (v, n) => v < 0 ? ((v % 2) + 2) % 2 : v >= n ? n - 2 + ((v - n) % 2) : v;
-    for (let y = -MY; y < m.h + MY; y++) for (let x = -MX; x < m.w + MX; x++) { const out = x < 0 || y < 0 || x >= m.w || y >= m.h; if (out && m.k === "in") { g.fillStyle = "#000"; g.fillRect((x + MX) * 16, (y + MY) * 16, 16, 16); continue; } const i = e(y, m.h) * m.w + e(x, m.w); T(g, m.g[i], x + MX, y + MY); T(o, y === -1 && m.c ? m.c[e(x, m.w)] : m.o[i], x + MX, y + MY); }
+    const m = D.maps[id], w = m.w + MX * 2, h = m.h + MY * 2, [a, g] = canvas(w * 16, h * 16), [b, o] = canvas(w * 16, h * 16), T = (c, t, x, y) => t && c.drawImage(IMG.tiles, t % 64 * 16, (t >> 6) * 16, 16, 16, x * 16, y * 16, 16, 16), e = (v, n) => v < 0 ? ((v % 2) + 2) % 2 : v >= n ? n - 2 + ((v - n) % 2) : v, fill = this.topFill(m);
+    for (let y = -MY; y < m.h + MY; y++) for (let x = -MX; x < m.w + MX; x++) { const out = x < 0 || y < 0 || x >= m.w || y >= m.h; if (out && m.k === "in") { g.fillStyle = "#000"; g.fillRect((x + MX) * 16, (y + MY) * 16, 16, 16); continue; } const c = e(x, m.w), i = e(y, m.h) * m.w + (y < 0 ? fill[c] : c); T(g, m.g[i], x + MX, y + MY); T(o, y === -1 && m.c ? m.b[c] !== "w" && m.c[c] : m.o[i], x + MX, y + MY); }
     if (m.bl) { g.fillStyle = "#10204038"; for (const [x, y, w, h] of m.bl) { const X = (x + w + MX) * 16, Y = (y + MY) * 16, B = Y + h * 16; g.beginPath(); g.moveTo(X, Y + 22); g.lineTo(X + 11, Y + 33); g.lineTo(X + 11, B + 5); g.lineTo((x + MX) * 16 + 6, B + 5); g.lineTo((x + MX) * 16, B); g.lineTo(X, B); g.fill(); } } // sombra de los edificios
     if (this.cache.size > 9) this.cache.delete(this.cache.keys().next().value); const im = [a, b, paint(m, a, g, MX, MY)]; this.cache.set(id, im); return im;
   }
