@@ -59,6 +59,13 @@ VIVOS = dict(
     brachifor=dict(combate=.68, espalda=.145, mini=.29, andar=.28, reposo=(0, 0, 2, 0), frente=["H 91 138 74 69 40"], atras=["H 660 520 826 118 130"]),
     grillin=dict(combate=.5, espalda=.1, mini=.25, andar=.21, frente=["O 82 122 135 75 26"], atras=["O 650 330 800 130 150"]),
     saltavolt=dict(combate=.62, espalda=.135, mini=.28, andar=.27, frente=["O 68 121 102 58 20", "A 114 144 206 75 28"], atras=["O 802 283 710 120 90", "A 637 448 165 189 120"]),
+    vamporm=dict(combate=.43, espalda=.09, mini=.22, andar=.22, frente=["O 110 83 137 54 12", "O 139 86 175 67 12", "C 143 213 185 176 16"], atras=["O 602 210 715 91 40", "O 715 219 881 129 40", "C 422 900 162 662 80"]),
+    dracune=dict(combate=.54, espalda=.108, mini=.27, andar=.27, flota=1, alza=6, frente=[], atras=[]),
+    fluttaflap=dict(combate=.62, espalda=.135, mini=.25, andar=.27, flota=1, alza=6,
+        frente=["A 135 132 218 81 30", "A 79 124 33 69 25", "O 91 106 108 52 10", "O 116 106 148 52 10"], atras=["A 375 564 115 257 110", "A 587 635 919 257 110", "O 493 351 555 162 45", "O 587 351 696 162 45"]),
+    rockitten=dict(combate=.45, espalda=.1, mini=.23, andar=.18, frente=[], atras=[]),
+    rockat=dict(combate=.6, espalda=.125, mini=.28, andar=.27, frente=["C 189 144 166 75 26"], atras=["C 236 496 358 139 110"]),
+    jemuar=dict(combate=.7, espalda=.142, mini=.31, andar=.27, reposo=(0, 3, 2, 3), frente=["A 114 155 171 98 26", "C 183 184 189 150 14"], atras=["A 588 390 254 137 90", "A 683 437 921 216 70", "C 286 675 159 437 90"]),
 )
 
 

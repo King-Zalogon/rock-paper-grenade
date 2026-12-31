@@ -37,12 +37,12 @@ Para ver qué falta en cualquier momento: `python3 tools/revisar_fichas.py`.
 | 29 | [Brachifor](029-brachifor/concepto.md) | planta | Braquiosaurio jardín, inmenso | lista |
 | 30 | [Grillín](030-grillin/concepto.md) | eléctrico y heroico | Grillo con patas de resorte | lista |
 | 31 | [Saltavolt](031-saltavolt/concepto.md) | eléctrico y heroico | Langosta esgrimista eléctrica | lista |
-| 32 | [Vamporm](032-vamporm/concepto.md) | veneno y sombra | Oruga vampiro | ficha, retrato, espalda, andar, combate |
-| 33 | [Dracune](033-dracune/concepto.md) | veneno y sombra | Crisálida vampiro | ficha, retrato, espalda, andar, combate |
-| 34 | [Fluttaflap](034-fluttaflap/concepto.md) | volador y sombra | Polilla vampiro | ficha, retrato, espalda, andar, combate |
-| 35 | [Rockitten](035-rockitten/concepto.md) | tierra y bestia | Gatito de piedra redondo | ficha, retrato, espalda, andar, combate |
-| 36 | [Rockat](036-rockat/concepto.md) | tierra y bestia | Gato de piedra adulto | ficha, retrato, espalda, andar, combate |
-| 37 | [Jemuar](037-jemuar/concepto.md) | tierra y cósmico | Jaguar de piedra y cristal | ficha, retrato, espalda, andar, combate |
+| 32 | [Vamporm](032-vamporm/concepto.md) | veneno y sombra | Oruga vampiro | lista |
+| 33 | [Dracune](033-dracune/concepto.md) | veneno y sombra | Crisálida vampiro | lista |
+| 34 | [Fluttaflap](034-fluttaflap/concepto.md) | volador y sombra | Polilla vampiro | lista |
+| 35 | [Rockitten](035-rockitten/concepto.md) | tierra y bestia | Gatito de piedra redondo | lista |
+| 36 | [Rockat](036-rockat/concepto.md) | tierra y bestia | Gato de piedra adulto | lista |
+| 37 | [Jemuar](037-jemuar/concepto.md) | tierra y cósmico | Jaguar de piedra y cristal | lista |
 | 38 | [Grintot](038-grintot/concepto.md) | tierra | Roca bebé que espía | ficha, retrato, espalda, andar, combate |
 | 39 | [Grinflare](039-grinflare/concepto.md) | tierra y fuego | Gólem volcánico | ficha, retrato, espalda, andar, combate |
 | 40 | [Grintrock](040-grintrock/concepto.md) | eléctrico y tierra | Gólem pararrayos | ficha, retrato, espalda, andar, combate |
