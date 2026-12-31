@@ -96,6 +96,7 @@ Los cuadros 2 a 5 se repiten en círculo, así que del 5 se tiene que pasar al 2
 - Tienen que moverse las patas de verdad, alternadas. No sirve repetir el mismo dibujo corrido.
 - **El cuadro 4 no es otra versión del cuadro 2.** De frente y de espaldas, si en el 2 está adelantada la pata que se ve a la izquierda, en el 4 es la de la derecha. De perfil, si en el 2 se adelanta la pata delantera cercana, en el 4 es la lejana. Es el error más común: poné los dos cuadros uno al lado del otro y comparalos.
 - Las que vuelan, flotan, nadan o reptan no dan pasos: los cuatro cuadros son su ciclo de aleteo, flotación u ondulación. `concepto.md` dice cómo se mueve cada una.
+- Lo que está fijo al cuerpo no cambia de lado de un cuadro a otro: si una mecha, un cuerno o un mechón cae hacia un lado, cae hacia ese lado en toda la fila.
 - Si la criatura es asimétrica, la fila 4 no es el espejo de la 3.
 - Se va a ver a 64 píxeles: formas claras, sin detalles diminutos.
 

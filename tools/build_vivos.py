@@ -44,6 +44,12 @@ VIVOS = dict(
     corvix=dict(combate=.6, espalda=.135, mini=.26, andar=.25, flota=1, alza=8,
         frente=["A 148 132 223 86 34", "A 108 132 33 86 34"], atras=["A 410 512 92 358 130", "A 604 512 947 307 130"]),
     gryfix=dict(combate=.68, espalda=.13, mini=.31, andar=.27, frente=[], atras=[]),
+    mechin=dict(combate=.47, espalda=.1, mini=.24, andar=.21, flota=1, alza=6,
+        frente=["F 165 72 170 42 16", "C 183 167 210 170 22"], atras=["F 760 260 790 90 90", "C 281 611 130 640 130"]),
+    minabismo=dict(combate=.69, espalda=.138, mini=.29, andar=.29, flota=1, alza=8,
+        frente=["F 164 78 170 46 16", "C 195 167 214 173 20"], atras=["F 780 240 815 85 90", "C 320 650 110 720 140"]),
+    coralin=dict(combate=.5, espalda=.105, mini=.25, andar=.21, frente=["C 143 161 183 155 28"], atras=["C 423 516 234 563 130"]),
+    cervarrecife=dict(combate=.68, espalda=.138, mini=.29, andar=.28, frente=["C 148 144 200 138 34"], atras=["C 423 516 139 540 170"]),
 )
 
 

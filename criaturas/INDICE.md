@@ -24,10 +24,10 @@ Para ver qué falta en cualquier momento: `python3 tools/revisar_fichas.py`.
 | 16 | [Flacono](016-flacono/concepto.md) | volador | Halconcito con casco de huesos | lista |
 | 17 | [Corvix](017-corvix/concepto.md) | volador | Halcón joven que se arma con astillas | lista |
 | 18 | [Gryfix](018-gryfix/concepto.md) | volador | Rapaz acorazada | lista |
-| 19 | [Mechín](019-mechin/concepto.md) | agua y fuego | Pez globo que es una bomba chiquita | ficha, retrato, espalda, andar, combate |
-| 20 | [Minabismo](020-minabismo/concepto.md) | agua y fuego | Pez globo gigante tipo mina marina | ficha, retrato, espalda, andar, combate |
-| 21 | [Coralín](021-coralin/concepto.md) | agua y normal | Cervatillo con cornamenta de coral | ficha, retrato, espalda, andar, combate |
-| 22 | [Cervarrecife](022-cervarrecife/concepto.md) | agua y cósmico | Ciervo majestuoso, arrecife vivo | ficha, retrato, espalda, andar, combate |
+| 19 | [Mechín](019-mechin/concepto.md) | agua y fuego | Pez globo que es una bomba chiquita | lista |
+| 20 | [Minabismo](020-minabismo/concepto.md) | agua y fuego | Pez globo gigante tipo mina marina | lista |
+| 21 | [Coralín](021-coralin/concepto.md) | agua y normal | Cervatillo con cornamenta de coral | lista |
+| 22 | [Cervarrecife](022-cervarrecife/concepto.md) | agua y cósmico | Ciervo majestuoso, arrecife vivo | lista |
 | 23 | [Púal](023-pual/concepto.md) | planta | Armadillo bebé con caparazón de cactus | ficha, retrato, espalda, andar, combate |
 | 24 | [Cardón](024-cardon/concepto.md) | planta y tierra | Armadillo adulto, cactus en flor | ficha, retrato, espalda, andar, combate |
 | 25 | [Nimbel](025-nimbel/concepto.md) | eléctrico y normal | Corderito de nube cargado de electricidad | ficha, retrato, espalda, andar, combate |
