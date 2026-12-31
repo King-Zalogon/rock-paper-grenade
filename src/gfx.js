@@ -91,7 +91,7 @@ export function mini(id, sh, x, y, w = 28, flip = false) {
 const pasos = new Map(), FILA = { d: 0, u: 1, l: 2, r: 3 };
 /** ¿Tiene dibujos de caminata en cuatro direcciones? */
 export const walks = (id) => !!VIVOS[id] || !!JUEGO.andar?.ids.includes(id);
-export const floats = (id) => !!JUEGO.andar?.flotan.includes(id);
+export const floats = (id) => !!VIVOS[id]?.flota || !!JUEGO.andar?.flotan.includes(id);
 /** Criatura que camina por el mapa, apoyada en (x, y) por el medio. d: hacia dónde va; f: 0 quieta, 1 a 4 el paso; w: ancho de la celda en pantalla. */
 export function walker(id, sh, x, y, d, f, w = 32) {
   const A = JUEGO.andar, i = A?.ids.indexOf(id); let im, top; if (VIVOS[id]) { im = sheet(id, sh); top = 1056; } else { im = IMG[A.hoja]; top = i * 256; }

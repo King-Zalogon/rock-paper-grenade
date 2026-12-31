@@ -71,7 +71,7 @@ class Scene {
   /** Cuadro que toca. El ataque sigue al movimiento: se agazapa, salta, golpea al llegar y se recompone al volver. */
   cuadro(v) {
     if (!v.act) return -1; const f = FILAS[v.act], k = Math.floor((G.t - v.t0) / v.paso); if (v.act === "festejo") return f + k % 4; if (v.act !== "ataque") return f + Math.min(3, k);
-    const lejos = Math.abs(v.dx || 0); if (lejos > 60 || v.a?.open === 1) { v.dio = true; return f + 2; } return f + (v.dio ? 3 : lejos > 14 ? 1 : 0);
+    const lejos = Math.abs(v.dx || 0); if (lejos > 60 || v.a?.open === 1) { v.dio = true; return f + (lejos > 60 ? VIVOS[v.id].cerca ?? 2 : 2); } return f + (v.dio ? 3 : lejos > 14 ? 1 : 0);
   }
   side(s, x, y, back) {
     if (!s) return;
