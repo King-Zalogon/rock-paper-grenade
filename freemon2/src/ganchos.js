@@ -2,7 +2,7 @@
 import { JUEGO } from "./juego.js";
 import { D, sp } from "./data.js";
 import { G, IMG, V, ctx } from "./core.js";
-import { icon, rect, round } from "./gfx.js";
+import { icon, rect, round, text } from "./gfx.js";
 import { darkness, phase, shadow } from "./fx.js";
 import { chance } from "./mon.js";
 import { sfx } from "./audio.js";
@@ -45,6 +45,12 @@ const halo = (x, y, r, c, a = 0.35) => { ctx.save(); ctx.globalCompositeOperatio
 const poste = (x, y, c, luz) => { shadow(x + 8, y + 14, 5); rect(x + 7, y - 10, 2, 24, "#404858"); rect(x + 8, y - 10, 1, 24, "#788098"); round(x + 3, y - 18, 10, 10, "#283040"); round(x + 4, y - 17, 8, 8, c); if (luz) { rect(x + 6, y - 15, 3, 3, "#ffffff"); halo(x + 8, y - 13, 30, c, 0.5); } };
 const pieza = (k) => (x, y) => { const [a, b, w, h] = TABLA[k]; ctx.drawImage(IMG.cosas, a, b, w, h, Math.round(x + 8 - w / 2), y + 16 - h, w, h); };
 const DIBUJO = {
+  /** Dormido de verdad: chiquito, acostado y respirando despacio (la imagen la arma criaturas.py). */
+  floraculo: (x, y) => {
+    const im = IMG.dormido, w = 50, h = w * im.height / im.width * (1 + Math.sin(G.t * 0.035) * 0.035); shadow(x + 9, y + 3, 21);
+    ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(im, x + 8 - w / 2, y + 15 - h, w, h); ctx.restore();
+    for (let i = 0; i < 3; i++) { const k = (G.t / 150 + i / 3) % 1; ctx.globalAlpha = Math.sin(k * Math.PI); text(k < 0.5 ? "z" : "Z", x - 14 - k * 8 + Math.sin(k * 7) * 2, y - 12 - k * 20, "#ffffff", "#304058"); } ctx.globalAlpha = 1;
+  },
   brote: pieza("brote"), jaula(x, y, n) { shadow(x + 8, y + 14, 9); icon(n.e, x - 4, y - 9); jaula(x, y); if (G.t % 90 < 6) { rect(x + 3 + G.t % 7, y - 4, 1, 4, "#fff8a0"); } },
   violeta: (x, y) => poste(x, y, "#b060ff", true), violeta0: (x, y) => poste(x, y, "#484058", false),
   farolito: (x, y) => { rect(x + 7, y - 2, 2, 16, "#684828"); round(x + 3, y - 10, 10, 10, "#583c20"); round(x + 4, y - 9, 8, 8, "#ffd860"); rect(x + 6, y - 7, 3, 4, "#fffbe0"); halo(x + 8, y - 5, 26, "#c89030"); },
