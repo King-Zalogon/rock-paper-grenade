@@ -11,13 +11,20 @@ from PIL import Image, ImageEnhance
 ROOT = Path(__file__).resolve().parent.parent
 CELDA, MINI, PASO, PISO = 176, 56, 64, 232  # PISO: línea del suelo en las celdas de 256
 # Escalas: combate, espalda, miniatura y caminata; mantienen el tamaño que la criatura ya tenía en el juego.
-# frente y espalda: partes que se mueven, como en tools/rigs.txt (F llama, O oreja: raíz, punta y radio), en puntos de
-# la primera celda de combate.png y de espalda.png.
+# frente y espalda: partes que se mueven, como en tools/rigs.txt (F llama, O oreja, C cola, T cinta, P planta: raíz, punta y
+# radio), en puntos de la primera celda de combate.png y de espalda.png. flota: no apoya los pies en el mapa.
+# cerca: cuadro del ataque (desde 0) para los golpes cuerpo a cuerpo, si el tercero muestra algo que sale disparado.
 VIVOS = dict(
     fosquin=dict(combate=.49, espalda=.112, mini=.24, andar=.2,
         frente=["F 160 165 200 85 26", "O 85 105 95 55 16", "O 112 100 145 58 18"], atras=["F 400 640 270 260 170", "O 530 330 470 90 80", "O 790 330 745 55 90"]),
     fogarron=dict(combate=.64, espalda=.122, mini=.3, andar=.25,
         frente=["F 122 135 162 66 18", "F 145 145 205 97 18", "F 155 155 203 182 16", "O 62 105 77 66 9", "O 92 102 113 68 9"], atras=["F 480 430 350 60 110", "F 480 440 90 260 100", "F 480 450 150 640 90", "O 730 200 640 70 45", "O 830 190 840 50 45"]),
+    brotopo=dict(combate=.53, espalda=.105, mini=.26, andar=.21, frente=["P 133 116 136 70 42"], atras=["P 575 345 560 90 240"]),
+    montejon=dict(combate=.62, espalda=.14, mini=.27, andar=.25, frente=["P 150 126 144 55 72"], atras=["P 480 440 530 90 330"]),
+    rizal=dict(combate=.5, espalda=.108, mini=.24, andar=.2, cerca=1,
+        frente=["O 108 130 152 88 26", "C 178 188 205 112 22"], atras=["O 560 260 425 230 100", "O 700 330 890 160 110", "C 280 640 120 250 130"]),
+    ondaluz=dict(combate=.75, espalda=.135, mini=.32, andar=.25, flota=1,
+        frente=["T 135 132 195 108 13", "T 125 160 205 150 22", "C 150 218 66 212 14"], atras=["T 650 370 200 240 90", "T 560 440 100 520 120", "C 500 780 800 790 140"]),
 )
 
 
@@ -52,9 +59,9 @@ def armar(id, f):
     b = esp.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox(); cx = (b[0] + b[2]) / 2
     poner(hoja, esp, f["espalda"], 0, 5 * CELDA, CELDA, cx, b[3], 24 + 127, True); poner(hoja, celda(com, 0, 0), f["mini"], CELDA, 5 * CELDA, MINI, 128, PISO, MINI - 1)
     for k in range(20): x, y = k % 5, k // 5; poner(hoja, celda(an, x, y), f["andar"], x * PASO, 6 * CELDA + y * PASO, PASO, 128, PISO, PASO - 1)
-    (ROOT / "assets/criaturas").mkdir(exist_ok=True); hoja.save(ROOT / f"assets/criaturas/{id}.png", optimize=True)
+    (ROOT / "assets/criaturas").mkdir(exist_ok=True); hoja.quantize(256, method=Image.Quantize.FASTOCTREE, dither=0).save(ROOT / f"assets/criaturas/{id}.png", optimize=True)  # 256 colores: pesa la cuarta parte y no se nota
     alto = lambda im, z, pie: round(127 - (pie - im.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox()[1]) * z)
-    return dict(frente=partes(f["frente"], f["combate"], 128, PISO), atras=partes(f["atras"], f["espalda"], cx, b[3]), y0=[alto(celda(com, 0, 0), f["combate"], PISO), alto(esp, f["espalda"], b[3])])
+    return dict({k: f[k] for k in ("cerca", "flota") if k in f}, frente=partes(f["frente"], f["combate"], 128, PISO), atras=partes(f["atras"], f["espalda"], cx, b[3]), y0=[alto(celda(com, 0, 0), f["combate"], PISO), alto(esp, f["espalda"], b[3])])
 
 
 def main():

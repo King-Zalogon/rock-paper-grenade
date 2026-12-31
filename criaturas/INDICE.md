@@ -26,10 +26,10 @@ Para ver qué falta en cualquier momento: `python3 tools/revisar_fichas.py`.
 |---|---|---|---|---|
 | 1 | [Fosquín](001-fosquin/concepto.md) | fuego | Cachorro mezcla de fennec y lince, con una llama por cola | lista |
 | 2 | [Fogarrón](002-fogarron/concepto.md) | fuego y heroico | Lince adulto con tres colas de fuego | lista |
-| 3 | [Brotopo](003-brotopo/concepto.md) | planta | Topo bebé con un brote en la cabeza | ficha, retrato, espalda, andar, combate |
-| 4 | [Montejón](004-montejon/concepto.md) | planta y tierra | Tejón gigante que lleva un árbol en el lomo | ficha, retrato, espalda, andar, combate |
-| 5 | [Rizal](005-rizal/concepto.md) | agua | Cachorro de foca y dragón marino | ficha, retrato, espalda, andar, combate |
-| 6 | [Ondaluz](006-ondaluz/concepto.md) | agua y cósmico | Serpiente marina elegante con velos de agua | ficha, retrato, espalda, andar, combate |
+| 3 | [Brotopo](003-brotopo/concepto.md) | planta | Topo bebé con un brote en la cabeza | lista |
+| 4 | [Montejón](004-montejon/concepto.md) | planta y tierra | Tejón gigante que lleva un árbol en el lomo | lista |
+| 5 | [Rizal](005-rizal/concepto.md) | agua | Cachorro de foca y dragón marino | lista |
+| 6 | [Ondaluz](006-ondaluz/concepto.md) | agua y cósmico | Serpiente marina elegante con velos de agua | lista |
 
 ## 3. Las de dibujo más simple, que son las que más ganan
 
