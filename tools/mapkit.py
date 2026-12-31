@@ -78,7 +78,7 @@ class Map:
         s.b = [["."] * w for _ in range(h)]; s.r = random.Random(zlib.crc32(id.encode()))
         s.warps, s.npcs, s.signs, s.trig, s.exits, s.con, s.enc = [], [], [], [], {}, {}, {}; s.bt, s.props = [], []
         s.pathm = set(); s.openm = None; s.keep = set(); s.spawns = {}
-        s.houses, s.lights = [], []
+        s.houses, s.lights = [], []; s.rock, s.wall = set(), None
         if kind == "out": s.fill(0, 0, w, h, base); base == "nieve" or s.patches()
         assert id not in Map.all; Map.all[id] = s
 
@@ -185,7 +185,7 @@ class Map:
         return s
 
     def cliff(s, cells, style="marron", dark=1.0, face_only=False):
-        cx, cy = CLIFF[style]; cells = {(x, y) for x, y in cells}
+        cx, cy = CLIFF[style]; cells = {(x, y) for x, y in cells}; s.rock |= cells
         inn = lambda x, y: (min(max(x, 0), s.w - 1), min(max(y, 0), s.h - 1)) in cells; face = lambda x, y: inn(x, y) and not (y + 1 >= s.h or inn(x, y + 1))
         tiles = {}
         for x, y in sorted(cells, key=lambda c: c[::-1]):
@@ -339,6 +339,22 @@ class Map:
         if not snow and len(lake) < 70:  # nenúfares en las lagunas
             for x, y in lake: s.paste(s.art.get("outdoor", 24, 30), x, y) if r.random() < .12 else None
 
+    # --- marco ---
+    EDGE = 3  # igual que en image() de src/world.js
+
+    def closed(s, style, dark): s.wall = (style, dark); return s
+
+    def frame(s):
+        """Lo que se ve alrededor de una cueva angosta: pared de roca, y piedras donde el piso llega al borde de los costados.
+        Devuelve la imagen del mapa con EDGE celdas más por lado; más afuera, el juego repite la última."""
+        n = s.EDGE; w, h = s.w + n * 2, s.h + n * 2; f = Map(s.id + "+", s.name, w, h, s.base, kind="cave"); del Map.all[f.id]; f.fill(0, 0, w, h, s.base)
+        floor = lambda i, y: 0 <= y < s.h and (i, y) not in s.rock and s.g.getpixel((i * T + 8, y * T + 8))[3]
+        gaps = [(x, y + n) for x, i in ((n - 1, 0), (w - n, s.w - 1)) for y in range(s.h) if floor(i, y) or (floor(i, y + 1) and (i, y) not in s.rock)]
+        rock = {(x, y) for x in range(w) for y in range(h) if not (n <= x < w - n and n <= y < h - n)} - set(gaps)
+        f.cliff(rock | {(x + n, y + n) for x, y in s.rock}, *s.wall)
+        for i, c in enumerate(gaps): f.prop("roca2" if i % 3 == 1 else "roca", *c)
+        return np.array(f.g)
+
     # --- datos ---
     def warp(s, x, y, to, at=None): s.warps.append([x, y, to, at]); return s
     def sign(s, x, y, text, p="cartel"): s.prop(p, x, y); s.signs.append([x, y, text]); return s
@@ -381,6 +397,9 @@ def pack(root, order=None):
             if v: d[k] = v
         a = np.array(m.c); a[a[..., 3] == 0] = 0; c = {x: t for x in range(m.w) if (t := tid(a[:, x * T:x * T + T]))}
         if c: d["c"] = c
+        if m.wall:
+            a = m.frame(); n = m.EDGE; W = m.w + n * 2
+            d["ma"] = {y * W + x: tid(a[y * T:y * T + T, x * T:x * T + T]) for y in range(m.h + n * 2) for x in range(W) if not (n <= x < W - n and n <= y < m.h + n)}
         d.update(m.kw); data[m.id] = d
     cols = 64; atlas = Image.new("RGBA", (cols * T, (len(tiles) + cols - 1) // cols * T))
     for i, t in enumerate(tiles): atlas.paste(Image.fromarray(t), (i % cols * T, i // cols * T))
