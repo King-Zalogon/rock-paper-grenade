@@ -64,10 +64,11 @@ export class World {
     const bad = (p) => odd(p) || odd(p + 1), good = (p) => p >= 0 && shut(p) && shut(p + 1) && !bad(p);
     return top.slice(0, W).map((x) => { const p = x & ~1; if (!shut(x) || !bad(p)) return x; for (let d = 2; d < W; d += 2) for (const q of [p - d, p + d]) if (good(q)) return q + (x & 1); return x; });
   }
+  /** Dibuja el mapa con su relleno alrededor: el marco propio `ma` (tres celdas por lado, ver frame() en tools/mapkit.py) o las dos últimas filas repetidas. */
   image(id) {
     if (this.cache.has(id)) { const v = this.cache.get(id); this.cache.delete(id); this.cache.set(id, v); return v; }
     const m = D.maps[id], w = m.w + MX * 2, h = m.h + MY * 2, [a, g] = canvas(w * 16, h * 16), [b, o] = canvas(w * 16, h * 16), T = (c, t, x, y) => t && c.drawImage(IMG.tiles, t % 64 * 16, (t >> 6) * 16, 16, 16, x * 16, y * 16, 16, 16), e = (v, n) => v < 0 ? ((v % 2) + 2) % 2 : v >= n ? n - 2 + ((v - n) % 2) : v, fill = this.topFill(m);
-    for (let y = -MY; y < m.h + MY; y++) for (let x = -MX; x < m.w + MX; x++) { const out = x < 0 || y < 0 || x >= m.w || y >= m.h; if (out && m.k === "in") { g.fillStyle = "#000"; g.fillRect((x + MX) * 16, (y + MY) * 16, 16, 16); continue; } const c = e(x, m.w), i = e(y, m.h) * m.w + (y < 0 ? fill[c] : c); T(g, m.g[i], x + MX, y + MY); T(o, y === -1 && m.c ? m.b[c] !== "w" && m.c[c] : m.o[i], x + MX, y + MY); }
+    for (let y = -MY; y < m.h + MY; y++) for (let x = -MX; x < m.w + MX; x++) { const out = x < 0 || y < 0 || x >= m.w || y >= m.h; if (out && m.k === "in") { g.fillStyle = "#000"; g.fillRect((x + MX) * 16, (y + MY) * 16, 16, 16); continue; } if (out && m.ma) { const c = (v, n) => Math.max(0, Math.min(n + 5, v + 3)); T(g, m.ma[c(y, m.h) * (m.w + 6) + c(x, m.w)], x + MX, y + MY); continue; } const c = e(x, m.w), i = e(y, m.h) * m.w + (y < 0 ? fill[c] : c); T(g, m.g[i], x + MX, y + MY); T(o, y === -1 && m.c ? m.b[c] !== "w" && m.c[c] : m.o[i], x + MX, y + MY); }
     if (m.bl) { g.fillStyle = "#10204038"; for (const [x, y, w, h] of m.bl) { const X = (x + w + MX) * 16, Y = (y + MY) * 16, B = Y + h * 16; g.beginPath(); g.moveTo(X, Y + 22); g.lineTo(X + 11, Y + 33); g.lineTo(X + 11, B + 5); g.lineTo((x + MX) * 16 + 6, B + 5); g.lineTo((x + MX) * 16, B); g.lineTo(X, B); g.fill(); } } // sombra de los edificios
     if (this.cache.size > 9) this.cache.delete(this.cache.keys().next().value); const im = [a, b, paint(m, a, g, MX, MY)]; this.cache.set(id, im); return im;
   }

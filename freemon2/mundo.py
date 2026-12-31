@@ -93,7 +93,7 @@ for y, row in enumerate(["XXXX.....XXXX", "XX....L....XX", "XX.........XX", "XXX
         elif ch == "A": t.gate(x, y, "a")
         elif ch == "p": t.piece("p", x, y, "a")
         elif ch == "o": t.ball(x, y)
-puerta(t, 5, 17, "raigal", [6, 9, "d"]); t.kw["pf"] = "k1"; t.look(4, 16, "Un cartel escrito a las apuradas: «Dos columnas, dos huecos. Empujá las piedras y no te apures. B.»"); t.npc("~grintot", 2, 14, "r", "¡Grin! ¡Grintot! (Señala las piedras. Después señala los huecos.)")
+t.closed("marron", .45); puerta(t, 5, 17, "raigal", [6, 9, "d"]); t.kw["pf"] = "k1"; t.look(4, 16, "Un cartel escrito a las apuradas: «Dos columnas, dos huecos. Empujá las piedras y no te apures. B.»"); t.npc("~grintot", 2, 14, "r", "¡Grin! ¡Grintot! (Señala las piedras. Después señala los huecos.)")
 
 # ==================== Oeste lejano: Turbera y Murmullo ====================
 m = ruta("turbera", "Turbera Honda", 38, 28, "bosque", "marcha", "bosque", tint=1)
@@ -158,7 +158,7 @@ for y, row in enumerate(["XXXX.....XXXX", "X...........X", "X...........X", "X^X
         if ch == "X" and y < 17 and y > 3: C.add((x, y))
         elif ch in "^v<>": g.set(x, y, str("^v<>".index(ch) + 1))
 g.water(C, "gris"); [g.set(x, y, "#") for x, y in C]; g.cliff([(x, 17) for x in range(13) if x not in (5, 6)] + [(x, 3) for x in (0, 1, 2, 3, 9, 10, 11, 12)], "gris", .4)
-puerta(g, 5, 17, "candil", [35, 6, "d"]); cosa(g, "maquina", 6, 4, "!c2_fin", sc="maquina2")
+g.closed("gris", .4); puerta(g, 5, 17, "candil", [35, 6, "d"]); cosa(g, "maquina", 6, 4, "!c2_fin", sc="maquina2")
 g.npc("umbra", 5, 5, "d", sc="faroleros2", q="!far2", id="fa1").npc("umbra", 7, 5, "d", sc="faroleros2", q="!far2", id="fa2").tr("Nadador", "Ciro", "nadador", 12, 12, "l", [("nebufin", 0), ("velin", 1)], "¡Acá zumba todo! ¡Zzzzum!", "¡Zzzz! Digo, me dormí.", "Hay dos tipos raros al fondo. Uno llora.", 2)
 
 # ==================== Este lejano: el mar y Balanza ====================
