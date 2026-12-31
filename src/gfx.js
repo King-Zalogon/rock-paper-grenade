@@ -40,6 +40,12 @@ export function stage(x, y, w, h, t) {
   box(x, y, w, h); const c = TYPES[t][1], X = x + 3, Y = y + 3, a = w - 6, b = h - 6; ctx.save(); ctx.beginPath(); ctx.rect(X, Y, a, b); ctx.clip(); ctx.globalAlpha = 0.45; rect(X, Y, a, b, c); ctx.globalAlpha = 0.35; ctx.fillStyle = "#fff"; const cx = x + w / 2, cy = y + h - 18; for (let i = 0; i < 10; i++) { const r = i * 0.628 + G.t * 0.004; ctx.beginPath(); ctx.moveTo(cx, cy - 24); ctx.lineTo(cx + Math.cos(r) * 90, cy - 24 + Math.sin(r) * 90); ctx.lineTo(cx + Math.cos(r + 0.3) * 90, cy - 24 + Math.sin(r + 0.3) * 90); ctx.fill(); }
   ctx.globalAlpha = 0.9; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(cx, cy + 4, w * 0.4, 9, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 0.55; ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(cx, cy + 4, w * 0.36, 7, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 0.25; ctx.fillStyle = "#000"; ctx.beginPath(); ctx.ellipse(cx, cy + 4, 18, 4, 0, 0, 7); ctx.fill(); ctx.restore(); ctx.globalAlpha = 1;
 }
+/** Caja con el borde del color del tipo; con dos tipos, mitad izquierda el primero y mitad derecha el segundo. */
+export function typeBox(x, y, w, h, ts) {
+  const [a, b = a] = ts.map((t) => TYPES[t][1]), half = w >> 1; box(x, y, w, h); round(x + 1, y + 1, w - 2, h - 2, a);
+  if (b !== a) { ctx.save(); ctx.beginPath(); ctx.rect(x + half, y, w - half, h); ctx.clip(); round(x + 1, y + 1, w - 2, h - 2, b); ctx.restore(); }
+  round(x + 4, y + 4, w - 8, h - 8, "#283848"); round(x + 5, y + 5, w - 10, h - 10, "#fafaf4");
+}
 export function shade(a) { cover((w, h) => { ctx.globalAlpha = a; rect(0, 0, w, h, "#000"); ctx.globalAlpha = 1; }); }
 
 export function typeTag(t, x, y, w = 45) { round(x, y, w, 10, TYPES[t][1]); white(TYPES[t][0], x + w / 2, y - 1, 1); }

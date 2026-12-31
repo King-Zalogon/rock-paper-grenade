@@ -1,7 +1,7 @@
 // Pantallas: equipo, mochila, FreeDex, computadora, tienda, mapa, carnet, opciones y guardado.
 import { ABILITIES, D, NATURES, POCKETS, STATS, TYPES, itemInfo, sp } from "./data.js";
 import { G, H, V, W, asTop, topY, btn, cover, ctx, drop, flush, frame, press, push, tween, wait } from "./core.js";
-import { backdrop, box, char, hpBar, icon, item, mon, partyRow, rect, round, shade, stage, statusTag, text, trainer, typeTag, white, wrap, xpBar } from "./gfx.js";
+import { backdrop, box, char, hpBar, icon, item, mon, partyRow, rect, round, shade, stage, statusTag, text, trainer, typeBox, typeTag, white, wrap, xpBar } from "./gfx.js";
 import { regionMap } from "./paisaje.js";
 import { applyItem, learn } from "./battle.js";
 import { evolution, evolve, gender, levelUp, maxHp, movesAt, name, stats, xpFor } from "./mon.js";
@@ -168,7 +168,7 @@ export async function pcScreen() {
   const l = push({ draw() {
     backdrop("#58a878", "#4c9a6c"); head(hand ? `Moviendo a ${name(hand.m)}` : "COMPUTADORA", side ? "EQUIPO" : `Caja ${c + 1}/${BOXES}`); box(80, 20, 158, 114); for (let k = 0; k < BOX; k++) { const x = 85 + (k % col) * 25, y = 24 + Math.floor(k / col) * 21, m = S.boxes[c][k]; if (!side && k === i) round(x - 1, y + 1, 25, 21, "#f8b050"); if (m) icon(m, x, y - 1, side || k !== i); }
     box(2, 20, 76, 72); for (let k = 0; k < 6; k++) { const x = 9 + (k % 2) * 32, y = 24 + Math.floor(k / 2) * 21, m = S.party[k]; if (side && k === i) round(x - 1, y + 1, 26, 21, "#f8b050"); if (m) icon(m, x, y - 1, !side || k !== i); }
-    const m = hand?.m || cur(); box(2, 94, 76, 62); if (m) { mon(m.s, 8, 92, { sh: m.sh, clip: 60 }); } box(80, 136, 158, 21); if (m) { text(`${name(m)} ${gender(m)} Nv${m.lv}`, 88, 141); if (m.sh) text("★", 230, 141, "#e0a020", "#d0d0c8", 2); } else text("Tocá acá: caja siguiente", 88, 141, "#909098"); if (hand) icon(hand.m, side ? 12 + (i % 2) * 32 : 88 + (i % col) * 25, (side ? 18 + Math.floor(i / 2) * 21 : 18 + Math.floor(i / col) * 21), false);
+    const m = hand?.m || cur(); if (m) { typeBox(2, 94, 76, 62, sp(m.s).t); mon(m.s, 8, 91, { sh: m.sh, clip: 60 }); } else box(2, 94, 76, 62); box(80, 136, 158, 21); if (m) { text(`${name(m)} ${gender(m)} Nv${m.lv}`, 88, 141); if (m.sh) text("★", 230, 141, "#e0a020", "#d0d0c8", 2); } else text("Tocá acá: caja siguiente", 88, 141, "#909098"); if (hand) icon(hand.m, side ? 12 + (i % 2) * 32 : 88 + (i % col) * 25, (side ? 18 + Math.floor(i / 2) * 21 : 18 + Math.floor(i / col) * 21), false);
   }, tap(x, y) {
     if (y < 18) return void press("b"); let s, k; if (x < 78 && y < 92) { s = 1; k = Math.floor((x - 8) / 32) + Math.floor((y - 24) / 21) * 2; } else if (x > 80 && y < 134) { s = 0; k = Math.max(0, Math.min(col - 1, Math.floor((x - 85) / 25))) + Math.floor((y - 24) / 21) * col; } else return void (x > 160 && y > 134 ? press("R") : press("a")); if (k < 0 || k >= (s ? 6 : BOX)) return; if (s === side && k === i) press("a"); else { side = s; i = k; sfx("mover"); }
   } }); flush();
