@@ -68,6 +68,7 @@ Es para las personas y para fijar el diseño. Modelo: [ejemplos/ficha-de-ejemplo
 - La misma criatura vista desde atrás en tres cuartos, **mirando hacia arriba a la derecha**, como si enfrentara a un rival que está al fondo.
 - Se ven el lomo, la nuca y la cola. La cara casi no se ve.
 - Mismo tamaño y mismos colores que en `retrato.png`.
+- Solo lo que se ve de atrás: ni el dibujo del pecho ni el lado de adentro de las orejas. Vale también para la fila «arriba» de `andar.png`.
 
 ### 4. `andar.png`: caminata en el mapa
 

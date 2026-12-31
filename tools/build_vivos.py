@@ -36,6 +36,14 @@ VIVOS = dict(
         frente=["A 143 132 217 75 24", "A 154 150 217 161 14", "O 90 100 50 75 12", "O 105 98 110 54 12"], atras=["A 530 569 162 248 130", "A 514 600 178 630 70", "O 637 294 536 165 60", "O 796 294 758 125 60"]),
     voltala=dict(combate=.66, espalda=.135, mini=.29, andar=.27, flota=1, alza=8,
         frente=["A 108 127 206 83 26", "A 116 136 212 136 14"], atras=["A 538 416 80 233 110", "A 523 446 111 523 60", "A 675 401 942 294 90", "A 691 446 881 554 60"]),
+    noctula=dict(combate=.5, espalda=.108, mini=.25, andar=.21, flota=1, cuerpo="resp", alza=8,
+        frente=["O 120 138 160 86 34", "O 91 104 79 71 18"], atras=["A 450 604 92 543 140", "A 604 584 932 338 130"]),
+    noctalo=dict(combate=.6, espalda=.135, mini=.25, andar=.25, flota=1, alza=8,
+        frente=["A 131 132 218 86 40", "A 85 127 33 104 34"], atras=["A 423 469 92 351 120", "A 621 469 942 516 130"]),
+    flacono=dict(combate=.49, espalda=.108, mini=.24, andar=.21, frente=[], atras=[]),
+    corvix=dict(combate=.6, espalda=.135, mini=.26, andar=.25, flota=1, alza=8,
+        frente=["A 148 132 223 86 34", "A 108 132 33 86 34"], atras=["A 410 512 92 358 130", "A 604 512 947 307 130"]),
+    gryfix=dict(combate=.68, espalda=.13, mini=.31, andar=.27, frente=[], atras=[]),
 )
 
 
