@@ -9,6 +9,7 @@ import { cry, jingle, music, resumeMusic, setVolume, sfx, Audio2 } from "./audio
 import { amount, ask, input, menu, names, say, yes } from "./ui.js";
 import { ENCARGOS, progress, ready, total } from "./encargos.js";
 import { cuaderno, elegido, objective } from "./guia.js";
+import { traer } from "./hojas.js";
 import { JUEGO } from "./juego.js";
 import { BOX, BOXES, badges, clock, exportCode, flag, give, has, importCode, pocket, save, take } from "./state.js";
 
@@ -70,8 +71,8 @@ function moveInfo(id, y) { const mv = D.moves[id]; box(0, y, W, H - y); text(`${
 
 // ---------- Uso de objetos ----------
 export async function evolveScene(m, to) {
-  const a = m.s, N = name(m); let k = 0, show = a; const back = Audio2.current(); music("alba"); const l = push({ draw() { backdrop("#304860", "#284058"); const r = 40 + Math.sin(G.t / 10) * 8; ctx.fillStyle = "#c0e8ff"; for (let i = 0; i < 12; i++) { const q = i * 0.5236 + G.t * 0.012; ctx.globalAlpha = 0.1 + k * 0.25; ctx.beginPath(); ctx.moveTo(120, 78); ctx.lineTo(120 + Math.cos(q) * 170, 78 + Math.sin(q) * 170); ctx.lineTo(120 + Math.cos(q + 0.24) * 170, 78 + Math.sin(q + 0.24) * 170); ctx.fill(); } ctx.globalAlpha = 1; ctx.fillStyle = "#90c0e0"; ctx.beginPath(); ctx.ellipse(120, 78, r + 20, r, 0, 0, 7); ctx.fill(); for (let i = 0; i < 24; i++) { const t = (G.t * 1.2 + i * 37) % 110; ctx.fillStyle = i & 1 ? "#ffffff" : "#fff080"; ctx.fillRect(60 + i * 53 % 120, 130 - t, 2, 2); } mon(show, 88, 40, { sh: m.sh, flash: k }); } });
-  await say(`¡Eh! ¡${N} está evolucionando!`, { auto: 40 }); cry(a); await tween(40, (t) => { k = t; }); let stop = false; flush();
+  const a = m.s, N = name(m), hojas = traer([a, to]); let k = 0, show = a; const back = Audio2.current(); music("alba"); const l = push({ draw() { backdrop("#304860", "#284058"); const r = 40 + Math.sin(G.t / 10) * 8; ctx.fillStyle = "#c0e8ff"; for (let i = 0; i < 12; i++) { const q = i * 0.5236 + G.t * 0.012; ctx.globalAlpha = 0.1 + k * 0.25; ctx.beginPath(); ctx.moveTo(120, 78); ctx.lineTo(120 + Math.cos(q) * 170, 78 + Math.sin(q) * 170); ctx.lineTo(120 + Math.cos(q + 0.24) * 170, 78 + Math.sin(q + 0.24) * 170); ctx.fill(); } ctx.globalAlpha = 1; ctx.fillStyle = "#90c0e0"; ctx.beginPath(); ctx.ellipse(120, 78, r + 20, r, 0, 0, 7); ctx.fill(); for (let i = 0; i < 24; i++) { const t = (G.t * 1.2 + i * 37) % 110; ctx.fillStyle = i & 1 ? "#ffffff" : "#fff080"; ctx.fillRect(60 + i * 53 % 120, 130 - t, 2, 2); } mon(show, 88, 40, { sh: m.sh, flash: k }); } });
+  await say(`¡Eh! ¡${N} está evolucionando!`, { auto: 40 }); cry(a); await tween(40, (t) => { k = t; }); await hojas; let stop = false; flush();
   for (let i = 0; i < 24 && !stop; i++) { show = i & 1 ? to : a; if (i % 4 === 0) sfx("evo"); for (let j = 0; j < Math.max(2, 12 - i / 2); j++) { await frame(); if (G.cancelEvo?.()) stop = true; } }
   if (stop) { show = a; k = 0; await say(`¿Eh? ${N} dejó de evolucionar.`); drop(l); music(back); return false; }
   show = to; await tween(30, (t) => { k = 1 - t; }); cry(to); jingle("medalla"); evolve(m, to); G.S.dex.seen[to] = 2; G.S.dex.own[to] = 1; await say(`¡Felicitaciones! ¡${N} evolucionó en ${sp(to).n}!`);

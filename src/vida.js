@@ -2,6 +2,7 @@
 import { sp } from "./data.js";
 import { G, ctx } from "./core.js";
 import { floats, mini, rect, text, walker, walks } from "./gfx.js";
+import { traer } from "./hojas.js";
 import { chance, makeMon, name, pick, rnd, weighted } from "./mon.js";
 import { cry, sfx } from "./audio.js";
 import { shadow } from "./fx.js";
@@ -23,7 +24,7 @@ export class Vida {
     const S = G.S, L = this.w.m.en?.g; if (!L || !S.party.length || G.noEnc) return; const x = S.x + rnd(25) - 12, y = S.y + rnd(23) - 11, far = Math.abs(x - S.x) + Math.abs(y - S.y); if (far < min || !this.ok(x, y)) return;
     const [id, , a, b] = weighted(L), alfa = badgesOk() && chance(3), lv = JUEGO.nivel(a + rnd(b - a + 1)) + (alfa ? 4 : 0), lead = S.party.find((m) => m.hp > 0); if (S.rep > 0 && lead && lv < lead.lv) return;
     const m = makeMon(JUEGO.especie(id, lv), lv, alfa ? { iv: 26 + rnd(6), vigor: 1 } : { vigor: 1 }); if (alfa) m.alfa = 1; const t = sp(id).t[0]; const gen = JUEGO.tipos[t]?.genio; const mood = alfa ? "brava" : (BOLD.has(t) || gen === "brava") && chance(60) ? "brava" : (SHY.has(t) || gen === "huye") && chance(45) ? "huye" : "calma";
-    this.L.push({ m, x, y, x0: x, y0: y, px: 0, py: 0, d: pick(["d", "u", "l", "r"]), t: 0, n: 0, w: rnd(90), mood, alert: 0, born: G.t });
+    traer([m.s]); this.L.push({ m, x, y, x0: x, y0: y, px: 0, py: 0, d: pick(["d", "u", "l", "r"]), t: 0, n: 0, w: rnd(90), mood, alert: 0, born: G.t });
   }
   update() {
     const S = G.S, w = this.w; if (w.m.en?.g && !S.surf && S.party.length) { if (this.map !== S.map) this.reset(); if (++this.t % 100 === 0 && this.L.length < MAX) this.spawn(); } else if (this.map !== S.map) { this.L = []; this.map = S.map; }

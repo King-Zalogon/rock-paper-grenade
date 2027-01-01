@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Lleva al juego las criaturas de criaturas/NNN-id/nuevo/ que ya están aprobadas: assets/criaturas/ID.png y src/vivos.js.
+"""Lleva al juego las criaturas de criaturas/NNN-id/nuevo/ que ya están aprobadas: assets/criaturas/ID.png, assets/minivivas.png y src/vivos.js.
 
 Uso: python3 tools/build_vivos.py      (después, python3 tools/version.py)
 Para sumar una criatura hay que agregarla a VIVOS. Quien no está ahí sigue con su dibujo de siempre, deformado por código."""
 import json, sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageEnhance
@@ -115,12 +116,17 @@ def armar(id, f):
     for k in range(20): x, y = k % 5, k // 5; poner(hoja, celda(an, x, y), f["andar"], x * PASO, 6 * CELDA + y * PASO, PASO, 128, PISO, PASO - 1)
     (ROOT / "assets/criaturas").mkdir(exist_ok=True); hoja.quantize(256, method=Image.Quantize.FASTOCTREE, dither=0).save(ROOT / f"assets/criaturas/{id}.png", optimize=True)  # 256 colores: pesa la cuarta parte y no se nota
     alto = lambda im, z, pie: round(127 - (pie - im.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox()[1]) * z)
-    return dict({k: f[k] for k in ("cerca", "flota", "cuerpo") if k in f}, frente=partes(f["frente"], f["combate"], 128, PISO), atras=partes(f["atras"], f["espalda"], cx, b[3] + f.get("alza", 0) / f["espalda"]), y0=[alto(celda(com, quieta[0], 0), f["combate"], PISO), alto(esp, f["espalda"], b[3])])
+    mini = hoja.crop((CELDA, 5 * CELDA, CELDA + MINI, 5 * CELDA + MINI))
+    return mini, dict({k: f[k] for k in ("cerca", "flota", "cuerpo") if k in f}, frente=partes(f["frente"], f["combate"], 128, PISO), atras=partes(f["atras"], f["espalda"], cx, b[3] + f.get("alza", 0) / f["espalda"]), z=round(f["combate"] / f["mini"], 3), y0=[alto(celda(com, quieta[0], 0), f["combate"], PISO), alto(esp, f["espalda"], b[3])])
 
 
 def main():
-    datos = {id: armar(id, f) for id, f in VIVOS.items()}; filas = ",\n".join(f"  {id}: {json.dumps(v, separators=(',', ':'))}" for id, v in datos.items())
-    (ROOT / "src/vivos.js").write_text(f"// Generado por tools/build_vivos.py: no se edita a mano. Criaturas con dibujos propios para cada pose, de espaldas y caminando.\n// Las partes que se mueven van como en data/rigs.json; y0 es la fila donde empieza la criatura, de frente y de espaldas.\nexport const VIVOS = {{\n{filas},\n}};\n")
+    with ProcessPoolExecutor() as ex: todo = dict(zip(VIVOS, ex.map(armar, VIVOS, VIVOS.values())))
+    datos = {id: d for id, (_, d) in todo.items()}; minis = Image.new("RGBA", (16 * MINI, -(-len(todo) // 16) * MINI))
+    for i, (m, _) in enumerate(todo.values()): minis.paste(m, (i % 16 * MINI, i // 16 * MINI))
+    minis.save(ROOT / "assets/minivivas.png", optimize=True)  # se carga al empezar; las hojas, recién cuando aparece cada criatura (src/hojas.js)
+    filas = ",\n".join(f"  {id}: {json.dumps(v, separators=(',', ':'))}" for id, v in datos.items())
+    (ROOT / "src/vivos.js").write_text(f"// Generado por tools/build_vivos.py: no se edita a mano. Criaturas con dibujos propios para cada pose, de espaldas y caminando.\n// Las partes que se mueven van como en data/rigs.json; z es cuánto más grande que su miniatura se la ve en combate; y0 es la fila donde empieza la criatura, de frente y de espaldas.\nexport const VIVOS = {{\n{filas},\n}};\n")
     for id in datos: print(id, (ROOT / f"assets/criaturas/{id}.png").stat().st_size // 1024, "KB")
 
 

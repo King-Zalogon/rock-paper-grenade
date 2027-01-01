@@ -1,7 +1,6 @@
 // Núcleo: imágenes, bucle de cuadros, botones y capas de dibujo.
 import { JUEGO } from "./juego.js";
 import { D, setData } from "./data.js";
-import { VIVOS } from "./vivos.js";
 
 export const W = 240, H = 160;
 /**
@@ -113,12 +112,17 @@ export function bindInput(root) {
 }
 
 // ---------- Carga ----------
+const sello = () => document.documentElement.dataset.v ? "?v=" + document.documentElement.dataset.v : ""; // ver tools/version.py
+/** Baja assets/F.png y la deja en IMG[F], ya lista para dibujar. */
+export async function imagen(f) {
+  const i = new Image(); await new Promise((res, rej) => { i.onload = res; i.onerror = () => rej(new Error(`assets/${f}.png`)); i.src = `assets/${f}.png${sello()}`; });
+  await i.decode?.().catch(() => {}); IMG[f] = i;
+}
 export async function load(progress = () => {}) {
-  const J = ["musica", "rigs", "species", "moves", "tms", "maps", "meta"], P = ["tiles", "chars", "monsters", "minis", "trainers", "backs", "anims", "items", "objetos", "font", ...JUEGO.imagenes, ...Object.keys(VIVOS).map((id) => `criaturas/${id}`)]; let n = 0; const total = J.length + P.length, ok = (r) => { progress(++n / total); return r; };
-  const v = document.documentElement.dataset.v ? "?v=" + document.documentElement.dataset.v : ""; // ver tools/version.py
+  const J = ["musica", "rigs", "species", "moves", "tms", "maps", "meta"], P = ["tiles", "chars", "monsters", "minis", "minivivas", "trainers", "backs", "anims", "items", "objetos", "font", ...JUEGO.imagenes]; let n = 0; const total = J.length + P.length, ok = (r) => { progress(++n / total); return r; };
   const [js] = await Promise.all([
-    Promise.all(J.map(async (f) => { const r = await fetch(`data/${f}.json${v}`); if (!r.ok) throw new Error(`data/${f}.json: ${r.status}`); return ok(await r.json()); })),
-    Promise.all(P.map((f) => new Promise((res, rej) => { const i = new Image(); i.onload = () => { IMG[f] = i; ok(); res(); }; i.onerror = () => rej(new Error(`assets/${f}.png`)); i.src = `assets/${f}.png${v}`; }))),
+    Promise.all(J.map(async (f) => { const r = await fetch(`data/${f}.json${sello()}`); if (!r.ok) throw new Error(`data/${f}.json: ${r.status}`); return ok(await r.json()); })),
+    Promise.all(P.map((f) => imagen(f).then(ok))),
   ]);
   setData(Object.fromEntries(J.map((k, i) => [k, js[i]])));
 }
