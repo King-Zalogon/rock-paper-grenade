@@ -89,6 +89,12 @@ VIVOS = dict(
     tronarca=dict(combate=.68, espalda=.155, mini=.28, andar=.28, frente=[], atras=[]),
     orqui=dict(combate=.47, espalda=.11, mini=.235, andar=.22, frente=["A 135 150 200 98 26"], atras=["A 563 537 256 358 100"]),
     floraculo=dict(combate=.66, espalda=.142, mini=.28, andar=.27, frente=["A 128 132 215 81 26"], atras=["A 614 410 307 179 100"]),
+    brumol=dict(combate=.47, espalda=.099, mini=.235, andar=.22, flota=1, alza=6, frente=[], atras=["C 452 492 190 907 90"]),
+    abisal=dict(combate=.68, espalda=.145, mini=.28, andar=.28, flota=1, alza=6, frente=[], atras=["C 400 553 92 738 90"]),
+    dollfin=dict(combate=.47, espalda=.102, mini=.24, andar=.22, flota=1, alza=6, frente=["P 112 144 112 104 34", "C 166 152 210 128 20"], atras=["C 513 563 206 716 130"]),
+    bigfin=dict(combate=.68, espalda=.143, mini=.285, andar=.28, flota=1, alza=6, frente=["P 108 124 108 83 36"], atras=["C 400 655 123 747 120"]),
+    sharpfin=dict(combate=.68, espalda=.143, mini=.28, andar=.28, flota=1, alza=6, frente=[], atras=["C 513 575 237 928 90"]),
+    delfeco=dict(combate=.66, espalda=.148, mini=.26, andar=.27, flota=1, alza=8, frente=["P 108 127 105 86 26"], atras=["C 184 636 277 882 130"]),
 )
 
 
