@@ -68,13 +68,13 @@ Para ver qué falta en cualquier momento: `python3 tools/revisar_fichas.py`.
 | 60 | [Bigfin](060-bigfin/concepto.md) | agua | Ballena con palmera | lista |
 | 61 | [Sharpfin](061-sharpfin/concepto.md) | agua y heroico | Tiburón esgrimista de algas | lista |
 | 62 | [Delfeco](062-delfeco/concepto.md) | agua y planta | Delfín arrecife | lista |
-| 63 | [Kroki](063-kroki/concepto.md) | agua | Cocodrilo bebé | ficha, retrato, espalda, andar, combate |
-| 64 | [Krokivip](064-krokivip/concepto.md) | agua y veneno | Cocodrilo dragón presumido | ficha, retrato, espalda, andar, combate |
-| 65 | [Leviadile](065-leviadile/concepto.md) | agua y veneno | Dragón marino venenoso | ficha, retrato, espalda, andar, combate |
-| 66 | [Pizcar](066-pizcar/concepto.md) | tierra y metal | Cangrejito de amatista | ficha, retrato, espalda, andar, combate |
-| 67 | [Granitojo](067-granitojo/concepto.md) | tierra y metal | Cangrejo de cristal gigante | ficha, retrato, espalda, andar, combate |
-| 68 | [Ajito](068-ajito/concepto.md) | fuego | Lagartija ají | ficha, retrato, espalda, andar, combate |
-| 69 | [Picanteón](069-picanteon/concepto.md) | fuego y veneno | Lagarto volcánico picante | ficha, retrato, espalda, andar, combate |
+| 63 | [Kroki](063-kroki/concepto.md) | agua | Cocodrilo bebé | lista |
+| 64 | [Krokivip](064-krokivip/concepto.md) | agua y veneno | Cocodrilo dragón presumido | lista |
+| 65 | [Leviadile](065-leviadile/concepto.md) | agua y veneno | Dragón marino venenoso | lista |
+| 66 | [Pizcar](066-pizcar/concepto.md) | tierra y metal | Cangrejito de amatista | lista |
+| 67 | [Granitojo](067-granitojo/concepto.md) | tierra y metal | Cangrejo de cristal gigante | lista |
+| 68 | [Ajito](068-ajito/concepto.md) | fuego | Lagartija ají | lista |
+| 69 | [Picanteón](069-picanteon/concepto.md) | fuego y veneno | Lagarto volcánico picante | lista |
 | 70 | [Memnomnom](070-memnomnom/concepto.md) | bestia | Gato con máscara egipcia | ficha, retrato, espalda, andar, combate |
 | 71 | [Miaownolith](071-miaownolith/concepto.md) | tierra y normal | Gato con cabeza de moái | ficha, retrato, espalda, andar, combate |
 | 72 | [Pyraminx](072-pyraminx/concepto.md) | cósmico y normal | León esfinge | ficha, retrato, espalda, andar, combate |

@@ -95,6 +95,13 @@ VIVOS = dict(
     bigfin=dict(combate=.68, espalda=.143, mini=.285, andar=.28, flota=1, alza=6, frente=["P 108 124 108 83 36"], atras=["C 400 655 123 747 120"]),
     sharpfin=dict(combate=.68, espalda=.143, mini=.28, andar=.28, flota=1, alza=6, frente=[], atras=["C 513 575 237 928 90"]),
     delfeco=dict(combate=.66, espalda=.148, mini=.26, andar=.27, flota=1, alza=8, frente=["P 108 127 105 86 26"], atras=["C 184 636 277 882 130"]),
+    kroki=dict(combate=.49, espalda=.105, mini=.235, andar=.22, cuerpo="resp", frente=["C 177 196 200 167 18"], atras=["C 512 758 225 880 120"]),
+    krokivip=dict(combate=.58, espalda=.12, mini=.26, andar=.25, frente=["C 160 213 189 184 18"], atras=["C 410 860 266 758 80"]),
+    leviadile=dict(combate=.72, espalda=.14, mini=.26, andar=.28, frente=["C 200 150 212 213 22"], atras=["C 205 778 348 635 80"]),
+    pizcar=dict(combate=.48, espalda=.1, mini=.235, andar=.22, frente=[], atras=[]),
+    granitojo=dict(combate=.7, espalda=.15, mini=.26, andar=.28, frente=[], atras=[]),
+    ajito=dict(combate=.5, espalda=.108, mini=.235, andar=.22, cuerpo="resp", frente=["C 189 167 154 75 26"], atras=["C 307 573 328 184 120"]),
+    picanteon=dict(combate=.72, espalda=.15, mini=.27, andar=.28, cuerpo="resp", frente=["F 131 144 137 92 30"], atras=["F 532 512 369 348 120", "C 307 737 123 819 80"]),
 )
 
 
