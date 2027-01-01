@@ -41,13 +41,13 @@ def revisar(p):
         if not b: return out + [(MAL, "está vacía")]
         if b[0] < 8 or b[1] < 8 or b[2] > a.width - 8 or b[3] > a.height - 8: out.append((MAL, "el dibujo toca el borde y puede estar cortado"))
         return out
-    n, m = GRILLA[k]; cw, ch = a.width / n, a.height / m; pies, altos, cuadros, lados, pasos = {}, {}, [], [], {}
+    n, m = GRILLA[k]; cw, ch = a.width / n, a.height / m; pies, altos, cuadros, lados, pasos, cajas = {}, {}, [], [], {}, {}
     for y in range(m):
         for x in range(n):
             c = im.convert("RGBA").crop((round(x * cw), round(y * ch), round((x + 1) * cw), round((y + 1) * ch))); b = caja(c.getchannel("A")); donde = f"fila {y + 1}, cuadro {x + 1}"
             if not b: out.append((MAL, f"{donde}: vacío")); continue
             if b[0] < 3 or b[1] < 3 or b[2] > c.width - 3 or b[3] > c.height - 3: out.append((MAL, f"{donde}: toca el borde de la celda"))
-            pies.setdefault(y, []).append(b[3] / ch); altos.setdefault(y, []).append((b[3] - b[1]) / ch); cuadros.append((donde, y, c.tobytes())); lados.append(max(b[2] - b[0], b[3] - b[1])); pasos[y, x] = patas(c) if k == "andar" else None
+            cajas.setdefault(y, set()).add(b); pies.setdefault(y, []).append(b[3] / ch); altos.setdefault(y, []).append((b[3] - b[1]) / ch); cuadros.append((donde, y, c.tobytes())); lados.append(max(b[2] - b[0], b[3] - b[1])); pasos[y, x] = patas(c) if k == "andar" else None
     vistos = {}
     for donde, y, t in cuadros:
         if (y, t) in vistos: out.append((OJO, f"{donde}: igual a {vistos[y, t]}"))
@@ -57,6 +57,7 @@ def revisar(p):
         if sum(abs(v - medio) <= 1 for v in lados) > len(lados) * .8: out.append((MAL, "cada pose se amplió por separado hasta llenar la celda: usar una sola escala para toda la hoja"))
         if max(pies[3]) - min(pies[3]) > .06: out.append((OJO, "fila 4: al caer no queda sobre la misma línea de piso"))
     if k == "andar":
+        if sum(len(v) == 1 for v in cajas.values()) >= 2: out.append((MAL, "el cuerpo es la misma figura calcada en los cinco cuadros: parece armado con formas por código y hay que dibujarlo"))
         for y in range(m):
             if (y, 1) in pasos and (y, 3) in pasos and parecido(pasos[y, 1], pasos[y, 3]) < 6: out.append((OJO, f"fila {y + 1}: los cuadros 2 y 4 son casi iguales; tienen que adelantar patas contrarias"))
         for y, v in pies.items():
