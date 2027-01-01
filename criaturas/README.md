@@ -43,7 +43,7 @@ Creá solo lo que figura en «Qué falta crear» del `concepto.md`. Lo que ya ex
 | `andar.png` | 1280 × 1024 | Transparente | 5 columnas × 4 filas, celdas de 256 × 256 |
 | `combate.png` | 1024 × 1280 | Transparente | 4 columnas × 5 filas, celdas de 256 × 256 |
 
-Todas en PNG, optimizadas para que pesen lo menos posible (idealmente, menos de 1 MB cada una). Si tu herramienta no puede generar una medida exacta, generá más grande y después reducí o recomponé la imagen a esa medida, sin deformar a la criatura.
+Todas en PNG, optimizadas para que pesen lo menos posible (menos de 700 KB cada una: una ficha más pesada llegó cortada). Después de subirlas, comprobá que se abran enteras. Si tu herramienta no puede generar una medida exacta, generá más grande y después reducí o recomponé la imagen a esa medida, sin deformar a la criatura.
 
 ### 1. `ficha.png`: hoja de personaje
 

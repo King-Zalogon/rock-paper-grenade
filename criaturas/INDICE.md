@@ -54,10 +54,10 @@ Para ver qué falta en cualquier momento: `python3 tools/revisar_fichas.py`.
 | 46 | [Bosquén](046-bosquen/concepto.md) | heroico y planta | Panda guardián con armadura de bambú | lista |
 | 47 | [Eco](047-eco/concepto.md) | veneno y volador | Murciélago bebé orejón | lista |
 | 48 | [Cavernal](048-cavernal/concepto.md) | veneno y volador | Murciélago de cristal | lista |
-| 49 | [Squink](049-squink/concepto.md) | agua | Pulpo asustadizo | ficha, retrato, espalda, andar, combate |
-| 50 | [Hectapod](050-hectapod/concepto.md) | agua | Pulpo con casco de caracola | ficha, retrato, espalda, andar, combate |
-| 51 | [Garbita](051-garbita/concepto.md) | fuego y volador | Pichón de garza con brasas | ficha, retrato, espalda, andar, combate |
-| 52 | [Candilza](052-candilza/concepto.md) | fuego y volador | Garza fénix | ficha, retrato, espalda, andar, combate |
+| 49 | [Squink](049-squink/concepto.md) | agua | Pulpo asustadizo | lista |
+| 50 | [Hectapod](050-hectapod/concepto.md) | agua | Pulpo con casco de caracola | lista |
+| 51 | [Garbita](051-garbita/concepto.md) | fuego y volador | Pichón de garza con brasas | lista |
+| 52 | [Candilza](052-candilza/concepto.md) | fuego y volador | Garza fénix | lista |
 | 53 | [Chispaña](053-chispana/concepto.md) | eléctrico y veneno | Arañita eléctrica peluda | ficha, retrato, espalda, andar, combate |
 | 54 | [Tronarca](054-tronarca/concepto.md) | eléctrico y veneno | Tarántula de alta tensión | ficha, retrato, espalda, andar, combate |
 | 55 | [Orquí](055-orqui/concepto.md) | planta y heroico | Mantis orquídea bebé | ficha, retrato, espalda, andar, combate |
