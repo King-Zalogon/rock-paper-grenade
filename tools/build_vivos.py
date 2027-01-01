@@ -71,6 +71,14 @@ VIVOS = dict(
     grintrock=dict(combate=.62, espalda=.142, mini=.265, andar=.27, frente=[], atras=[]),
     copin=dict(combate=.47, espalda=.098, mini=.24, andar=.22, frente=["O 62 124 54 86 14", "O 91 121 99 81 14"], atras=["O 681 327 633 136 60", "O 800 327 885 146 60"]),
     catedralga=dict(combate=.66, espalda=.142, mini=.29, andar=.27, reposo=(0, 3, 2, 3), frente=["O 60 144 47 112 12", "O 77 141 81 108 12"], atras=["O 774 352 750 223 45", "O 856 352 909 218 45"]),
+    axolightl=dict(combate=.6, espalda=.118, mini=.3, andar=.25, frente=["C 166 132 192 207 20", "O 68 138 56 106 10"], atras=["C 467 375 181 755 90", "O 776 209 881 114 35", "O 610 209 515 128 35"]),
+    ampystoma=dict(combate=.65, espalda=.138, mini=.29, andar=.28, reposo=(1, 3, 2, 3), frente=["C 174 207 206 173 14"], atras=["C 392 709 138 567 80"]),
+    bambu=dict(combate=.46, espalda=.103, mini=.23, andar=.22, reposo=(0, 0, 2, 0), frente=["P 143 132 206 98 26"], atras=["P 422 329 231 400 90"]),
+    bosquen=dict(combate=.66, espalda=.14, mini=.29, andar=.28, reposo=(0, 0, 2, 0), frente=[], atras=[]),
+    eco=dict(combate=.46, espalda=.105, mini=.23, andar=.22, flota=1, alza=6,
+        frente=["A 79 161 37 190 14", "A 166 155 218 179 18", "O 91 106 79 69 16", "O 137 109 169 58 18"], atras=["A 493 517 138 257 90", "A 659 612 919 602 45", "O 564 399 526 210 60", "O 729 399 848 257 60"]),
+    cavernal=dict(combate=.62, espalda=.145, mini=.265, andar=.28, flota=1, alza=6,
+        frente=["A 85 132 39 86 30", "A 143 132 212 92 36", "C 131 190 146 225 10"], atras=["A 517 382 138 216 110", "A 682 476 895 406 45", "C 422 690 209 879 60"]),
 )
 
 
