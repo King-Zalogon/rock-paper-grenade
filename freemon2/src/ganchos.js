@@ -47,7 +47,7 @@ const pieza = (k) => (x, y) => { const [a, b, w, h] = TABLA[k]; ctx.drawImage(IM
 const DIBUJO = {
   /** Dormido de verdad: chiquito, acostado y respirando despacio (la imagen la arma criaturas.py). */
   floraculo: (x, y) => {
-    const im = IMG.dormido, w = 50, h = w * im.height / im.width * (1 + Math.sin(G.t * 0.035) * 0.035); shadow(x + 9, y + 3, 21);
+    const im = IMG.dormido, w = 56, h = w * im.height / im.width * (1 + Math.sin(G.t * 0.035) * 0.035); shadow(x + 9, y + 3, 21);
     ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(im, x + 8 - w / 2, y + 15 - h, w, h); ctx.restore();
     for (let i = 0; i < 3; i++) { const k = (G.t / 150 + i / 3) % 1; ctx.globalAlpha = Math.sin(k * Math.PI); text(k < 0.5 ? "z" : "Z", x - 14 - k * 8 + Math.sin(k * 7) * 2, y - 12 - k * 20, "#ffffff", "#304058"); } ctx.globalAlpha = 1;
   },
