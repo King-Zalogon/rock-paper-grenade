@@ -1,0 +1,1 @@
+- `andar.png` genera avisos de altura en las filas 1 y 4 por la amplitud del aleteo. Se usó una única escala para los 20 cuadros.
