@@ -58,10 +58,10 @@ Para ver qué falta en cualquier momento: `python3 tools/revisar_fichas.py`.
 | 50 | [Hectapod](050-hectapod/concepto.md) | agua | Pulpo con casco de caracola | lista |
 | 51 | [Garbita](051-garbita/concepto.md) | fuego y volador | Pichón de garza con brasas | lista |
 | 52 | [Candilza](052-candilza/concepto.md) | fuego y volador | Garza fénix | lista |
-| 53 | [Chispaña](053-chispana/concepto.md) | eléctrico y veneno | Arañita eléctrica peluda | ficha, retrato, espalda, andar, combate |
-| 54 | [Tronarca](054-tronarca/concepto.md) | eléctrico y veneno | Tarántula de alta tensión | ficha, retrato, espalda, andar, combate |
-| 55 | [Orquí](055-orqui/concepto.md) | planta y heroico | Mantis orquídea bebé | ficha, retrato, espalda, andar, combate |
-| 56 | [Floráculo](056-floraculo/concepto.md) | planta y heroico | Mantis orquídea adulta, con aire de oráculo | ficha, retrato, espalda, andar, combate |
+| 53 | [Chispaña](053-chispana/concepto.md) | eléctrico y veneno | Arañita eléctrica peluda | lista |
+| 54 | [Tronarca](054-tronarca/concepto.md) | eléctrico y veneno | Tarántula de alta tensión | lista |
+| 55 | [Orquí](055-orqui/concepto.md) | planta y heroico | Mantis orquídea bebé | lista |
+| 56 | [Floráculo](056-floraculo/concepto.md) | planta y heroico | Mantis orquídea adulta, con aire de oráculo | lista |
 | 57 | [Brumol](057-brumol/concepto.md) | agua y veneno | Medusa bebé | ficha, retrato, espalda, andar, combate |
 | 58 | [Abisal](058-abisal/concepto.md) | agua y sombra | Calamar de las profundidades | ficha, retrato, espalda, andar, combate |
 | 59 | [Dollfin](059-dollfin/concepto.md) | agua | Delfín con brote de algas | ficha, retrato, espalda, andar, combate |

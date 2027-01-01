@@ -85,6 +85,10 @@ VIVOS = dict(
     garbita=dict(combate=.46, espalda=.105, mini=.23, andar=.22, frente=["F 150 60 182 38 12"], atras=["F 563 230 768 90 80"]),
     candilza=dict(combate=.7, espalda=.142, mini=.29, andar=.27, cuerpo="resp",
         frente=["F 108 64 148 66 10", "F 154 173 200 213 18", "A 108 127 200 86 30"], atras=["F 691 230 512 141 30", "F 512 640 102 845 90", "A 563 486 102 410 110"]),
+    chispana=dict(combate=.46, espalda=.108, mini=.23, andar=.21, frente=["O 115 95 152 62 12"], atras=["O 486 294 640 150 60"]),
+    tronarca=dict(combate=.68, espalda=.155, mini=.28, andar=.28, frente=[], atras=[]),
+    orqui=dict(combate=.47, espalda=.11, mini=.235, andar=.22, frente=["A 135 150 200 98 26"], atras=["A 563 537 256 358 100"]),
+    floraculo=dict(combate=.66, espalda=.142, mini=.28, andar=.27, frente=["A 128 132 215 81 26"], atras=["A 614 410 307 179 100"]),
 )
 
 

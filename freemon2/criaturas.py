@@ -9,7 +9,7 @@ tools/juntar.py pega estas hojas a continuación de las comunes."""
 import json
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageDraw, ImageEnhance
+from PIL import Image, ImageEnhance
 
 AQUI = Path(__file__).resolve().parent; S, MINI, COLS = 128, 56, 16
 # id: (recorte, tamaño máximo en la celda, ¿darlo vuelta? Todas miran a la izquierda)
@@ -43,11 +43,8 @@ def andar():
 
 
 def dormido():
-    """El Floraculo de pie, con el ojo cerrado, recostado hacia la izquierda y aplastado como quien descansa en el piso."""
-    n, z = 55, 4; im = Image.open(AQUI.parent / "assets/monsters.png").convert("RGBA").crop((n % COLS * S, n // COLS * S, (n % COLS + 1) * S, (n // COLS + 1) * S)).resize((S * z, S * z), Image.LANCZOS)
-    d, p = ImageDraw.Draw(im), lambda *L: [(x * z, y * z) for x, y in L]
-    d.polygon(p((38.5, 47), (41, 44), (45, 42), (47.5, 43), (47.5, 46), (45, 49), (41, 50.5), (38.5, 50)), fill="#d6dda0"); d.line(p((38.5, 47.5), (40.5, 49.3), (43.5, 48.8), (46, 46.6), (47.3, 43.6)), fill="#3a1430", width=5, joint="curve")
-    im = im.rotate(60, expand=True, resample=Image.BICUBIC); im = im.crop(im.getbbox()); im = achicar(im.resize((im.width, round(im.height * .7)), Image.LANCZOS), 176)
+    """El último cuadro del desmayo del Floraculo: acostado entre sus pétalos, con los ojos cerrados."""
+    im = Image.open(AQUI.parent / "criaturas/056-floraculo/nuevo/combate.png").convert("RGBA").crop((768, 768, 1024, 1024)); im = achicar(im.crop(im.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox()), 176)
     ImageEnhance.Sharpness(im).enhance(1.3).save(AQUI / "assets/dormido.png", optimize=True)
 
 
