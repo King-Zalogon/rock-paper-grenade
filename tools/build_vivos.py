@@ -80,6 +80,11 @@ VIVOS = dict(
         frente=["A 79 161 37 190 14", "A 166 155 218 179 18", "O 91 106 79 69 16", "O 137 109 169 58 18"], atras=["A 493 517 138 257 90", "A 659 612 919 602 45", "O 564 399 526 210 60", "O 729 399 848 257 60"]),
     cavernal=dict(combate=.62, espalda=.145, mini=.265, andar=.28, flota=1, alza=6,
         frente=["A 85 132 39 86 30", "A 143 132 212 92 36", "C 131 190 146 225 10"], atras=["A 517 382 138 216 110", "A 682 476 895 406 45", "C 422 690 209 879 60"]),
+    squink=dict(combate=.52, espalda=.116, mini=.245, andar=.21, cuerpo="resp", frente=[], atras=["C 384 690 180 490 90", "C 614 690 870 590 90"]),
+    hectapod=dict(combate=.66, espalda=.142, mini=.28, andar=.27, cuerpo="resp", frente=[], atras=["C 358 550 154 486 60", "C 563 525 870 230 60"]),
+    garbita=dict(combate=.46, espalda=.105, mini=.23, andar=.22, frente=["F 150 60 182 38 12"], atras=["F 563 230 768 90 80"]),
+    candilza=dict(combate=.7, espalda=.142, mini=.29, andar=.27, cuerpo="resp",
+        frente=["F 108 64 148 66 10", "F 154 173 200 213 18", "A 108 127 200 86 30"], atras=["F 691 230 512 141 30", "F 512 640 102 845 90", "A 563 486 102 410 110"]),
 )
 
 
