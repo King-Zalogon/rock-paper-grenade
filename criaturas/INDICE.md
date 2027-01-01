@@ -62,12 +62,12 @@ Para ver qué falta en cualquier momento: `python3 tools/revisar_fichas.py`.
 | 54 | [Tronarca](054-tronarca/concepto.md) | eléctrico y veneno | Tarántula de alta tensión | lista |
 | 55 | [Orquí](055-orqui/concepto.md) | planta y heroico | Mantis orquídea bebé | lista |
 | 56 | [Floráculo](056-floraculo/concepto.md) | planta y heroico | Mantis orquídea adulta, con aire de oráculo | lista |
-| 57 | [Brumol](057-brumol/concepto.md) | agua y veneno | Medusa bebé | ficha, retrato, espalda, andar, combate |
-| 58 | [Abisal](058-abisal/concepto.md) | agua y sombra | Calamar de las profundidades | ficha, retrato, espalda, andar, combate |
-| 59 | [Dollfin](059-dollfin/concepto.md) | agua | Delfín con brote de algas | ficha, retrato, espalda, andar, combate |
-| 60 | [Bigfin](060-bigfin/concepto.md) | agua | Ballena con palmera | ficha, retrato, espalda, andar, combate |
-| 61 | [Sharpfin](061-sharpfin/concepto.md) | agua y heroico | Tiburón esgrimista de algas | ficha, retrato, espalda, andar, combate |
-| 62 | [Delfeco](062-delfeco/concepto.md) | agua y planta | Delfín arrecife | ficha, retrato, espalda, andar, combate |
+| 57 | [Brumol](057-brumol/concepto.md) | agua y veneno | Medusa bebé | lista |
+| 58 | [Abisal](058-abisal/concepto.md) | agua y sombra | Calamar de las profundidades | lista |
+| 59 | [Dollfin](059-dollfin/concepto.md) | agua | Delfín con brote de algas | lista |
+| 60 | [Bigfin](060-bigfin/concepto.md) | agua | Ballena con palmera | lista |
+| 61 | [Sharpfin](061-sharpfin/concepto.md) | agua y heroico | Tiburón esgrimista de algas | lista |
+| 62 | [Delfeco](062-delfeco/concepto.md) | agua y planta | Delfín arrecife | lista |
 | 63 | [Kroki](063-kroki/concepto.md) | agua | Cocodrilo bebé | ficha, retrato, espalda, andar, combate |
 | 64 | [Krokivip](064-krokivip/concepto.md) | agua y veneno | Cocodrilo dragón presumido | ficha, retrato, espalda, andar, combate |
 | 65 | [Leviadile](065-leviadile/concepto.md) | agua y veneno | Dragón marino venenoso | ficha, retrato, espalda, andar, combate |
