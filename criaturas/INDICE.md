@@ -48,12 +48,12 @@ Para ver qué falta en cualquier momento: `python3 tools/revisar_fichas.py`.
 | 40 | [Grintrock](040-grintrock/concepto.md) | eléctrico y tierra | Gólem pararrayos | lista |
 | 41 | [Copín](041-copin/concepto.md) | planta | Caracol con un jardín en la caparazón | lista |
 | 42 | [Catedralga](042-catedralga/concepto.md) | planta y cósmico | Caracol que lleva una catedral | lista |
-| 43 | [Axolightl](043-axolightl/concepto.md) | agua | Ajolote linterna | corregir: ver `revision.md` |
-| 44 | [Ampystoma](044-ampystoma/concepto.md) | eléctrico y agua | Salamandra eléctrica musculosa | corregir: ver `revision.md` |
-| 45 | [Bambú](045-bambu/concepto.md) | heroico y planta | Panda bebé con hojas de bambú | corregir: ver `revision.md` |
-| 46 | [Bosquén](046-bosquen/concepto.md) | heroico y planta | Panda guardián con armadura de bambú | corregir: ver `revision.md` |
-| 47 | [Eco](047-eco/concepto.md) | veneno y volador | Murciélago bebé orejón | ficha, retrato, espalda, andar, combate |
-| 48 | [Cavernal](048-cavernal/concepto.md) | veneno y volador | Murciélago de cristal | ficha, retrato, espalda, andar, combate |
+| 43 | [Axolightl](043-axolightl/concepto.md) | agua | Ajolote linterna | lista |
+| 44 | [Ampystoma](044-ampystoma/concepto.md) | eléctrico y agua | Salamandra eléctrica musculosa | lista |
+| 45 | [Bambú](045-bambu/concepto.md) | heroico y planta | Panda bebé con hojas de bambú | lista |
+| 46 | [Bosquén](046-bosquen/concepto.md) | heroico y planta | Panda guardián con armadura de bambú | lista |
+| 47 | [Eco](047-eco/concepto.md) | veneno y volador | Murciélago bebé orejón | lista |
+| 48 | [Cavernal](048-cavernal/concepto.md) | veneno y volador | Murciélago de cristal | lista |
 | 49 | [Squink](049-squink/concepto.md) | agua | Pulpo asustadizo | ficha, retrato, espalda, andar, combate |
 | 50 | [Hectapod](050-hectapod/concepto.md) | agua | Pulpo con casco de caracola | ficha, retrato, espalda, andar, combate |
 | 51 | [Garbita](051-garbita/concepto.md) | fuego y volador | Pichón de garza con brasas | ficha, retrato, espalda, andar, combate |
