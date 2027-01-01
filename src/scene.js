@@ -7,6 +7,7 @@ import { box, hpBar, item, mon, rect, round, shade, statusTag, text, textW, trai
 import { HUES, Parts, ambientBack, ambientFront, phase, speedLines, typeColor, zone } from "./fx.js";
 import { pad, rain, sceneBack, sceneLive } from "./paisaje.js";
 import { FILAS, emitters, hasPart, traits } from "./rig.js";
+import { traer, viva } from "./hojas.js";
 import { VIVOS } from "./vivos.js";
 import { gender, maxHp, name, stats } from "./mon.js";
 import { cry, jingle, music, sfx, side as pan } from "./audio.js";
@@ -67,7 +68,7 @@ class Scene {
   async warn(s) { const v = this.me(s), [x, y] = this.at(v); sfx("alerta"); this.ring = { x, y, t: 0, n: 30, c: "#ff5030", r: 50 }; for (let i = 0; i < 26; i++) { this.parts.gather(x, y, ["#ff5030", "#ffb040"]); v.dx = i & 2 ? 1 : -1; await frame(); } v.dx = 0; }
   shadow(s, x, y, r) { if (!s?.m || !s.show || (s.sc ?? 1) < 0.4 || s.sink > 30) return; const up = Math.max(0, (s.up || 0) - (s.dy || 0)); ctx.globalAlpha = 0.28 * (s.al ?? 1); ctx.fillStyle = "#081018"; ctx.beginPath(); ctx.ellipse(Math.round(x + 32 + (s.dx || 0)), y + Math.max(0, s.gy || 0), Math.max(8, r - up * 0.22), Math.max(2, 5 - up * 0.05), 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
   /** Empieza una acción de las que tienen dibujos propios; `paso` son los ticks de cada cuadro. Sin nombre, vuelve al reposo. */
-  actuar(v, act = null, paso = 8) { v.act = VIVOS[v.id] ? act : null; v.t0 = G.t; v.paso = paso; v.dio = false; }
+  actuar(v, act = null, paso = 8) { v.act = viva(v.id) ? act : null; v.t0 = G.t; v.paso = paso; v.dio = false; }
   /** Cuadro que toca. El ataque sigue al movimiento: se agazapa, salta, golpea al llegar y se recompone al volver. */
   cuadro(v) {
     if (!v.act) return -1; const f = FILAS[v.act], k = Math.floor((G.t - v.t0) / v.paso); if (v.act === "festejo") return f + k % 4; if (v.act !== "ataque") return f + Math.min(3, k);
@@ -129,7 +130,7 @@ class Scene {
   async recall(s) { const v = this.me(s), [x, y] = this.at(v); await this.msg(`¡${name(s.m)}, volvé!`, true); v.bar = false; sfx("abrir"); await tween(14, (t) => { v.sc = 1 - t; v.tint = "#ff5040"; v.tk = Math.min(1, t * 2); this.parts.gather(x, y + 12, ["#ffffff", "#ff8070"]); }); Object.assign(v, { show: false, tint: null, sc: 1 }); await wait(8); }
   /** Cada cuerpo cae distinto. */
   async faint(s) {
-    const v = this.me(s), tr = traits(v.id), a = v.a = calm(), d = s.id ? 1 : -1, [x, y] = this.at(v); cry(v.id, true); v.freeze = false; const cae = VIVOS[v.id] && v === this.e; if (cae) this.actuar(v, "desmayo", 13); for (let i = 0; i < 14; i++) { v.dx = i & 2 ? 1 : -1; await frame(); } v.dx = 0; sfx("caida");
+    const v = this.me(s), tr = traits(v.id), a = v.a = calm(), d = s.id ? 1 : -1, [x, y] = this.at(v); cry(v.id, true); v.freeze = false; const cae = viva(v.id) && v === this.e; if (cae) this.actuar(v, "desmayo", 13); for (let i = 0; i < 14; i++) { v.dx = i & 2 ? 1 : -1; await frame(); } v.dx = 0; sfx("caida");
     if (cae) { await wait(46); await tween(20, (t) => { v.al = 1 - t; }); } // tiene dibujos propios: se acurruca y se apaga
     else if (tr.ghost) await tween(34, (t) => { v.al = (1 - t) * (G.t % 6 < 3 ? 1 : 0.6); v.dy = -Math.round(t * 18); a.lean = Math.sin(t * 14) * 8; if (G.t % 2) this.parts.emit(x + (Math.random() - 0.5) * 36, y + (Math.random() - 0.5) * 36, "sombra"); });
     else if (tr.body === "goma" || tr.type === "agua") await tween(30, (t) => { a.sq = -0.75 * t; v.sink = Math.round(Math.max(0, t - 0.7) / 0.3 * 64); if (t > 0.3 && G.t % 3 === 0) this.parts.dust(x, y + 26, HUES[tr.type], 2); }); else if (tr.body === "vuela" || tr.body === "flota") await tween(32, (t) => { v.dx = Math.round(Math.sin(t * 9) * 9); v.rot = d * t * 0.5; v.sink = Math.round(t * t * 66); });
@@ -274,7 +275,7 @@ async function wipe(boss) {
 }
 /** Corre un combate completo en pantalla y devuelve el objeto Battle ya terminado. */
 export async function fight(o) {
-  music(o.music || (o.trainer ? "batalla" : "salvaje")); const w = await wipe(o.trainer?.boss || o.legend); const ui = new Scene({ bg: o.bg || "pasto", wet: o.wet }), b = new Battle({ ...o, ui }); ui.lastXp = new Map(o.party.map((m) => [m, m.xp])); for (const m of o.party) delete m.showXp;
+  music(o.music || (o.trainer ? "batalla" : "salvaje")); const hojas = traer([...o.party, ...o.foes].map((m) => m.s), 2500), w = await wipe(o.trainer?.boss || o.legend); await hojas; const ui = new Scene({ bg: o.bg || "pasto", wet: o.wet }), b = new Battle({ ...o, ui }); ui.lastXp = new Map(o.party.map((m) => [m, m.xp])); for (const m of o.party) delete m.showXp;
   G.fast = G.S?.opts?.vel ? 1.8 : 1; try { const pr = b.run(); drop(w); await pr; await ui.close(); } finally { G.fast = 1; } return b;
 }
 

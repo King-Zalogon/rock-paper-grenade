@@ -2,6 +2,7 @@
 // llamas y brazos, y acá se deforma el dibujo cuadro por cuadro para que cada parte se mueva a su manera.
 import { D } from "./data.js";
 import { G, canvas } from "./core.js";
+import { viva } from "./hojas.js";
 import { VIVOS } from "./vivos.js";
 
 export const PAD = 12, RES = 2; // margen alrededor del sprite y puntos de dibujo por unidad de la grilla
@@ -18,7 +19,7 @@ export function traits(id) {
 /** Cuadros de las criaturas con dibujos propios (assets/criaturas): cuatro por acción, en este orden; el último es la vista de espaldas. */
 export const FILAS = { reposo: 0, ataque: 4, golpe: 8, desmayo: 12, festejo: 16 }, ESPALDA = 20;
 /** Puntas de llamas y puntos marcados, para largar partículas. `back`: vista desde atrás; quien no tiene ese dibujo se ve espejada. */
-export function emitters(id, back) { const v = VIVOS[id], L = marks(id, v && (back ? v.atras : v.frente)); return back && !v ? L.map(([x, y, k]) => [64 - x, y, k]) : L; }
+export function emitters(id, back) { const v = viva(id), L = marks(id, back && v ? v.atras : VIVOS[id]?.frente); return back && !v ? L.map(([x, y, k]) => [64 - x, y, k]) : L; }
 const marks = (id, P) => (P || D.rigs[id][2]).filter((p) => p[0] === "F" || p[0] === "Z").map((p) => p[0] === "F" ? [p[3], p[4], "fuego"] : [p[1], p[2], D.byId[id].t[0]]);
 export const hasPart = (id, k) => D.rigs[id][2].some((p) => p[0] === k);
 
@@ -37,16 +38,16 @@ function cell(r, f) {
   if (!r.cells[f]) { const [, g] = canvas(N, N); g.drawImage(r.im, f % 4 * N, Math.floor(f / 4) * N, N, N, 0, 0, N, N); r.cells[f] = new Int32Array(g.getImageData(0, 0, N, N).data.buffer); } return r.cells[f];
 }
 function rig(id, sh, src, back) {
-  const viva = VIVOS[id], key = id + (sh ? "*" : "") + (viva && back ? "<" : ""); let r = rigs.get(key); if (r) { rigs.delete(key); rigs.set(key, r); return r; }
-  const [im, sx, sy] = src(), [, g] = canvas(Q, Q); if (!viva) g.drawImage(im, sx, sy, Q, Q, 0, 0, Q, Q); const px = new Int32Array(g.getImageData(0, 0, Q, Q).data.buffer), P = viva ? back ? viva.atras : viva.frente : D.rigs[id][2];
-  let y0 = Q - 1, y1 = 0, m = 0, mx = 0; for (let i = 0; i < Q * Q; i++) if (px[i] >>> 24) { const y = Math.floor(i / Q); y0 = Math.min(y0, y); y1 = Math.max(y1, y); m++; mx += i % Q; } mx = m ? mx / m : Q / 2; if (viva) { y0 = viva.y0[back ? 1 : 0]; y1 = Q - 2; }
+  const v = VIVOS[id], hoja = !!viva(id), key = id + (sh ? "*" : "") + (v && !hoja ? "~" : back ? "<" : ""); let r = rigs.get(key); if (r) { rigs.delete(key); rigs.set(key, r); return r; }
+  const [im, sx, sy] = src(), [, g] = canvas(Q, Q); if (!hoja) g.drawImage(im, sx, sy, Q, Q, 0, 0, Q, Q); const px = new Int32Array(g.getImageData(0, 0, Q, Q).data.buffer), P = v ? back ? v.atras : v.frente : D.rigs[id][2];
+  let y0 = Q - 1, y1 = 0, m = 0, mx = 0; for (let i = 0; i < Q * Q; i++) if (px[i] >>> 24) { const y = Math.floor(i / Q); y0 = Math.min(y0, y); y1 = Math.max(y1, y); m++; mx += i % Q; } mx = m ? mx / m : Q / 2; if (v) { y0 = v.y0[back ? 1 : 0]; y1 = Q - 2; }
   const eyes = P.filter((p) => p[0] === "E"), bones = P.filter((p) => !"EZ".includes(p[0])).map(([k, ...v]) => {
     const [ax, ay, bx, by, rad] = v.map((n) => n * RES), len = Math.hypot(bx - ax, by - ay) || 1, ux = (bx - ax) / len, uy = (by - ay) / len, soft1 = 5 * RES; let nx = -uy, ny = ux;
     if (k === "J" ? ny < 0 : ny > 0) { nx = -nx; ny = -ny; } if (Math.abs(ny) < 0.35 && "ABO".includes(k) && nx * (bx - mx) < 0) { nx = -nx; ny = -ny; } // las alas y orejas se abren hacia afuera
     const L = []; for (let y = -M; y < Q + M; y++) for (let x = -M; x < Q + M; x++) { const t = (x - ax) * ux + (y - ay) * uy; if (t <= 0) continue; const d = Math.abs((x - ax) * nx + (y - ay) * ny), w = Math.min(1, t / len) ** 1.3 * (1 - soft((d - rad) / soft1)) * (1 - soft((t - len - rad) / soft1)); if (w > 0.03) L.push((y + M) * N + x + M, w * RES, Math.min(15, Math.floor(t / len * 13))); }
     return { k, len: len / RES, ux, uy, nx, ny, L: Float32Array.from(L) };
   });
-  const [cv, c] = canvas(N, N), out = c.createImageData(N, N); r = { px, half: eyes.length ? lids(px, eyes, true) : px, shut: eyes.length ? lids(px, eyes, false) : px, bones, y0, y1, h: Math.max(8, y1 - y0), mx, cv, c, out, buf: new Int32Array(out.data.buffer), dx: new Float32Array(N * N), dy: new Float32Array(N * N), key: "", ...(viva && { im, back, cells: [] }) };
+  const [cv, c] = canvas(N, N), out = c.createImageData(N, N); r = { px, half: eyes.length ? lids(px, eyes, true) : px, shut: eyes.length ? lids(px, eyes, false) : px, bones, y0, y1, h: Math.max(8, y1 - y0), mx, cv, c, out, buf: new Int32Array(out.data.buffer), dx: new Float32Array(N * N), dy: new Float32Array(N * N), key: "", ...(hoja && { im, back, cells: [] }) };
   rigs.set(key, r); if (rigs.size > 16) rigs.delete(rigs.keys().next().value); return r;
 }
 

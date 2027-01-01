@@ -3,6 +3,7 @@ import { G, bindInput, btn, draw, drop, flush, goFull, load, push, start, tween,
 import { box, shade, text, white } from "./gfx.js";
 import { music, setVolume, sfx, unlock } from "./audio.js";
 import { D } from "./data.js";
+import { traer } from "./hojas.js";
 import { World } from "./world.js";
 import { useWorld } from "./escena.js";
 import { Story, credits } from "./story.js";
@@ -26,7 +27,7 @@ async function main() {
   const root = document.getElementById("juego"), cv = document.getElementById("screen"), bar = document.getElementById("barra"); bindInput(root); G.onInput = unlock; addEventListener("pointerdown", unlock);
   addEventListener("pointerup", (e) => { if (e.pointerType === "touch") goFull(); }, { once: true }); // en el celular, el primer toque esconde las barras del navegador
   await load((p) => { bar.style.width = p * 100 + "%"; }); document.getElementById("carga").remove(); start(cv);
-  await globalThis.PRUEBA; let s = G.boot?.() ?? await title(); if (!s) { s = await intro(); G.S = s; } G.S = s; setVolume(s.opts.mus, s.opts.sfx); const w = new World(Story); G.world = w; useWorld(w);
+  await globalThis.PRUEBA; let s = G.boot?.() ?? await title(); if (!s) { s = await intro(); G.S = s; } G.S = s; setVolume(s.opts.mus, s.opts.sfx); await traer(s.party.map((m) => m.s), 1500); const w = new World(Story); G.world = w; useWorld(w);
   if (!s.time) w.onStart = bienvenida;
   addEventListener("visibilitychange", () => { if (document.hidden && !w.busy && G.S?.party.length) save(); }); // al irse, guarda solo
   await w.run();
