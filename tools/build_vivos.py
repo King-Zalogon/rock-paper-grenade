@@ -66,6 +66,11 @@ VIVOS = dict(
     rockitten=dict(combate=.45, espalda=.1, mini=.23, andar=.18, frente=[], atras=[]),
     rockat=dict(combate=.6, espalda=.125, mini=.28, andar=.27, frente=["C 189 144 166 75 26"], atras=["C 236 496 358 139 110"]),
     jemuar=dict(combate=.7, espalda=.142, mini=.31, andar=.27, reposo=(0, 3, 2, 3), frente=["A 114 155 171 98 26", "C 183 184 189 150 14"], atras=["A 588 390 254 137 90", "A 683 437 921 216 70", "C 286 675 159 437 90"]),
+    grintot=dict(combate=.46, espalda=.1, mini=.24, andar=.21, frente=[], atras=[]),
+    grinflare=dict(combate=.66, espalda=.145, mini=.27, andar=.28, frente=["F 206 109 223 71 18", "F 85 109 79 78 12", "F 181 150 195 124 10"], atras=["F 365 280 269 162 70", "F 702 399 750 318 45"]),
+    grintrock=dict(combate=.62, espalda=.142, mini=.265, andar=.27, frente=[], atras=[]),
+    copin=dict(combate=.47, espalda=.098, mini=.24, andar=.22, frente=["O 62 124 54 86 14", "O 91 121 99 81 14"], atras=["O 681 327 633 136 60", "O 800 327 885 146 60"]),
+    catedralga=dict(combate=.66, espalda=.142, mini=.29, andar=.27, reposo=(0, 3, 2, 3), frente=["O 60 144 47 112 12", "O 77 141 81 108 12"], atras=["O 774 352 750 223 45", "O 856 352 909 218 45"]),
 )
 
 

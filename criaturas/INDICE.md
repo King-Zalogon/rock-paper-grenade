@@ -43,11 +43,11 @@ Para ver qué falta en cualquier momento: `python3 tools/revisar_fichas.py`.
 | 35 | [Rockitten](035-rockitten/concepto.md) | tierra y bestia | Gatito de piedra redondo | lista |
 | 36 | [Rockat](036-rockat/concepto.md) | tierra y bestia | Gato de piedra adulto | lista |
 | 37 | [Jemuar](037-jemuar/concepto.md) | tierra y cósmico | Jaguar de piedra y cristal | lista |
-| 38 | [Grintot](038-grintot/concepto.md) | tierra | Roca bebé que espía | ficha, retrato, espalda, andar, combate |
-| 39 | [Grinflare](039-grinflare/concepto.md) | tierra y fuego | Gólem volcánico | ficha, retrato, espalda, andar, combate |
-| 40 | [Grintrock](040-grintrock/concepto.md) | eléctrico y tierra | Gólem pararrayos | ficha, retrato, espalda, andar, combate |
-| 41 | [Copín](041-copin/concepto.md) | planta | Caracol con un jardín en la caparazón | ficha, retrato, espalda, andar, combate |
-| 42 | [Catedralga](042-catedralga/concepto.md) | planta y cósmico | Caracol que lleva una catedral | ficha, retrato, espalda, andar, combate |
+| 38 | [Grintot](038-grintot/concepto.md) | tierra | Roca bebé que espía | lista |
+| 39 | [Grinflare](039-grinflare/concepto.md) | tierra y fuego | Gólem volcánico | lista |
+| 40 | [Grintrock](040-grintrock/concepto.md) | eléctrico y tierra | Gólem pararrayos | lista |
+| 41 | [Copín](041-copin/concepto.md) | planta | Caracol con un jardín en la caparazón | lista |
+| 42 | [Catedralga](042-catedralga/concepto.md) | planta y cósmico | Caracol que lleva una catedral | lista |
 | 43 | [Axolightl](043-axolightl/concepto.md) | agua | Ajolote linterna | ficha, retrato, espalda, andar, combate |
 | 44 | [Ampystoma](044-ampystoma/concepto.md) | eléctrico y agua | Salamandra eléctrica musculosa | ficha, retrato, espalda, andar, combate |
 | 45 | [Bambú](045-bambu/concepto.md) | heroico y planta | Panda bebé con hojas de bambú | ficha, retrato, espalda, andar, combate |
