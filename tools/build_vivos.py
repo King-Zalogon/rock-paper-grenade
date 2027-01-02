@@ -116,6 +116,13 @@ VIVOS = dict(
     templuga=dict(combate=.7, espalda=.14, mini=.28, andar=.28, frente=[], atras=[]),
     selket=dict(combate=.48, espalda=.103, mini=.235, andar=.22, frente=["C 195 144 137 75 30"], atras=["C 430 471 697 143 90"]),
     selmatek=dict(combate=.67, espalda=.135, mini=.28, andar=.28, frente=["C 195 109 131 86 24"], atras=["C 389 307 717 184 70"]),
+    hissiorite=dict(combate=.5, espalda=.103, mini=.235, andar=.22, frente=["C 166 213 206 132 16"], atras=["C 328 840 184 389 90"]),
+    cobarett=dict(combate=.58, espalda=.12, mini=.255, andar=.25, frente=["C 154 190 204 104 16"], atras=["C 410 635 254 287 80"]),
+    pythonova=dict(combate=.7, espalda=.14, mini=.27, andar=.29, frente=["F 102 115 200 71 18"], atras=["F 553 246 266 115 90"]),
+    tadcool=dict(combate=.5, espalda=.11, mini=.24, andar=.22, frente=["C 148 167 217 161 24"], atras=["C 573 614 102 696 110"]),
+    fribbit=dict(combate=.68, espalda=.145, mini=.265, andar=.28, frente=[], atras=[]),
+    poinchin=dict(combate=.46, espalda=.1, mini=.235, andar=.21, frente=[], atras=[]),
+    saurchin=dict(combate=.74, espalda=.15, mini=.265, andar=.29, cuerpo="resp", frente=["C 154 115 223 115 16"], atras=["C 369 614 102 450 100"]),
 )
 
 

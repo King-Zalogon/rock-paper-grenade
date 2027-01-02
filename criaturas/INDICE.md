@@ -89,13 +89,13 @@ Para ver qué falta en cualquier momento: `python3 tools/revisar_fichas.py`.
 | 81 | [Templuga](081-templuga/concepto.md) | agua y tierra | Tortuga con un templo en ruinas | lista |
 | 82 | [Selket](082-selket/concepto.md) | tierra y veneno | Escorpión de rocas flotantes | lista |
 | 83 | [Selmatek](083-selmatek/concepto.md) | tierra y veneno | Bestia escorpión de piedra | lista |
-| 84 | [Hissiorite](084-hissiorite/concepto.md) | fuego | Viborita de carbón encendido | ficha, retrato, espalda, andar, combate |
-| 85 | [Cobarett](085-cobarett/concepto.md) | fuego | Cobra de lava | ficha, retrato, espalda, andar, combate |
-| 86 | [Pythonova](086-pythonova/concepto.md) | fuego | Pitón volcán | ficha, retrato, espalda, andar, combate |
-| 87 | [Tadcool](087-tadcool/concepto.md) | agua y hielo | Renacuajo de hielo | ficha, retrato, espalda, andar, combate |
-| 88 | [Fribbit](088-fribbit/concepto.md) | agua y hielo | Sapo de escarcha | ficha, retrato, espalda, andar, combate |
-| 89 | [Poinchin](089-poinchin/concepto.md) | veneno | Erizo de mar bebé | ficha, retrato, espalda, andar, combate |
-| 90 | [Saurchin](090-saurchin/concepto.md) | veneno | Dinosaurio erizo de mar | ficha, retrato, espalda, andar, combate |
+| 84 | [Hissiorite](084-hissiorite/concepto.md) | fuego | Viborita de carbón encendido | lista |
+| 85 | [Cobarett](085-cobarett/concepto.md) | fuego | Cobra de lava | lista |
+| 86 | [Pythonova](086-pythonova/concepto.md) | fuego | Pitón volcán | lista |
+| 87 | [Tadcool](087-tadcool/concepto.md) | agua y hielo | Renacuajo de hielo | lista |
+| 88 | [Fribbit](088-fribbit/concepto.md) | agua y hielo | Sapo de escarcha | lista |
+| 89 | [Poinchin](089-poinchin/concepto.md) | veneno | Erizo de mar bebé | lista |
+| 90 | [Saurchin](090-saurchin/concepto.md) | veneno | Dinosaurio erizo de mar | lista |
 | 91 | [Nebufin](091-nebufin/concepto.md) | agua y veneno | Cría de galaxia | ficha, retrato, espalda, andar, combate |
 | 92 | [Galasces](092-galasces/concepto.md) | agua y veneno | Galaxia con brazos | ficha, retrato, espalda, andar, combate |
 | 93 | [Novaquarius](093-novaquarius/concepto.md) | agua y veneno | Medusa nebulosa | ficha, retrato, espalda, andar, combate |
