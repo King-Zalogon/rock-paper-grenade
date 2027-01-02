@@ -50,8 +50,8 @@ Licencia: el dibujo original es de la comunidad de Tuxemon, CC BY-SA 4.0. Un dis
 
 Guardar en `nuevo/`, dentro de esta carpeta, con estos nombres:
 
-- [ ] `nuevo/ficha.png`: hoja de personaje completa
-- [ ] `nuevo/retrato.png`: la criatura sola, para el combate
-- [ ] `nuevo/espalda.png`: la criatura vista de atrás, para el combate
-- [ ] `nuevo/andar.png`: caminata en cuatro direcciones
-- [ ] `nuevo/combate.png`: reposo, ataque, golpe, desmayo y festejo
+- [x] `nuevo/ficha.png`: hoja de personaje completa
+- [x] `nuevo/retrato.png`: la criatura sola, para el combate
+- [x] `nuevo/espalda.png`: la criatura vista de atrás, para el combate
+- [x] `nuevo/andar.png`: caminata en cuatro direcciones
+- [x] `nuevo/combate.png`: reposo, ataque, golpe, desmayo y festejo
