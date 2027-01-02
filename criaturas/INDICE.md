@@ -110,14 +110,14 @@ Para ver qué falta en cualquier momento: `python3 tools/revisar_fichas.py`.
 | 102 | [Volcazán](102-volcazan/concepto.md) | fuego y tierra | Jabalí volcán | lista |
 | 103 | [Pantherafira](103-pantherafira/concepto.md) | fuego y bestia | Cachorro de león dientes de sable | lista |
 | 104 | [Criniotherme](104-criniotherme/concepto.md) | fuego y bestia | León de melena ardiente | lista |
-| 105 | [Chloragon](105-chloragon/concepto.md) | planta | Dragoncito vegetal | ficha, retrato, espalda, andar, combate |
-| 106 | [Sapragon](106-sapragon/concepto.md) | planta | Dragón de savia | ficha, retrato, espalda, andar, combate |
-| 107 | [Dragarbor](107-dragarbor/concepto.md) | planta y cósmico | Dragón con una flor gigante | ficha, retrato, espalda, andar, combate |
-| 108 | [Grimachin](108-grimachin/concepto.md) | metal y máquina | Gato de juguete de lata | ficha, retrato, espalda, andar, combate |
-| 109 | [Tigrock](109-tigrock/concepto.md) | metal y máquina | Tigre mecánico | ficha, retrato, espalda, andar, combate |
-| 110 | [Agnite](110-agnite/concepto.md) | fuego | Dragoncito de llama | ficha, retrato, espalda, andar, combate |
-| 111 | [Agnidon](111-agnidon/concepto.md) | fuego | Dragón de melena ardiente | ficha, retrato, espalda, andar, combate |
-| 112 | [Agnigon](112-agnigon/concepto.md) | fuego y sombra | Dragón volcán adulto | ficha, retrato, espalda, andar, combate |
+| 105 | [Chloragon](105-chloragon/concepto.md) | planta | Dragoncito vegetal | lista |
+| 106 | [Sapragon](106-sapragon/concepto.md) | planta | Dragón de savia | lista |
+| 107 | [Dragarbor](107-dragarbor/concepto.md) | planta y cósmico | Dragón con una flor gigante | lista |
+| 108 | [Grimachin](108-grimachin/concepto.md) | metal y máquina | Gato de juguete de lata | lista |
+| 109 | [Tigrock](109-tigrock/concepto.md) | metal y máquina | Tigre mecánico | lista |
+| 110 | [Agnite](110-agnite/concepto.md) | fuego | Dragoncito de llama | lista |
+| 111 | [Agnidon](111-agnidon/concepto.md) | fuego | Dragón de melena ardiente | lista |
+| 112 | [Agnigon](112-agnigon/concepto.md) | fuego y sombra | Dragón volcán adulto | lista |
 | 113 | [Eskipup](113-eskipup/concepto.md) | hielo y bestia | Cachorro ártico | ficha, retrato, espalda, andar, combate |
 | 114 | [Houndice](114-houndice/concepto.md) | hielo y bestia | Perro de trineo de hielo | ficha, retrato, espalda, andar, combate |
 | 115 | [Caper](115-caper/concepto.md) | hielo y normal | Corderito de nieve | ficha, retrato, espalda, andar, combate |

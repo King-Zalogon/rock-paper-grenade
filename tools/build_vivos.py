@@ -137,6 +137,14 @@ VIVOS = dict(
     volcazan=dict(combate=.74, espalda=.15, mini=.26, andar=.3, cuerpo="resp", frente=["F 120 115 154 75 45", "C 200 161 221 182 12"], atras=["F 410 410 287 164 180"]),
     pantherafira=dict(combate=.54, espalda=.112, mini=.245, andar=.235, cuerpo="resp", frente=["F 91 92 108 63 16", "C 148 161 195 86 18"], atras=["C 369 512 246 246 90", "F 676 246 676 102 70"]),
     criniotherme=dict(combate=.74, espalda=.15, mini=.265, andar=.3, cuerpo="resp", frente=["C 172 156 206 127 22"], atras=["C 307 573 193 369 90"]),
+    chloragon=dict(combate=.48, espalda=.102, mini=.24, andar=.215, frente=["C 143 184 183 144 16"], atras=["C 410 737 279 532 80"]),
+    sapragon=dict(combate=.6, espalda=.125, mini=.255, andar=.245, cuerpo="resp", frente=["C 135 190 195 132 22"], atras=["C 532 696 205 471 110"]),
+    dragarbor=dict(combate=.74, espalda=.152, mini=.265, andar=.3, cuerpo="resp", frente=["P 168 140 166 86 45"], atras=["P 328 573 328 299 220"]),
+    grimachin=dict(combate=.52, espalda=.105, mini=.25, andar=.23, frente=["C 183 150 204 106 16"], atras=["C 328 553 164 348 75"]),
+    tigrock=dict(combate=.76, espalda=.15, mini=.27, andar=.29, cuerpo="resp", frente=["C 183 127 218 170 12"], atras=["C 410 450 123 573 60"]),
+    agnite=dict(combate=.5, espalda=.104, mini=.24, andar=.22, frente=["F 137 109 177 58 26", "C 148 190 189 173 14"], atras=["F 532 369 389 123 130", "C 492 696 205 635 80"]),
+    agnidon=dict(combate=.64, espalda=.128, mini=.255, andar=.26, cuerpo="resp", frente=["F 120 121 166 90 24", "C 195 173 215 121 14"], atras=["F 696 369 532 164 150", "C 225 573 164 246 70"]),
+    agnigon=dict(combate=.82, espalda=.152, mini=.31, andar=.29, cuerpo="resp", frente=["F 108 121 143 98 24", "A 131 173 177 132 20"], atras=["F 614 328 512 123 130", "C 328 696 123 778 60"]),
 )
 
 
