@@ -104,12 +104,12 @@ Para ver qué falta en cualquier momento: `python3 tools/revisar_fichas.py`.
 | 96 | [Banling](096-banling/concepto.md) | planta y espíritu | Arbolito perdido | lista |
 | 97 | [Bansaken](097-bansaken/concepto.md) | planta y espíritu | Árbol resentido | lista |
 | 98 | [Banvengeance](098-banvengeance/concepto.md) | planta y espíritu | Baniano vengador, gigantesco | lista |
-| 99 | [Boltnu](099-boltnu/concepto.md) | metal y máquina | Tornillo con vida | ficha, retrato, espalda, andar, combate |
-| 100 | [Exclawvate](100-exclawvate/concepto.md) | metal y máquina | Dragón excavadora | ficha, retrato, espalda, andar, combate |
-| 101 | [Carboncho](101-carboncho/concepto.md) | fuego | Jabalí bebé de carbón | ficha, retrato, espalda, andar, combate |
-| 102 | [Volcazán](102-volcazan/concepto.md) | fuego y tierra | Jabalí volcán | ficha, retrato, espalda, andar, combate |
-| 103 | [Pantherafira](103-pantherafira/concepto.md) | fuego y bestia | Cachorro de león dientes de sable | ficha, retrato, espalda, andar, combate |
-| 104 | [Criniotherme](104-criniotherme/concepto.md) | fuego y bestia | León de melena ardiente | ficha, retrato, espalda, andar, combate |
+| 99 | [Boltnu](099-boltnu/concepto.md) | metal y máquina | Tornillo con vida | lista |
+| 100 | [Exclawvate](100-exclawvate/concepto.md) | metal y máquina | Dragón excavadora | lista |
+| 101 | [Carboncho](101-carboncho/concepto.md) | fuego | Jabalí bebé de carbón | lista |
+| 102 | [Volcazán](102-volcazan/concepto.md) | fuego y tierra | Jabalí volcán | lista |
+| 103 | [Pantherafira](103-pantherafira/concepto.md) | fuego y bestia | Cachorro de león dientes de sable | lista |
+| 104 | [Criniotherme](104-criniotherme/concepto.md) | fuego y bestia | León de melena ardiente | lista |
 | 105 | [Chloragon](105-chloragon/concepto.md) | planta | Dragoncito vegetal | ficha, retrato, espalda, andar, combate |
 | 106 | [Sapragon](106-sapragon/concepto.md) | planta | Dragón de savia | ficha, retrato, espalda, andar, combate |
 | 107 | [Dragarbor](107-dragarbor/concepto.md) | planta y cósmico | Dragón con una flor gigante | ficha, retrato, espalda, andar, combate |
