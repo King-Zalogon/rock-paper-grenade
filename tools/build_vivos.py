@@ -123,6 +123,14 @@ VIVOS = dict(
     fribbit=dict(combate=.68, espalda=.145, mini=.265, andar=.28, frente=[], atras=[]),
     poinchin=dict(combate=.46, espalda=.1, mini=.235, andar=.21, frente=[], atras=[]),
     saurchin=dict(combate=.74, espalda=.15, mini=.265, andar=.29, cuerpo="resp", frente=["C 154 115 223 115 16"], atras=["C 369 614 102 450 100"]),
+    nebufin=dict(combate=.47, espalda=.1, mini=.235, andar=.21, flota=1, alza=6, frente=["C 120 173 200 184 22"], atras=["C 573 655 164 758 110"]),
+    galasces=dict(combate=.6, espalda=.12, mini=.255, andar=.25, flota=1, alza=6, frente=["A 148 127 197 132 14", "C 131 155 131 225 40"], atras=["A 553 348 901 266 50", "A 471 360 123 450 50", "C 491 573 532 921 200"]),
+    novaquarius=dict(combate=.63, espalda=.138, mini=.27, andar=.27, flota=1, alza=6, frente=["C 128 167 128 228 45"], atras=["C 512 635 512 942 230"]),
+    velin=dict(combate=.56, espalda=.1, mini=.235, andar=.22, flota=1, alza=6, frente=["C 166 201 200 196 18"], atras=["C 328 758 143 819 90"]),
+    tajamar=dict(combate=.68, espalda=.138, mini=.27, andar=.29, flota=1, alza=6, frente=[], atras=["C 369 799 348 921 90"]),
+    banling=dict(combate=.48, espalda=.1, mini=.235, andar=.22, frente=["P 120 121 120 58 40"], atras=["P 491 389 491 123 210"]),
+    bansaken=dict(combate=.57, espalda=.118, mini=.255, andar=.25, frente=["A 91 127 45 150 14"], atras=["A 655 410 901 450 70"]),
+    banvengeance=dict(combate=.74, espalda=.155, mini=.26, andar=.295, frente=["A 85 173 50 155 18"], atras=["A 737 491 922 389 80"]),
 )
 
 

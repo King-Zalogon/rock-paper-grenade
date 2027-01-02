@@ -96,14 +96,14 @@ Para ver qué falta en cualquier momento: `python3 tools/revisar_fichas.py`.
 | 88 | [Fribbit](088-fribbit/concepto.md) | agua y hielo | Sapo de escarcha | lista |
 | 89 | [Poinchin](089-poinchin/concepto.md) | veneno | Erizo de mar bebé | lista |
 | 90 | [Saurchin](090-saurchin/concepto.md) | veneno | Dinosaurio erizo de mar | lista |
-| 91 | [Nebufin](091-nebufin/concepto.md) | agua y veneno | Cría de galaxia | ficha, retrato, espalda, andar, combate |
-| 92 | [Galasces](092-galasces/concepto.md) | agua y veneno | Galaxia con brazos | ficha, retrato, espalda, andar, combate |
-| 93 | [Novaquarius](093-novaquarius/concepto.md) | agua y veneno | Medusa nebulosa | ficha, retrato, espalda, andar, combate |
-| 94 | [Velín](094-velin/concepto.md) | agua | Pez vela bebé | ficha, retrato, espalda, andar, combate |
-| 95 | [Tajamar](095-tajamar/concepto.md) | agua y metal | Pez vela adulto | ficha, retrato, espalda, andar, combate |
-| 96 | [Banling](096-banling/concepto.md) | planta y espíritu | Arbolito perdido | ficha, retrato, espalda, andar, combate |
-| 97 | [Bansaken](097-bansaken/concepto.md) | planta y espíritu | Árbol resentido | ficha, retrato, espalda, andar, combate |
-| 98 | [Banvengeance](098-banvengeance/concepto.md) | planta y espíritu | Baniano vengador, gigantesco | ficha, retrato, espalda, andar, combate |
+| 91 | [Nebufin](091-nebufin/concepto.md) | agua y veneno | Cría de galaxia | lista |
+| 92 | [Galasces](092-galasces/concepto.md) | agua y veneno | Galaxia con brazos | lista |
+| 93 | [Novaquarius](093-novaquarius/concepto.md) | agua y veneno | Medusa nebulosa | lista |
+| 94 | [Velín](094-velin/concepto.md) | agua | Pez vela bebé | lista |
+| 95 | [Tajamar](095-tajamar/concepto.md) | agua y metal | Pez vela adulto | lista |
+| 96 | [Banling](096-banling/concepto.md) | planta y espíritu | Arbolito perdido | lista |
+| 97 | [Bansaken](097-bansaken/concepto.md) | planta y espíritu | Árbol resentido | lista |
+| 98 | [Banvengeance](098-banvengeance/concepto.md) | planta y espíritu | Baniano vengador, gigantesco | lista |
 | 99 | [Boltnu](099-boltnu/concepto.md) | metal y máquina | Tornillo con vida | ficha, retrato, espalda, andar, combate |
 | 100 | [Exclawvate](100-exclawvate/concepto.md) | metal y máquina | Dragón excavadora | ficha, retrato, espalda, andar, combate |
 | 101 | [Carboncho](101-carboncho/concepto.md) | fuego | Jabalí bebé de carbón | ficha, retrato, espalda, andar, combate |
