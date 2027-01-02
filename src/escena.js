@@ -12,8 +12,8 @@ export let w; // el mundo
 export const S = () => G.S;
 export const el = () => S().g === "chica" ? "a" : "o";
 export async function gift(id, n = 1, intro) { if (intro) await say(intro); give(id, n); jingle("objeto"); await say(`¡{J} recibió ${n > 1 ? n + " × " : ""}${itemInfo(id).n}!`); }
-/** Regalo de una sola vez: si ya lo dio, dice `after`. */
-export async function once(f, intro, id, n, after) { if (flag(f)) return say(after); await gift(id, n, intro); setFlag(f); if (after) await say(after); }
+/** Regalo de una sola vez: si ya lo dio, dice `after` (si no hay `after`, no dice nada). */
+export async function once(f, intro, id, n, after) { if (!flag(f)) { await gift(id, n, intro); setFlag(f); } if (after) await say(after); }
 export async function go(e, path, n = 14) { for (const d of path) await w.walk(e, d, n); }
 export async function me(path, n = 14) { for (const d of path) await w.stepTo(d, n); }
 /** Camina hasta quedar pegado a quien juega (primero en vertical o en horizontal). */

@@ -45,7 +45,9 @@ export class World {
   /** Estado del acertijo del mapa actual (ver ruta.js). */
   puzzle() { return { t: this.pz.t, f: this.pz.f, b: this.list(this.S.map).filter((e) => e.n.s === "*bocha" && !(e.n.no && flag(e.n.no))).map((e) => `${e.x},${e.y}`) }; }
   /** Vuelve a armar el acertijo desde la entrada. */
-  async restart() { if (!await yes("¿Volver a la entrada y armar todo de nuevo?")) return; const [x, y, d] = this.m.sp.in; await this.teleport(this.S.map, x, y, d); }
+  async restart() { if (!await yes("¿Volver a la entrada y armar todo de nuevo?")) return; const [x, y, d] = this.entrada(); await this.teleport(this.S.map, x, y, d); }
+  /** Dónde se aparece al entrar al mapa actual. Las cuevas no tienen `sp`: vale el lugar al que lleva la puerta del mapa vecino. */
+  entrada() { const id = this.S.map; return this.m.sp?.in || D.maps[this.m.wp[0][2]].wp.find((g) => g[2] === id)[3]; }
   ent(id) { return this.list(this.S.map).find((e) => e.n.id === id); }
   free(id, x, y, d, who) {
     const q = this.norm(id, x, y); if (!q) return false; const c = this.cell(...q); if (c === null || c === "#" || this.at(...q)) return false; if (who && q[0] === this.S.map && q[1] === this.S.x && q[2] === this.S.y) return false;
