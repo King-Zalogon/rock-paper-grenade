@@ -54,3 +54,12 @@ test("la compañera sigue de cerca y sin saltos", async () => {
   for (const d of "rrddlluu") { v.step(d); for (let i = 0; i <= 16; i++) { v.k = i / 16; const p = v.pos(); assert.ok(Math.hypot(p[0] - antes[0], p[1] - antes[1]) < 2, `${d} ${i}`); assert.ok(Math.hypot(...p) <= 16.01); antes = p; } }
   v.step("u"); assert.equal(v.face, "u"); v.step("l"); assert.equal(v.face, "u", "dobla recién donde dobló quien juega"); v.step("l"); assert.equal(v.face, "l");
 });
+test("volver a hablar con quien ya te dio su regalo no rompe el juego", async () => {
+  const { once } = await trae("escena.js"), { newGame } = await trae("state.js"); G.S = newGame("Leo", "Bruno", "chico"); G.S.flags.beto2 = 1;
+  await once("beto2", "Tomá.", "hiperpocion", 2); assert.equal(G.S.bag.hiperpocion, undefined);
+});
+test("toda sala con rejas o piedras sabe a qué entrada volver", async () => {
+  const { World } = await trae("world.js"), antes = D.maps;
+  for (const f of ["data/maps.json", "freemon2/data/maps.json"]) { D.maps = JSON.parse(lee(f)); for (const [id, m] of Object.entries(D.maps)) if ((m.np || []).some((n) => n.s === "*bocha" || n.s === "*barrera")) { const e = World.prototype.entrada.call({ S: { map: id }, m }); assert.ok(Number.isInteger(e?.[0]) && Number.isInteger(e[1]), id); } }
+  D.maps = antes;
+});
