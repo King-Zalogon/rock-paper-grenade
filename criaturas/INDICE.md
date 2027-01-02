@@ -75,13 +75,13 @@ Para ver qué falta en cualquier momento: `python3 tools/revisar_fichas.py`.
 | 67 | [Granitojo](067-granitojo/concepto.md) | tierra y metal | Cangrejo de cristal gigante | lista |
 | 68 | [Ajito](068-ajito/concepto.md) | fuego | Lagartija ají | lista |
 | 69 | [Picanteón](069-picanteon/concepto.md) | fuego y veneno | Lagarto volcánico picante | lista |
-| 70 | [Memnomnom](070-memnomnom/concepto.md) | bestia | Gato con máscara egipcia | ficha, retrato, espalda, andar, combate |
-| 71 | [Miaownolith](071-miaownolith/concepto.md) | tierra y normal | Gato con cabeza de moái | ficha, retrato, espalda, andar, combate |
-| 72 | [Pyraminx](072-pyraminx/concepto.md) | cósmico y normal | León esfinge | ficha, retrato, espalda, andar, combate |
-| 73 | [Mauai](073-mauai/concepto.md) | metal y sombra | Guardián felino de tumbas | ficha, retrato, espalda, andar, combate |
-| 74 | [Cardiling](074-cardiling/concepto.md) | fuego y volador | Pichón de cardenal | ficha, retrato, espalda, andar, combate |
-| 75 | [Cardiwing](075-cardiwing/concepto.md) | fuego y volador | Cardenal gordito | ficha, retrato, espalda, andar, combate |
-| 76 | [Cardinale](076-cardinale/concepto.md) | fuego y volador | Cardenal de fuego | ficha, retrato, espalda, andar, combate |
+| 70 | [Memnomnom](070-memnomnom/concepto.md) | bestia | Gato con máscara egipcia | lista |
+| 71 | [Miaownolith](071-miaownolith/concepto.md) | tierra y normal | Gato con cabeza de moái | lista |
+| 72 | [Pyraminx](072-pyraminx/concepto.md) | cósmico y normal | León esfinge | lista |
+| 73 | [Mauai](073-mauai/concepto.md) | metal y sombra | Guardián felino de tumbas | lista |
+| 74 | [Cardiling](074-cardiling/concepto.md) | fuego y volador | Pichón de cardenal | lista |
+| 75 | [Cardiwing](075-cardiwing/concepto.md) | fuego y volador | Cardenal gordito | lista |
+| 76 | [Cardinale](076-cardinale/concepto.md) | fuego y volador | Cardenal de fuego | lista |
 | 77 | [Fluoresfin](077-fluoresfin/concepto.md) | eléctrico y agua | Pez linterna bebé | ficha, retrato, espalda, andar, combate |
 | 78 | [Incandesfin](078-incandesfin/concepto.md) | eléctrico y agua | Pez linterna adulto | ficha, retrato, espalda, andar, combate |
 | 79 | [Lightmare](079-lightmare/concepto.md) | eléctrico y agua | Rape de pesadilla | ficha, retrato, espalda, andar, combate |

@@ -102,6 +102,13 @@ VIVOS = dict(
     granitojo=dict(combate=.7, espalda=.15, mini=.26, andar=.28, frente=[], atras=[]),
     ajito=dict(combate=.5, espalda=.108, mini=.235, andar=.22, cuerpo="resp", frente=["C 189 167 154 75 26"], atras=["C 307 573 328 184 120"]),
     picanteon=dict(combate=.72, espalda=.15, mini=.27, andar=.28, cuerpo="resp", frente=["F 131 144 137 92 30"], atras=["F 532 512 369 348 120", "C 307 737 123 819 80"]),
+    memnomnom=dict(combate=.5, espalda=.106, mini=.24, andar=.22, cuerpo="resp", frente=["C 166 159 150 69 24"], atras=["C 369 615 451 172 110"]),
+    miaownolith=dict(combate=.69, espalda=.13, mini=.28, andar=.28, frente=["C 143 155 204 115 30"], atras=["C 369 533 123 369 110"]),
+    pyraminx=dict(combate=.69, espalda=.135, mini=.28, andar=.28, cuerpo="resp", frente=["C 189 115 212 196 16"], atras=["C 389 471 205 778 90"]),
+    mauai=dict(combate=.66, espalda=.138, mini=.28, andar=.27, cuerpo="resp", frente=[], atras=[]),
+    cardiling=dict(combate=.47, espalda=.1, mini=.235, andar=.22, frente=["A 131 144 200 98 22"], atras=["A 594 533 820 390 80"]),
+    cardiwing=dict(combate=.56, espalda=.112, mini=.255, andar=.24, cuerpo="resp", frente=["O 143 81 183 83 12"], atras=["O 594 184 800 123 60"]),
+    cardinale=dict(combate=.66, espalda=.145, mini=.27, andar=.28, flota=1, alza=6, frente=["A 131 138 206 58 34"], atras=["A 676 451 943 205 110", "A 430 430 102 369 110"]),
 )
 
 
