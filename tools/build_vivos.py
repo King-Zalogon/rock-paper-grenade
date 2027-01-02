@@ -131,6 +131,12 @@ VIVOS = dict(
     banling=dict(combate=.48, espalda=.1, mini=.235, andar=.22, frente=["P 120 121 120 58 40"], atras=["P 491 389 491 123 210"]),
     bansaken=dict(combate=.57, espalda=.118, mini=.255, andar=.25, frente=["A 91 127 45 150 14"], atras=["A 655 410 901 450 70"]),
     banvengeance=dict(combate=.74, espalda=.155, mini=.26, andar=.295, frente=["A 85 173 50 155 18"], atras=["A 737 491 922 389 80"]),
+    boltnu=dict(combate=.5, espalda=.105, mini=.24, andar=.22, frente=[], atras=[]),
+    exclawvate=dict(combate=.72, espalda=.148, mini=.255, andar=.29, frente=["A 114 104 62 71 16", "A 200 138 166 75 16", "C 183 190 218 182 14"], atras=["A 758 307 922 102 70", "A 266 471 184 287 70", "C 266 778 102 655 70"]),
+    carboncho=dict(combate=.5, espalda=.108, mini=.24, andar=.23, cuerpo="resp", frente=["C 198 136 212 115 14"], atras=["C 205 524 135 410 60"]),
+    volcazan=dict(combate=.74, espalda=.15, mini=.26, andar=.3, cuerpo="resp", frente=["F 120 115 154 75 45", "C 200 161 221 182 12"], atras=["F 410 410 287 164 180"]),
+    pantherafira=dict(combate=.54, espalda=.112, mini=.245, andar=.235, cuerpo="resp", frente=["F 91 92 108 63 16", "C 148 161 195 86 18"], atras=["C 369 512 246 246 90", "F 676 246 676 102 70"]),
+    criniotherme=dict(combate=.74, espalda=.15, mini=.265, andar=.3, cuerpo="resp", frente=["C 172 156 206 127 22"], atras=["C 307 573 193 369 90"]),
 )
 
 
