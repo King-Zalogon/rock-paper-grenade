@@ -82,13 +82,13 @@ Para ver qué falta en cualquier momento: `python3 tools/revisar_fichas.py`.
 | 74 | [Cardiling](074-cardiling/concepto.md) | fuego y volador | Pichón de cardenal | lista |
 | 75 | [Cardiwing](075-cardiwing/concepto.md) | fuego y volador | Cardenal gordito | lista |
 | 76 | [Cardinale](076-cardinale/concepto.md) | fuego y volador | Cardenal de fuego | lista |
-| 77 | [Fluoresfin](077-fluoresfin/concepto.md) | eléctrico y agua | Pez linterna bebé | ficha, retrato, espalda, andar, combate |
-| 78 | [Incandesfin](078-incandesfin/concepto.md) | eléctrico y agua | Pez linterna adulto | ficha, retrato, espalda, andar, combate |
-| 79 | [Lightmare](079-lightmare/concepto.md) | eléctrico y agua | Rape de pesadilla | ficha, retrato, espalda, andar, combate |
-| 80 | [Fosilín](080-fosilin/concepto.md) | agua y tierra | Tortuguita fósil | ficha, retrato, espalda, andar, combate |
-| 81 | [Templuga](081-templuga/concepto.md) | agua y tierra | Tortuga con un templo en ruinas | ficha, retrato, espalda, andar, combate |
-| 82 | [Selket](082-selket/concepto.md) | tierra y veneno | Escorpión de rocas flotantes | ficha, retrato, espalda, andar, combate |
-| 83 | [Selmatek](083-selmatek/concepto.md) | tierra y veneno | Bestia escorpión de piedra | ficha, retrato, espalda, andar, combate |
+| 77 | [Fluoresfin](077-fluoresfin/concepto.md) | eléctrico y agua | Pez linterna bebé | lista |
+| 78 | [Incandesfin](078-incandesfin/concepto.md) | eléctrico y agua | Pez linterna adulto | lista |
+| 79 | [Lightmare](079-lightmare/concepto.md) | eléctrico y agua | Rape de pesadilla | lista |
+| 80 | [Fosilín](080-fosilin/concepto.md) | agua y tierra | Tortuguita fósil | lista |
+| 81 | [Templuga](081-templuga/concepto.md) | agua y tierra | Tortuga con un templo en ruinas | lista |
+| 82 | [Selket](082-selket/concepto.md) | tierra y veneno | Escorpión de rocas flotantes | lista |
+| 83 | [Selmatek](083-selmatek/concepto.md) | tierra y veneno | Bestia escorpión de piedra | lista |
 | 84 | [Hissiorite](084-hissiorite/concepto.md) | fuego | Viborita de carbón encendido | ficha, retrato, espalda, andar, combate |
 | 85 | [Cobarett](085-cobarett/concepto.md) | fuego | Cobra de lava | ficha, retrato, espalda, andar, combate |
 | 86 | [Pythonova](086-pythonova/concepto.md) | fuego | Pitón volcán | ficha, retrato, espalda, andar, combate |

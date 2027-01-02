@@ -109,6 +109,13 @@ VIVOS = dict(
     cardiling=dict(combate=.47, espalda=.1, mini=.235, andar=.22, frente=["A 131 144 200 98 22"], atras=["A 594 533 820 390 80"]),
     cardiwing=dict(combate=.56, espalda=.112, mini=.255, andar=.24, cuerpo="resp", frente=["O 143 81 183 83 12"], atras=["O 594 184 800 123 60"]),
     cardinale=dict(combate=.66, espalda=.145, mini=.27, andar=.28, flota=1, alza=6, frente=["A 131 138 206 58 34"], atras=["A 676 451 943 205 110", "A 430 430 102 369 110"]),
+    fluoresfin=dict(combate=.5, espalda=.105, mini=.235, andar=.22, flota=1, alza=6, frente=["O 123 136 56 109 24", "C 185 150 209 150 16"], atras=["O 573 410 880 246 90", "C 307 717 143 717 90"]),
+    incandesfin=dict(combate=.64, espalda=.135, mini=.26, andar=.25, flota=1, alza=6, frente=["O 108 138 47 121 22", "C 195 136 214 144 16"], atras=["O 573 389 880 225 80", "C 266 676 184 758 80"]),
+    lightmare=dict(combate=.68, espalda=.148, mini=.265, andar=.29, flota=1, alza=6, frente=["O 131 94 54 78 22", "C 183 104 209 98 22"], atras=["O 664 287 893 184 70", "C 348 697 205 820 80"]),
+    fosilin=dict(combate=.49, espalda=.105, mini=.235, andar=.22, cuerpo="resp", frente=[], atras=[]),
+    templuga=dict(combate=.7, espalda=.14, mini=.28, andar=.28, frente=[], atras=[]),
+    selket=dict(combate=.48, espalda=.103, mini=.235, andar=.22, frente=["C 195 144 137 75 30"], atras=["C 430 471 697 143 90"]),
+    selmatek=dict(combate=.67, espalda=.135, mini=.28, andar=.28, frente=["C 195 109 131 86 24"], atras=["C 389 307 717 184 70"]),
 )
 
 
